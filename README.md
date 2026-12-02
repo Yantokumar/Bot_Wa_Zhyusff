@@ -81,7 +81,7 @@ Bot_wa/
 - `.antitoxic on/off` & `.badword add/del/list` — Filter kata terlarang + auto-warn.
 - `.antispam on/off` — Deteksi pesan beruntun (flood) + auto-warn.
 - `.bukaauto HH:MM` / `.tutupauto HH:MM` — Jadwal buka/tutup grup otomatis setiap hari.
-- `.grup buka/tutup`, `.kick`, `.add`, `.promote`, `.demote`, `.warn` (3× auto-kick), `.del` (hapus pesan bot).
+- `.grup buka/tutup`, `.infogrup`, `.linkgrup`, `.resetlink`, `.kick`, `.add`, `.promote`, `.demote`, `.warn` (3× auto-kick), `.del` (hapus pesan bot).
 
 ### 3. Downloader 📥
 - `.tt <link>` — Unduh video maupun slide foto TikTok.
@@ -99,10 +99,19 @@ Bot_wa/
 - `.ai <pertanyaan>`, `.ringkas`, `.transcribe` — Asisten AI, ringkasan teks, dan transkrip Voice Note (opsional, memerlukan `GEMINI_API_KEY`).
 - `.ping`, `.info`, `.owner`, `.report <pesan>`, `.menu` / `.help`.
 
-### 5. Owner 👑
+### 5. Owner 👑 (`.menuowner`)
 - `.self` / `.public` — Alihkan mode bot antara privat (hanya Owner) dan publik.
+- `.modemaintenance <waktu|off>` — Alihkan semua fitur ke pesan peringatan maintenance (dengan foto ikon bot + estimasi waktu).
+- `.autoread on/off` — Aktifkan/matikan centang biru otomatis pada pesan masuk.
+- `.anticall on/off` — Tolak panggilan suara/video masuk secara otomatis.
+- `.setprefix <simbol>` — Ubah prefix perintah secara dinamis (default `.`).
+- `.setwm <pack>|<author>` — Ubah watermark default seluruh stiker dari chat.
+- `.backupdata` — Kirim seluruh file data JSON (`data/*.json`) ke DM Owner.
 - `.ban @user` / `.unban @user` / `.banlist` — Blokir/buka blokir pengguna pengganggu.
 - `.bc <pesan>` — Broadcast pengumuman ke seluruh grup aktif.
+- `.listgrup` / `.leavegrup <nomor>` / `.join <link>` — Kelola daftar grup bot.
+- `.setppbot` / `.setbio <teks>` — Ubah foto profil dan bio bot dari chat.
+- `.sysinfo` / `.cekserver` — Cek penggunaan RAM, CPU, dan uptime server.
 
 ---
 

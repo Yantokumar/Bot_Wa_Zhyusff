@@ -3,8 +3,7 @@
 Bot WhatsApp multifungsi berbasis Node.js (ESM) menggunakan `@whiskeysockets/baileys` dengan fokus utama pada pembuatan stiker otomatis (termasuk **Sound Sticker**), pengelola grup, pengunduh media sosial, serta utilitas AI.
 
 - **Nama Bot:** Bot Zhyusff
-- **Pemilik:** `IG: @yusup_007l`
-- **Watermark Stiker Default:** Pack `Bot Zhyusff` | Author `IG: @yusup_007l`
+- **Watermark Stiker Default:** Pack `Bot Zhyusff` | Author `Dibuat: DD/MM/YYYY HH:mm` (waktu pembuatan stiker)
 
 ---
 

@@ -1,13 +1,10 @@
-import { BOT_NAME, OWNER_IG } from '../../config.js';
-import { formatUptime } from '../../utils/message.js';
+import { BOT_NAME } from '../../config.js';
 
 export async function handleMenu({ sock, remoteJid, msg }) {
-  const divider = '︶꒷꒦︶꒦꒷︶꒷꒦︶꒷꒦︶꒦꒷︶';
   const menuText = [
-    divider,
-    `♡*   *LIST MENU ${BOT_NAME.toUpperCase()}*   ♡*`,
-    `       IG: ${OWNER_IG} | Aktif: ${formatUptime(process.uptime())}`,
-    divider,
+    '╔════════════════════════╗',
+    `      ⚡ *LIST MENU ${BOT_NAME.toUpperCase()}* ⚡`,
+    '╚════════════════════════╝',
     '',
     '┌ ◦ *STIKER & MEDIA 🎨 :*',
     '│ ◦ Buat Stiker / Sound Sticker (.s [atas/bawah/kiri/kanan/full])',
@@ -40,6 +37,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Anti Spam Flood (.antispam on/off)',
     '│ ◦ Jadwal Buka/Tutup Grup (.bukaauto / .tutupauto HH:MM)',
     '│ ◦ Buka / Tutup Grup (.grup buka/tutup)',
+    '│ ◦ Info & Link Grup (.infogrup / .linkgrup / .resetlink)',
     '│ ◦ Hapus Pesan Bot (.del reply)',
     '│ ◦ Keluarkan Anggota (.kick @user)',
     '│ ◦ Tambah Anggota (.add <nomor>)',
@@ -70,13 +68,6 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Terjemahkan Teks (.tr <kode> [teks/reply])',
     '│ ◦ Cek Kecepatan Bot (.ping)',
     '│ ◦ Info Bot & Pemilik (.info)',
-    '└ - - - - - - - - - - - - - - - - - - - - ◦',
-    '',
-    '┌ ◦ *OWNER 👑 :*',
-    '│ ◦ Mode Privat / Publik (.self / .public)',
-    '│ ◦ Blokir / Buka Blokir User (.ban / .unban @user)',
-    '│ ◦ Daftar User Diblokir (.banlist)',
-    '│ ◦ Broadcast ke Semua Grup (.bc <pesan>)',
     '└ - - - - - - - - - - - - - - - - - - - - ◦',
   ].join('\n');
 

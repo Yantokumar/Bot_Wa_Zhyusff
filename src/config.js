@@ -5,7 +5,9 @@ try {
 }
 
 export const BOT_NAME = 'Bot Zhyusff';
-export const OWNER_IG = '@yusup_007l';
+export const CHANNEL_JID = (process.env.CHANNEL_JID || '').trim();
+export const CHANNEL_URL = (process.env.CHANNEL_URL || 'https://whatsapp.com/channel/0029Vb9FAIVDOQIa5w3q1Q0k').trim();
+export const CHANNEL_NAME = (process.env.CHANNEL_NAME || 'Ikuti Saluran Info Bot').trim();
 
 export function normalizePhoneNumber(raw = '') {
   const digits = String(raw).split(':')[0].split('@')[0].replace(/\D/g, '');
@@ -26,6 +28,14 @@ export function isOwner(senderJid, msg = null) {
 }
 
 export const STICKER_PACK = 'Bot Zhyusff';
-export const STICKER_AUTHOR = 'IG: @yusup_007l';
+
+export function getDefaultStickerAuthor(date = new Date()) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `Dibuat: ${dd}/${mm}/${yyyy} ${hh}:${min}`;
+}
 export const MAX_STICKER_BYTES = 900_000;
 export const MAX_SOUND_AUDIO_BYTES = 950_000;

@@ -9,9 +9,8 @@ import sharp from 'sharp';
 import {
   MAX_SOUND_AUDIO_BYTES,
   MAX_STICKER_BYTES,
-  STICKER_AUTHOR,
-  STICKER_PACK,
 } from '../config.js';
+import { getStickerWatermark } from '../utils/botStore.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -38,14 +37,18 @@ async function withTempFiles(prefix, inputExt, outputExt, inputBuffer, fn) {
 /**
  * Menambahkan metadata EXIF WhatsApp (nama pack & pembuat) ke buffer WebP.
  */
-export async function addStickerExif(webpBuffer, packname = STICKER_PACK, author = STICKER_AUTHOR) {
+export async function addStickerExif(webpBuffer, packname, author) {
+  const defaults = await getStickerWatermark();
+  const resolvedPack = packname || defaults.packname;
+  const resolvedAuthor = author || defaults.author;
+
   const img = new WebP.Image();
   await img.load(webpBuffer);
 
   const json = {
     'sticker-pack-id': 'com.botwa.sticker',
-    'sticker-pack-name': packname,
-    'sticker-pack-publisher': author,
+    'sticker-pack-name': resolvedPack,
+    'sticker-pack-publisher': resolvedAuthor,
     emojis: ['✨'],
   };
 

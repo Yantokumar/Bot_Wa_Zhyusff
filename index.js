@@ -1,3 +1,5 @@
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
 import { stdin, stdout } from 'node:process';
 import readline from 'node:readline/promises';
 import makeWASocket, {
@@ -9,10 +11,19 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
-import { dispatchCommand } from './src/commands/index.js';
+import { dispatchCommand, hasCommand } from './src/commands/index.js';
 import { handleMenfessDirectReply } from './src/commands/utils/menfess.js';
-import { BOT_NAME, isOwner, normalizePhoneNumber } from './src/config.js';
-import { getBotMode, isUserBanned } from './src/utils/botStore.js';
+import { BOT_NAME, CHANNEL_NAME, CHANNEL_URL, isOwner, normalizePhoneNumber } from './src/config.js';
+import {
+  getAntiCall,
+  getAutoRead,
+  getBotMode,
+  getChannelInfo,
+  getMaintenance,
+  getPrefix,
+  isUserBanned,
+  setChannelInfo,
+} from './src/utils/botStore.js';
 import {
   handleAfkCheck,
   handleGroupModeration,
@@ -63,6 +74,17 @@ async function formatParticipantTemplate(sock, groupJid, participantJid, templat
 let schedulerTimer = null;
 let reminderTimer = null;
 let authChoice = null;
+let botIconCache = null;
+
+async function getBotIconBuffer() {
+  if (botIconCache) return botIconCache;
+  try {
+    botIconCache = await fs.readFile(path.resolve('assets', 'icon.jpg'));
+    return botIconCache;
+  } catch {
+    return null;
+  }
+}
 
 async function promptAuthMethod() {
   if (authChoice) return authChoice;
@@ -106,6 +128,41 @@ async function startBot() {
     auth: state,
     ...(selectedAuth.method === 'pairing' ? { browser: Browsers.ubuntu('Chrome') } : {}),
   });
+
+  const rawSendMessage = sock.sendMessage.bind(sock);
+  sock.sendMessage = async (jid, content, options) => {
+    if (
+      content &&
+      typeof content === 'object' &&
+      !content.react &&
+      !content.delete &&
+      !content.pin &&
+      (content.text || content.image || content.video || content.audio || content.document || content.sticker)
+    ) {
+      const channel = await getChannelInfo();
+      const forwardedContext = {
+        forwardingScore: 999,
+        isForwarded: true,
+        ...(channel.jid
+          ? {
+              forwardedNewsletterMessageInfo: {
+                newsletterJid: channel.jid,
+                newsletterName: channel.name || 'Ikuti Saluran Info Bot',
+                serverMessageId: 100,
+              },
+            }
+          : {}),
+      };
+      content = {
+        ...content,
+        contextInfo: {
+          ...forwardedContext,
+          ...(content.contextInfo || {}),
+        },
+      };
+    }
+    return rawSendMessage(jid, content, options);
+  };
 
   let pairingRequested = false;
 
@@ -165,6 +222,21 @@ async function startBot() {
       if (reminderTimer) clearInterval(reminderTimer);
       schedulerTimer = startGroupScheduler(sock);
       reminderTimer = startReminderScheduler(sock);
+
+      try {
+        const currentChannel = await getChannelInfo();
+        const inviteMatch = CHANNEL_URL.match(/whatsapp\.com\/channel\/([A-Za-z0-9]+)/i);
+        if (!currentChannel.jid && inviteMatch) {
+          const meta = await sock.newsletterMetadata('invite', inviteMatch[1]);
+          if (meta?.id) {
+            await setChannelInfo(meta.id, meta.name || CHANNEL_NAME);
+            console.log(`Saluran WhatsApp terhubung: ${meta.name || CHANNEL_NAME} (${meta.id})`);
+          }
+        }
+      } catch (err) {
+        console.error('Gagal resolve link saluran:', err?.message || err);
+      }
+
       console.log(`${BOT_NAME} siap digunakan! Ketik .menu di WhatsApp untuk melihat daftar perintah.`);
     }
   });
@@ -194,6 +266,21 @@ async function startBot() {
     }
   });
 
+  sock.ev.on('call', async (calls) => {
+    try {
+      if (!(await getAntiCall())) return;
+      for (const call of calls) {
+        if (call.status !== 'offer' || isOwner(call.from)) continue;
+        await sock.rejectCall(call.id, call.from);
+        await sock.sendMessage(call.from, {
+          text: '⚠️ Maaf, nomor bot tidak menerima panggilan suara atau video.',
+        });
+      }
+    } catch (err) {
+      console.error('Gagal menolak panggilan (anticall):', err);
+    }
+  });
+
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return;
 
@@ -202,6 +289,10 @@ async function startBot() {
 
       const remoteJid = msg.key.remoteJid;
       if (!remoteJid || remoteJid === 'status@broadcast') continue;
+
+      if (!msg.key.fromMe && (await getAutoRead())) {
+        sock.readMessages([msg.key]).catch(() => {});
+      }
 
       const senderJid = msg.key.participant || msg.key.remoteJid;
       const text = getCommandText(msg);
@@ -219,13 +310,35 @@ async function startBot() {
         continue;
       }
 
-      if (!text.startsWith('.')) continue;
+      const prefix = await getPrefix();
+      if (!text.startsWith(prefix)) continue;
 
       if (!owner && (await getBotMode()) === 'self') continue;
 
       const [rawCmd, ...rest] = text.split(/\s+/);
-      const cmd = rawCmd.toLowerCase();
+      const cmd = `.${rawCmd.slice(prefix.length).toLowerCase()}`;
       const args = rest.join(' ').trim();
+
+      if (!owner && hasCommand(cmd)) {
+        const maintenance = await getMaintenance();
+        if (maintenance.enabled) {
+          const caption = [
+            `🛠️ *${BOT_NAME.toUpperCase()} SEDANG MAINTENANCE*`,
+            '',
+            'Mohon maaf, semua fitur bot sementara dialihkan karena sedang dalam pemeliharaan.',
+            `⏳ *Perkiraan waktu:* ${maintenance.eta || 'Segera kembali'}`,
+            '',
+            '_Terima kasih atas pengertiannya._',
+          ].join('\n');
+          const iconBuffer = await getBotIconBuffer();
+          await sock.sendMessage(
+            remoteJid,
+            iconBuffer ? { image: iconBuffer, caption } : { text: caption },
+            { quoted: msg }
+          );
+          continue;
+        }
+      }
 
       await dispatchCommand(cmd, {
         sock,

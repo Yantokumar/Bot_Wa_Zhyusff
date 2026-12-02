@@ -1,4 +1,5 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
+import { BOT_NAME, getDefaultStickerAuthor } from '../../config.js';
 import { addStickerExif, stripStickerExif } from '../../services/media.js';
 import { getTargetMedia, reactMessage } from '../../utils/message.js';
 
@@ -22,8 +23,8 @@ export async function handleSwm({ sock, remoteJid, msg, logger, cmd, args }) {
       result = await stripStickerExif(buffer);
     } else {
       const [packRaw, authorRaw] = args.split('|');
-      const packname = packRaw?.trim() || 'Bot Zhyusff';
-      const author = authorRaw?.trim() || 'IG: @yusup_007l';
+      const packname = packRaw?.trim() || BOT_NAME;
+      const author = authorRaw?.trim() || getDefaultStickerAuthor();
       result = await addStickerExif(buffer, packname, author);
     }
 

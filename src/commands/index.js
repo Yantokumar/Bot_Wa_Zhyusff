@@ -75,6 +75,9 @@ const COMMANDS = {
   '.antispam': handleGroupCommand,
   '.bukaauto': handleGroupCommand,
   '.tutupauto': handleGroupCommand,
+  '.infogrup': handleGroupCommand,
+  '.linkgrup': handleGroupCommand,
+  '.resetlink': handleGroupCommand,
   '.del': handleGroupCommand,
   '.grup': handleGroupCommand,
   '.kick': handleGroupAdmin,
@@ -98,8 +101,24 @@ const COMMANDS = {
   '.balas': handleMenfess,
   '.stopmenfess': handleMenfess,
   '.tolak': handleMenfess,
+  '.menuowner': handleOwnerCommand,
+  '.ownermenu': handleOwnerCommand,
   '.self': handleOwnerCommand,
   '.public': handleOwnerCommand,
+  '.modemaintenance': handleOwnerCommand,
+  '.autoread': handleOwnerCommand,
+  '.anticall': handleOwnerCommand,
+  '.setprefix': handleOwnerCommand,
+  '.setsaluran': handleOwnerCommand,
+  '.setwm': handleOwnerCommand,
+  '.backupdata': handleOwnerCommand,
+  '.sysinfo': handleOwnerCommand,
+  '.cekserver': handleOwnerCommand,
+  '.listgrup': handleOwnerCommand,
+  '.leavegrup': handleOwnerCommand,
+  '.join': handleOwnerCommand,
+  '.setppbot': handleOwnerCommand,
+  '.setbio': handleOwnerCommand,
   '.ban': handleOwnerCommand,
   '.unban': handleOwnerCommand,
   '.banlist': handleOwnerCommand,
@@ -131,6 +150,10 @@ function checkCooldown(cmd, senderJid, msg) {
   }
   cooldowns.set(userKey, now + COOLDOWN_MS);
   return 0;
+}
+
+export function hasCommand(cmd) {
+  return Boolean(COMMANDS[cmd]);
 }
 
 export async function dispatchCommand(cmd, ctx) {

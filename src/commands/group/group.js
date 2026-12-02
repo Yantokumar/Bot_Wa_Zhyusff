@@ -29,6 +29,45 @@ function normalizeTime(raw) {
 }
 
 export async function handleGroupCommand({ sock, remoteJid, msg, cmd, args, senderJid }) {
+  if (cmd === '.infogrup') {
+    if (!isGroupJid(remoteJid)) {
+      await sock.sendMessage(remoteJid, { text: 'Perintah ini hanya bisa digunakan di dalam grup.' }, { quoted: msg });
+      return;
+    }
+    const [status, settings] = await Promise.all([
+      getGroupStatus(sock, remoteJid, senderJid),
+      getGroupSettings(remoteJid),
+    ]);
+    const adminCount = status.participants.filter(
+      (p) => p.admin === 'admin' || p.admin === 'superadmin'
+    ).length;
+    const antilinkLabel = settings.antilink === 'warn'
+      ? 'ON (AUTO WARN)'
+      : settings.antilink ? 'ON' : 'OFF';
+    const antitoxicLabel = settings.antitoxic
+      ? `ON (${settings.badwords.length} kata)`
+      : 'OFF';
+
+    const infoText = [
+      `📊 *INFO GRUP: ${status.meta.subject || 'Grup'}*`,
+      `• *Anggota:* ${status.participants.length} orang (${adminCount} admin)`,
+      `• *Status Chat:* ${status.meta.announce ? 'Tertutup (Khusus Admin)' : 'Terbuka'}`,
+      `• *Bot Admin:* ${status.isBotAdmin ? 'Ya' : 'Tidak'}`,
+      '',
+      '⚙️ *Pengaturan Fitur Bot:*',
+      `• *Welcome:* ${settings.welcome ? 'ON' : 'OFF'}`,
+      `• *Goodbye:* ${settings.goodbye ? 'ON' : 'OFF'}`,
+      `• *Anti-Link:* ${antilinkLabel}`,
+      `• *Anti-Toxic:* ${antitoxicLabel}`,
+      `• *Anti-Spam:* ${settings.antispam ? 'ON' : 'OFF'}`,
+      `• *Buka Otomatis:* ${settings.autoOpen || 'OFF'}`,
+      `• *Tutup Otomatis:* ${settings.autoClose || 'OFF'}`,
+    ].join('\n');
+
+    await sock.sendMessage(remoteJid, { text: infoText }, { quoted: msg });
+    return;
+  }
+
   const status = await requireGroupAdmin(sock, remoteJid, senderJid, msg);
   if (!status) return;
 
@@ -228,6 +267,32 @@ export async function handleGroupCommand({ sock, remoteJid, msg, cmd, args, send
         participant: ctx.participant,
       },
     });
+    return;
+  }
+
+  if (cmd === '.linkgrup' || cmd === '.resetlink') {
+    if (!status.isBotAdmin) {
+      await sock.sendMessage(
+        remoteJid,
+        { text: 'Bot harus menjadi admin grup untuk mengakses atau mereset link undangan grup.' },
+        { quoted: msg }
+      );
+      return;
+    }
+    try {
+      const code = cmd === '.resetlink'
+        ? await sock.groupRevokeInvite(remoteJid)
+        : await sock.groupInviteCode(remoteJid);
+      const label = cmd === '.resetlink' ? '🔄 *Link Undangan Grup Direset:*' : '🔗 *Link Undangan Grup:*';
+      await sock.sendMessage(
+        remoteJid,
+        { text: `${label}\nhttps://chat.whatsapp.com/${code}` },
+        { quoted: msg }
+      );
+    } catch (err) {
+      console.error(`Gagal menjalankan ${cmd}:`, err);
+      await sock.sendMessage(remoteJid, { text: `Gagal menjalankan perintah *${cmd}*.` }, { quoted: msg });
+    }
     return;
   }
 

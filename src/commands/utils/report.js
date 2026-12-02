@@ -1,4 +1,4 @@
-import { BOT_NAME, normalizePhoneNumber, OWNER_IG, OWNER_NUMBER } from '../../config.js';
+import { BOT_NAME, normalizePhoneNumber, OWNER_NUMBER } from '../../config.js';
 import { isGroupJid } from '../../utils/groupAuth.js';
 import { reactMessage } from '../../utils/message.js';
 
@@ -15,7 +15,6 @@ export async function handleOwnerAndReport({ sock, remoteJid, msg, cmd, args, se
       `FN:Owner ${BOT_NAME}`,
       `ORG:${BOT_NAME};`,
       `TEL;type=CELL;type=VOICE;waid=${OWNER_NUMBER}:+${OWNER_NUMBER}`,
-      `NOTE:Instagram ${OWNER_IG}`,
       'END:VCARD',
     ].join('\n');
 
