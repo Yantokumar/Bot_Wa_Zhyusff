@@ -612,3 +612,85 @@ export async function enhanceImageHD(imageBuffer) {
     .jpeg({ quality: 95, mozjpeg: true })
     .toBuffer();
 }
+
+/**
+ * Membuat stiker gelembung chat bergaya iPhone / iMessage (.iqc).
+ */
+export async function iphoneQuoteToSticker({ name = 'User', text, packname, author } = {}) {
+  const lines = wrapText(text, 24).slice(0, 6);
+  const lineHeight = 34;
+  const bubbleHeight = Math.max(92, 56 + lines.length * lineHeight);
+  const bubbleY = Math.max(120, Math.round((512 - bubbleHeight) / 2) + 20);
+  const now = new Date();
+  const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  const tspans = lines
+    .map((line, idx) => `<tspan x="64" y="${bubbleY + 46 + idx * lineHeight}">${escapeXml(line)}</tspan>`)
+    .join('');
+
+  const svg = `
+    <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <rect x="24" y="${bubbleY - 68}" width="464" height="${bubbleHeight + 104}" rx="32" fill="#1C1C1E"/>
+      <text x="52" y="${bubbleY - 26}" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="600" fill="#8E8E93">${escapeXml(name.slice(0, 22))}</text>
+      <text x="460" y="${bubbleY - 26}" text-anchor="end" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" fill="#8E8E93">${timeLabel}</text>
+      <rect x="44" y="${bubbleY}" width="424" height="${bubbleHeight}" rx="24" fill="#0A84FF"/>
+      <text font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" fill="#FFFFFF">${tspans}</text>
+    </svg>
+  `;
+
+  const webpBuffer = await sharp(Buffer.from(svg))
+    .resize(512, 512)
+    .webp({ quality: 90 })
+    .toBuffer();
+
+  return addStickerExif(webpBuffer, packname, author);
+}
+
+/**
+ * Menghapus trek audio dari video secara instan tanpa re-encode video (-an -c:v copy).
+ */
+export async function muteVideo(videoBuffer) {
+  return withTempFiles('wa-mute', 'mp4', 'mp4', videoBuffer, async (inputPath, outputPath) => {
+    await execFileAsync(ffmpegPath, [
+      '-y',
+      '-i', inputPath,
+      '-an',
+      '-c:v', 'copy',
+      '-movflags', 'faststart',
+      outputPath,
+    ]);
+    return fs.readFile(outputPath);
+  });
+}
+
+/**
+ * Mengompres foto menjadi JPEG ringan (maks. sisi 1280px, kualitas 60).
+ */
+export async function compressImage(imageBuffer) {
+  return sharp(imageBuffer)
+    .rotate()
+    .resize(1280, 1280, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 60, mozjpeg: true })
+    .toBuffer();
+}
+
+/**
+ * Mengompres video menjadi MP4 ringan (maks. lebar 720px, CRF 30, audio AAC 64k).
+ */
+export async function compressVideo(videoBuffer) {
+  return withTempFiles('wa-comp', 'mp4', 'mp4', videoBuffer, async (inputPath, outputPath) => {
+    await execFileAsync(ffmpegPath, [
+      '-y',
+      '-i', inputPath,
+      '-vf', "scale='min(720,iw)':-2",
+      '-c:v', 'libx264',
+      '-crf', '30',
+      '-preset', 'veryfast',
+      '-c:a', 'aac',
+      '-b:a', '64k',
+      '-movflags', 'faststart',
+      outputPath,
+    ]);
+    return fs.readFile(outputPath);
+  });
+}

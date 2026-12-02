@@ -1,4 +1,9 @@
-import { bratVideoToSticker, quoteChatToSticker, textToSticker } from '../../services/media.js';
+import {
+  bratVideoToSticker,
+  iphoneQuoteToSticker,
+  quoteChatToSticker,
+  textToSticker,
+} from '../../services/media.js';
 import { reactMessage, unwrapMessage } from '../../utils/message.js';
 
 function getQuotedTextAndName(msg) {
@@ -28,9 +33,11 @@ export async function handleTextSticker({ sock, remoteJid, msg, cmd, args }) {
 
   try {
     let stickerBuffer;
-    if (cmd === '.qc') {
+    if (cmd === '.qc' || cmd === '.iqc') {
       const senderName = quoted?.name || msg.pushName || 'User';
-      stickerBuffer = await quoteChatToSticker({ name: senderName, text });
+      stickerBuffer = cmd === '.iqc'
+        ? await iphoneQuoteToSticker({ name: senderName, text })
+        : await quoteChatToSticker({ name: senderName, text });
     } else if (cmd === '.bratvid') {
       stickerBuffer = await bratVideoToSticker(text);
     } else {

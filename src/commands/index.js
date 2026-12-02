@@ -3,8 +3,10 @@ import { handleDownloader } from './downloader/downloader.js';
 import { handleGroupCommand } from './group/group.js';
 import { handleGroupAdmin } from './group/groupAdmin.js';
 import { handleHd } from './media/hd.js';
+import { handleKompres } from './media/kompres.js';
 import { handleMeme } from './media/meme.js';
 import { handleMixSound } from './media/mixsound.js';
+import { handleMute } from './media/mute.js';
 import { handleNoBg } from './media/nobg.js';
 import { handleSticker } from './media/sticker.js';
 import { handleSwm } from './media/swm.js';
@@ -47,7 +49,10 @@ const COMMANDS = {
   '.bratvid': handleTextSticker,
   '.ttp': handleTextSticker,
   '.qc': handleTextSticker,
+  '.iqc': handleTextSticker,
   '.meme': handleMeme,
+  '.mute': handleMute,
+  '.kompres': handleKompres,
   '.swm': handleSwm,
   '.snwm': handleSwm,
   '.hd': handleHd,

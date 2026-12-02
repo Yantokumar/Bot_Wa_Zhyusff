@@ -67,10 +67,10 @@ Bot_wa/
 - `.hd` — Mempertajam dan melakukan upscale ringan gambar secara lokal.
 - `.brat <teks>` / `.bratvid <teks>` — Stiker teks gaya brat (statis & animasi kata demi kata).
 - `.meme <atas> | <bawah>` — Membuat stiker meme klasik dari foto/stiker.
-- `.ttp <teks>` / `.qc <teks>` — Stiker teks transparan dan gelembung chat (*Quoted Chat*).
+- `.ttp <teks>` / `.qc <teks>` / `.iqc <teks>` — Stiker teks transparan dan gelembung chat (*WhatsApp* & *iPhone*).
 - `.swm <pack>|<author>` / `.snwm` — Mengubah atau menghapus watermark EXIF stiker.
 - `.toimg` / `.tovideo` / `.tomp3` / `.tovn` — Konversi antar format stiker, gambar, video, MP3, dan Voice Note.
-- `.naikanvolume [dB]` — Memperbesar volume Voice Note/audio yang pelan.
+- `.naikanvolume [dB]` / `.mute` / `.kompres` — Perbesar volume VN/audio, hapus suara video, dan kompres foto/video.
 - `.tourl` — Mengunggah media ke link publik (`catbox.moe`).
 
 ### 2. Pengelola Grup 👥 (Khusus Admin)
