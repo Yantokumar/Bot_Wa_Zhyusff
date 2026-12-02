@@ -115,7 +115,7 @@ Bot_wa/
 2. **Konfigurasi `.env`:**
    Salin `.env.example` menjadi `.env`, lalu sesuaikan `OWNER_NUMBER` (dan isi `GEMINI_API_KEY` jika ingin memakai `.ai`, `.ringkas`, `.transcribe`):
    ```env
-   OWNER_NUMBER=081366404212
+   OWNER_NUMBER=08429470914
    GEMINI_API_KEY=
    ```
 3. **Jalankan bot:**
