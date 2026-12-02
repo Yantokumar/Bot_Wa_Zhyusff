@@ -33,7 +33,7 @@ Bot_wa/
     ├── config.js                 # Konstanta global bot, watermark stiker, dan batas ukuran
     ├── commands/
     │   ├── index.js              # Router perintah (dispatchCommand)
-    │   ├── media/                # Stiker & Media (.s, .mixsound, .nobg, .brat, .bratvid, .meme, .ttp, .qc, .rvo, .swm, .toimg, .tovideo, .tomp3)
+    │   ├── media/                # Stiker & Media (.s, .mixsound, .nobg, .hd, .brat, .bratvid, .meme, .ttp, .qc, .swm, .snwm, .tourl, .toimg, .tovideo, .tomp3, .tovn, .naikanvolume)
     │   ├── group/                # Pengelola Grup (.hidetag, .tagall, .welcome, .goodbye, .antilink, .antitoxic, .antispam, .bukaauto, .tutupauto, .grup, .kick, .add, .promote, .demote, .warn)
     │   ├── downloader/           # Downloader (.tt, .ig, .ytmp3, .ytmp4)
     │   ├── utils/                # AI & Utilitas (.menu, .ping, .info, .afk, .reminder, .ceklink, .menfess, .ai, .ringkas, .transcribe, .tts, .tr)

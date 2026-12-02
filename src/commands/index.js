@@ -6,7 +6,6 @@ import { handleHd } from './media/hd.js';
 import { handleMeme } from './media/meme.js';
 import { handleMixSound } from './media/mixsound.js';
 import { handleNoBg } from './media/nobg.js';
-import { handleRvo } from './media/rvo.js';
 import { handleSticker } from './media/sticker.js';
 import { handleSwm } from './media/swm.js';
 import { handleTextSticker } from './media/textSticker.js';
@@ -49,7 +48,6 @@ const COMMANDS = {
   '.ttp': handleTextSticker,
   '.qc': handleTextSticker,
   '.meme': handleMeme,
-  '.rvo': handleRvo,
   '.swm': handleSwm,
   '.snwm': handleSwm,
   '.hd': handleHd,

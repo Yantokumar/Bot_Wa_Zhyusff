@@ -206,9 +206,12 @@ export async function handleGroupCommand({ sock, remoteJid, msg, cmd, args, send
       return;
     }
 
-    const botBase = status.botJid?.split('@')[0] || '';
-    const targetBase = ctx.participant?.split(':')[0].split('@')[0] || '';
-    if (!botBase || targetBase !== botBase) {
+    const targetCandidates = [ctx.participant, ctx.participantAlt]
+      .filter(Boolean)
+      .map((j) => j.split(':')[0].split('@')[0]);
+    const isBotMsg = targetCandidates.some((base) => status.botIds.includes(base));
+
+    if (!isBotMsg) {
       await sock.sendMessage(
         remoteJid,
         { text: 'Perintah *.del* hanya bisa menghapus pesan yang dikirim oleh bot.' },

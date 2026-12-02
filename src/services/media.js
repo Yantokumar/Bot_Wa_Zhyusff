@@ -62,17 +62,41 @@ export async function addStickerExif(webpBuffer, packname = STICKER_PACK, author
   return img.save(null);
 }
 
+const SHARP_POSITION_MAP = {
+  center: 'centre',
+  top: 'top',
+  bottom: 'bottom',
+  left: 'left',
+  right: 'right',
+};
+
+function getFfmpegCropFilter(size, focus = 'center') {
+  switch (focus) {
+    case 'top':
+      return `crop=${size}:${size}:(iw-ow)/2:0`;
+    case 'bottom':
+      return `crop=${size}:${size}:(iw-ow)/2:ih-oh`;
+    case 'left':
+      return `crop=${size}:${size}:0:(ih-oh)/2`;
+    case 'right':
+      return `crop=${size}:${size}:iw-ow:(ih-oh)/2`;
+    default:
+      return `crop=${size}:${size}`;
+  }
+}
+
 /**
  * Mengubah buffer gambar (JPG/PNG/WebP) menjadi stiker WebP 512x512.
- * Default crop 1:1 di tengah; jika contain=true, mempertahankan rasio dengan latar transparan.
+ * Default crop 1:1 di tengah; mendukung focus ('center'|'top'|'bottom'|'left'|'right') atau contain=true.
  */
 export async function imageToSticker(imageBuffer, options = {}) {
   const fit = options.contain ? 'contain' : 'cover';
+  const position = SHARP_POSITION_MAP[options.focus] || 'centre';
   const webpBuffer = await sharp(imageBuffer)
     .rotate()
     .resize(512, 512, {
       fit,
-      position: 'centre',
+      position,
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     })
     .webp({ quality: 85 })
@@ -82,7 +106,7 @@ export async function imageToSticker(imageBuffer, options = {}) {
 }
 
 /**
- * Mengubah buffer video/GIF menjadi stiker WebP animasi 512x512 (crop 1:1 di tengah).
+ * Mengubah buffer video/GIF menjadi stiker WebP animasi 512x512 (crop 1:1 sesuai fokus).
  * Otomatis menyesuaikan durasi/fps/kualitas agar ukuran stiker di bawah batas WhatsApp (< 900 KB).
  */
 export async function videoToSticker(videoBuffer, options = {}) {
@@ -98,7 +122,7 @@ export async function videoToSticker(videoBuffer, options = {}) {
     for (const preset of presets) {
       const vf = [
         `scale=${preset.contentSize}:${preset.contentSize}:force_original_aspect_ratio=increase`,
-        `crop=${preset.contentSize}:${preset.contentSize}`,
+        getFfmpegCropFilter(preset.contentSize, options.focus),
         ...(preset.contentSize !== 512 ? ['scale=512:512'] : []),
         `fps=${preset.fps}`,
       ].join(',');

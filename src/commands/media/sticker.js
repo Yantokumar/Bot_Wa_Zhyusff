@@ -11,7 +11,28 @@ import {
   registerPendingSoundAudio,
 } from '../../utils/soundSticker.js';
 
-export async function handleSticker({ sock, remoteJid, msg, logger }) {
+const FOCUS_ALIASES = {
+  atas: 'top',
+  top: 'top',
+  bawah: 'bottom',
+  bottom: 'bottom',
+  kiri: 'left',
+  left: 'left',
+  kanan: 'right',
+  right: 'right',
+  tengah: 'center',
+  center: 'center',
+};
+
+function parseStickerOptions(args = '') {
+  const token = args.trim().toLowerCase().split(/\s+/)[0] || '';
+  if (token === 'full') {
+    return { contain: true, focus: 'center' };
+  }
+  return { contain: false, focus: FOCUS_ALIASES[token] || 'center' };
+}
+
+export async function handleSticker({ sock, remoteJid, msg, logger, args }) {
   const target = getTargetMedia(msg);
   if (
     !target ||
@@ -19,12 +40,18 @@ export async function handleSticker({ sock, remoteJid, msg, logger }) {
   ) {
     await sock.sendMessage(
       remoteJid,
-      { text: 'Kirim foto/video dengan caption *.s*, atau balas (reply) foto/video/audio dengan *.s*' },
+      {
+        text: [
+          'Kirim foto/video dengan caption *.s*, atau balas (reply) foto/video/audio dengan *.s*',
+          'Opsi fokus crop: *.s atas*, *.s bawah*, *.s kiri*, *.s kanan*, atau *.s full* (tanpa crop).',
+        ].join('\n'),
+      },
       { quoted: msg }
     );
     return;
   }
 
+  const stickerOpts = parseStickerOptions(args);
   await reactMessage(sock, remoteJid, msg, '⏳');
 
   try {
@@ -32,7 +59,7 @@ export async function handleSticker({ sock, remoteJid, msg, logger }) {
 
     if (content.imageMessage) {
       const buffer = await downloadMediaMessage(rawMessage, 'buffer', {}, { logger });
-      const stickerBuffer = await imageToSticker(buffer);
+      const stickerBuffer = await imageToSticker(buffer, stickerOpts);
       await sock.sendMessage(remoteJid, { sticker: stickerBuffer }, { quoted: msg });
       await reactMessage(sock, remoteJid, msg, '✅');
       return;
@@ -41,7 +68,7 @@ export async function handleSticker({ sock, remoteJid, msg, logger }) {
     if (content.videoMessage) {
       const buffer = await downloadMediaMessage(rawMessage, 'buffer', {}, { logger });
       const [stickerBuffer, audioBuffer] = await Promise.all([
-        videoToSticker(buffer),
+        videoToSticker(buffer, stickerOpts),
         extractAudioOpus(buffer),
       ]);
 
