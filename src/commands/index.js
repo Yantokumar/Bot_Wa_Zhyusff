@@ -1,0 +1,149 @@
+import { isOwner, normalizePhoneNumber } from '../config.js';
+import { handleDownloader } from './downloader/downloader.js';
+import { handleGroupCommand } from './group/group.js';
+import { handleGroupAdmin } from './group/groupAdmin.js';
+import { handleHd } from './media/hd.js';
+import { handleMeme } from './media/meme.js';
+import { handleMixSound } from './media/mixsound.js';
+import { handleNoBg } from './media/nobg.js';
+import { handleRvo } from './media/rvo.js';
+import { handleSticker } from './media/sticker.js';
+import { handleSwm } from './media/swm.js';
+import { handleTextSticker } from './media/textSticker.js';
+import { handleToImg } from './media/toimg.js';
+import { handleToMp3 } from './media/tomp3.js';
+import { handleToVideo } from './media/tovideo.js';
+import { handleToVnAndVolume } from './media/tovn.js';
+import { handleToUrl } from './media/tourl.js';
+import { handleOwnerCommand } from './owner/owner.js';
+import { handleAfk } from './utils/afk.js';
+import { handleAiAndUtils } from './utils/ai.js';
+import { handleCekLink } from './utils/ceklink.js';
+import { handleInfo } from './utils/info.js';
+import { handleMenfess } from './utils/menfess.js';
+import { handleMenu } from './utils/menu.js';
+import { handlePing } from './utils/ping.js';
+import { handleReminder } from './utils/reminder.js';
+import { handleOwnerAndReport } from './utils/report.js';
+import { handleShortlink } from './utils/shortlink.js';
+
+const COMMANDS = {
+  '.menu': handleMenu,
+  '.help': handleMenu,
+  '.ping': handlePing,
+  '.info': handleInfo,
+  '.owner': handleOwnerAndReport,
+  '.report': handleOwnerAndReport,
+  '.afk': handleAfk,
+  '.listafk': handleAfk,
+  '.reminder': handleReminder,
+  '.ceklink': handleCekLink,
+  '.shortlink': handleShortlink,
+  '.s': handleSticker,
+  '.stiker': handleSticker,
+  '.nobg': handleNoBg,
+  '.removebg': handleNoBg,
+  '.mixsound': handleMixSound,
+  '.brat': handleTextSticker,
+  '.bratvid': handleTextSticker,
+  '.ttp': handleTextSticker,
+  '.qc': handleTextSticker,
+  '.meme': handleMeme,
+  '.rvo': handleRvo,
+  '.swm': handleSwm,
+  '.snwm': handleSwm,
+  '.hd': handleHd,
+  '.tourl': handleToUrl,
+  '.toimg': handleToImg,
+  '.tovideo': handleToVideo,
+  '.tomp3': handleToMp3,
+  '.tovn': handleToVnAndVolume,
+  '.naikanvolume': handleToVnAndVolume,
+  '.hidetag': handleGroupCommand,
+  '.tagall': handleGroupCommand,
+  '.welcome': handleGroupCommand,
+  '.setwelcome': handleGroupCommand,
+  '.goodbye': handleGroupCommand,
+  '.setgoodbye': handleGroupCommand,
+  '.antilink': handleGroupCommand,
+  '.antitoxic': handleGroupCommand,
+  '.filter': handleGroupCommand,
+  '.badword': handleGroupCommand,
+  '.antispam': handleGroupCommand,
+  '.bukaauto': handleGroupCommand,
+  '.tutupauto': handleGroupCommand,
+  '.del': handleGroupCommand,
+  '.grup': handleGroupCommand,
+  '.kick': handleGroupAdmin,
+  '.add': handleGroupAdmin,
+  '.promote': handleGroupAdmin,
+  '.demote': handleGroupAdmin,
+  '.warn': handleGroupAdmin,
+  '.tt': handleDownloader,
+  '.ig': handleDownloader,
+  '.fb': handleDownloader,
+  '.x': handleDownloader,
+  '.play': handleDownloader,
+  '.ytmp3': handleDownloader,
+  '.ytmp4': handleDownloader,
+  '.tts': handleAiAndUtils,
+  '.tr': handleAiAndUtils,
+  '.ai': handleAiAndUtils,
+  '.ringkas': handleAiAndUtils,
+  '.transcribe': handleAiAndUtils,
+  '.menfess': handleMenfess,
+  '.balas': handleMenfess,
+  '.stopmenfess': handleMenfess,
+  '.tolak': handleMenfess,
+  '.self': handleOwnerCommand,
+  '.public': handleOwnerCommand,
+  '.ban': handleOwnerCommand,
+  '.unban': handleOwnerCommand,
+  '.banlist': handleOwnerCommand,
+  '.bc': handleOwnerCommand,
+};
+
+const COOLDOWN_MS = 10_000;
+const COOLDOWN_COMMANDS = new Set(['.menu']);
+const cooldowns = new Map();
+
+function checkCooldown(cmd, senderJid, msg) {
+  if (!COOLDOWN_COMMANDS.has(cmd) || isOwner(senderJid, msg)) {
+    return 0;
+  }
+  const userKey = normalizePhoneNumber(
+    msg?.key?.participantAlt || msg?.key?.remoteJidAlt || senderJid
+  ) || senderJid;
+
+  const now = Date.now();
+  const expiresAt = cooldowns.get(userKey) || 0;
+  if (now < expiresAt) {
+    return Math.ceil((expiresAt - now) / 1000);
+  }
+
+  if (cooldowns.size > 500) {
+    for (const [k, exp] of cooldowns) {
+      if (exp <= now) cooldowns.delete(k);
+    }
+  }
+  cooldowns.set(userKey, now + COOLDOWN_MS);
+  return 0;
+}
+
+export async function dispatchCommand(cmd, ctx) {
+  const handler = COMMANDS[cmd];
+  if (!handler) return false;
+
+  const remainingSec = checkCooldown(cmd, ctx.senderJid, ctx.msg);
+  if (remainingSec > 0) {
+    await ctx.sock.sendMessage(
+      ctx.remoteJid,
+      { text: `⏳ Tunggu *${remainingSec} detik* sebelum memakai *.menu* lagi.` },
+      { quoted: ctx.msg }
+    );
+    return true;
+  }
+
+  await handler(ctx);
+  return true;
+}
