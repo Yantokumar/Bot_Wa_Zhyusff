@@ -1,0 +1,4 @@
+opencv-python-headless
+python-barcode
+Pillow
+numpy

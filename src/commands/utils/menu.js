@@ -25,6 +25,8 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Perbesar Volume Audio/VN (.naikanvolume [dB])',
     '│ ◦ Hapus Suara Video (.mute)',
     '│ ◦ Kompres Foto/Video (.kompres)',
+    '│ ◦ Scan QR & Buat Barcode (.readqr / .barcode <teks>)',
+    '│ ◦ Pesan Rahasia di Gambar (.sisip <teks> / .bacasisip)',
     '└ - - - - - - - - - - - - - - - - - - - - ◦',
     '',
     '┌ ◦ *PENGELOLA GRUP 👥 :*',

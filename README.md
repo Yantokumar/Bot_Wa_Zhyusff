@@ -12,9 +12,9 @@
 
 ## Teknologi Utama
 
-- **Runtime:** Node.js (ESM)
+- **Runtime:** Node.js (ESM) & Python 3 (`requirements.txt`)
 - **WhatsApp API:** `@whiskeysockets/baileys`
-- **Pengolahan Gambar & WebP:** `sharp`, `node-webpmux`, `@imgly/background-removal-node`
+- **Pengolahan Gambar & WebP:** `sharp`, `node-webpmux`, `@imgly/background-removal-node`, `opencv-python-headless`, `python-barcode`, `Pillow`, `numpy`
 - **Pengolahan Video & Audio:** `ffmpeg-static`
 - **Downloader Media:** `yt-dlp-exec`
 - **Terminal & Logger:** `qrcode-terminal`, `pino`
@@ -27,11 +27,14 @@
 Bot_wa/
 ├── assets/
 │   └── icon.jpg              # Ikon proyek
-├── index.js                  # Entry point: koneksi Baileys, QR, reconnect, scheduler & router pesan
+├── index.js                  # Entry point: koneksi Baileys, QR/Pairing Code, reconnect, scheduler & router pesan
 ├── package.json
+├── requirements.txt          # Dependensi Python (.readqr, .barcode, .sisip, .bacasisip)
 ├── .env.example              # Template environment variable
 └── src/
-    ├── config.js             # Konstanta global bot, watermark stiker, dan validasi OWNER_NUMBER
+    ├── config.js             # Konstanta global bot, watermark timestamp stiker, saluran & validasi OWNER_NUMBER
+    ├── python/
+    │   └── media_tools.py    # Worker Python untuk scan QR, barcode Code128, dan steganografi LSB
     ├── commands/
     │   ├── index.js          # Router perintah & cooldown (.menu)
     │   ├── media/            # Stiker & Media
@@ -41,6 +44,7 @@ Bot_wa/
     │   └── owner/            # Kontrol Khusus Owner
     ├── services/
     │   ├── media.js          # Konversi WebP/MP4/MP3/OGG Opus, bratvid, meme, nobg, HD, EXIF
+    │   ├── pythonBridge.js   # Bridge Node.js ↔ Python (lintas OS Windows & Linux)
     │   ├── downloader.js     # Unduh TikTok (video/slide), IG (reels/carousel), FB, X, YouTube
     │   └── ai.js             # Google TTS, Google Translate, dan Gemini API
     └── utils/
@@ -71,6 +75,8 @@ Bot_wa/
 - `.swm <pack>|<author>` / `.snwm` — Mengubah atau menghapus watermark EXIF stiker.
 - `.toimg` / `.tovideo` / `.tomp3` / `.tovn` — Konversi antar format stiker, gambar, video, MP3, dan Voice Note.
 - `.naikanvolume [dB]` / `.mute` / `.kompres` — Perbesar volume VN/audio, hapus suara video, dan kompres foto/video.
+- `.readqr` / `.barcode <teks>` — Pindai QR Code dari foto dan buat gambar barcode Code128 (Python).
+- `.sisip <teks>` / `.bacasisip` — Sembunyikan dan baca pesan rahasia di dalam piksel gambar PNG (steganografi LSB Python).
 - `.tourl` — Mengunggah media ke link publik (`catbox.moe`).
 
 ### 2. Pengelola Grup 👥 (Khusus Admin)
@@ -105,6 +111,7 @@ Bot_wa/
 - `.autoread on/off` — Aktifkan/matikan centang biru otomatis pada pesan masuk.
 - `.anticall on/off` — Tolak panggilan suara/video masuk secara otomatis.
 - `.setprefix <simbol>` — Ubah prefix perintah secara dinamis (default `.`).
+- `.setsaluran <link|id|reply> | <nama>` — Atur saluran WhatsApp untuk tombol header di setiap balasan bot.
 - `.setwm <pack>|<author>` — Ubah watermark default seluruh stiker dari chat.
 - `.backupdata` — Kirim seluruh file data JSON (`data/*.json`) ke DM Owner.
 - `.ban @user` / `.unban @user` / `.banlist` — Blokir/buka blokir pengguna pengganggu.
@@ -117,14 +124,17 @@ Bot_wa/
 
 ## Cara Menjalankan
 
-1. **Instal dependensi:**
+1. **Instal dependensi Node.js & Python:**
    ```bash
    npm install
+   pip install -r requirements.txt
    ```
+   *(Di Linux/Ubuntu/Armbian terbaru, gunakan `pip3 install --break-system-packages -r requirements.txt` jika diperlukan).*
 2. **Konfigurasi `.env`:**
-   Salin `.env.example` menjadi `.env`, lalu sesuaikan `OWNER_NUMBER` (dan isi `GEMINI_API_KEY` jika ingin memakai `.ai`, `.ringkas`, `.transcribe`):
+   Salin `.env.example` menjadi `.env`, lalu sesuaikan `OWNER_NUMBER` dan `CHANNEL_URL` (isi `GEMINI_API_KEY` jika ingin memakai `.ai`, `.ringkas`, `.transcribe`):
    ```env
-   OWNER_NUMBER=08429470914
+   OWNER_NUMBER=081366404212
+   CHANNEL_URL=https://whatsapp.com/channel/0029Vb9FAIVDOQIa5w3q1Q0k
    GEMINI_API_KEY=
    ```
 3. **Jalankan bot:**

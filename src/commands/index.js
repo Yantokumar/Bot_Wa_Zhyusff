@@ -8,6 +8,8 @@ import { handleMeme } from './media/meme.js';
 import { handleMixSound } from './media/mixsound.js';
 import { handleMute } from './media/mute.js';
 import { handleNoBg } from './media/nobg.js';
+import { handleQrAndBarcode } from './media/qrbarcode.js';
+import { handleStegano } from './media/stegano.js';
 import { handleSticker } from './media/sticker.js';
 import { handleSwm } from './media/swm.js';
 import { handleTextSticker } from './media/textSticker.js';
@@ -53,6 +55,10 @@ const COMMANDS = {
   '.meme': handleMeme,
   '.mute': handleMute,
   '.kompres': handleKompres,
+  '.readqr': handleQrAndBarcode,
+  '.barcode': handleQrAndBarcode,
+  '.sisip': handleStegano,
+  '.bacasisip': handleStegano,
   '.swm': handleSwm,
   '.snwm': handleSwm,
   '.hd': handleHd,
