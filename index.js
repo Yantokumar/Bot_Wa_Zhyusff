@@ -1,9 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { stdin, stdout } from 'node:process';
-import readline from 'node:readline/promises';
 import makeWASocket, {
-  Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
   fetchLatestWaWebVersion,
@@ -73,7 +70,6 @@ async function formatParticipantTemplate(sock, groupJid, participantJid, templat
 
 let schedulerTimer = null;
 let reminderTimer = null;
-let authChoice = null;
 let botIconCache = null;
 
 async function getBotIconBuffer() {
@@ -86,47 +82,15 @@ async function getBotIconBuffer() {
   }
 }
 
-async function promptAuthMethod() {
-  if (authChoice) return authChoice;
-  const rl = readline.createInterface({ input: stdin, output: stdout });
-  try {
-    console.log('\n=== PILIH METODE LOGIN WHATSAPP ===');
-    console.log('1. QR Code (Scan di Perangkat Tertaut)');
-    console.log('2. Pairing Code (Masukkan Nomor WhatsApp)');
-    const choice = (await rl.question('Pilih metode (1/2) [default: 1]: ')).trim();
-
-    if (choice === '2') {
-      let phoneNumber = '';
-      while (phoneNumber.length < 10) {
-        const raw = await rl.question('Masukkan nomor WhatsApp bot (contoh: 6281234567890 atau 08123456789): ');
-        phoneNumber = normalizePhoneNumber(raw);
-        if (phoneNumber.length < 10) {
-          console.log('Nomor tidak valid. Masukkan minimal 10 digit angka.');
-        }
-      }
-      authChoice = { method: 'pairing', phoneNumber };
-    } else {
-      authChoice = { method: 'qr', phoneNumber: '' };
-    }
-    return authChoice;
-  } finally {
-    rl.close();
-  }
-}
-
 async function startBot() {
-  const { state, saveCreds } = await useMultiFileAuthState('auth_info');
-  const needsAuth = !state.creds.registered;
-  const selectedAuth = needsAuth ? await promptAuthMethod() : { method: 'qr', phoneNumber: '' };
-
   console.log('Menghubungkan ke WhatsApp...');
+  const { state, saveCreds } = await useMultiFileAuthState('auth_info');
   const version = await getWaVersion();
 
   const sock = makeWASocket({
     version,
     logger,
     auth: state,
-    ...(selectedAuth.method === 'pairing' ? { browser: Browsers.ubuntu('Chrome') } : {}),
   });
 
   const rawSendMessage = sock.sendMessage.bind(sock);
@@ -164,30 +128,14 @@ async function startBot() {
     return rawSendMessage(jid, content, options);
   };
 
-  let pairingRequested = false;
-
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
     if (qr) {
-      if (needsAuth && selectedAuth.method === 'pairing') {
-        if (!pairingRequested) {
-          pairingRequested = true;
-          try {
-            const code = await sock.requestPairingCode(selectedAuth.phoneNumber);
-            const formatted = code?.match(/.{1,4}/g)?.join('-') || code;
-            console.log(`\nKode Pairing WhatsApp Anda: ${formatted}`);
-            console.log('Buka WhatsApp > Perangkat Tertaut > Tautkan Perangkat > Tautkan dengan nomor telepon.\n');
-          } catch (err) {
-            console.error('Gagal meminta pairing code:', err?.message || err);
-          }
-        }
-      } else {
-        console.log('\nScan QR Code berikut di WhatsApp (Perangkat Tertaut):\n');
-        qrcode.generate(qr, { small: true });
-      }
+      console.log('\nScan QR Code berikut di WhatsApp (Perangkat Tertaut):\n');
+      qrcode.generate(qr, { small: true });
     }
 
     if (connection === 'close') {
@@ -217,7 +165,6 @@ async function startBot() {
         }, 3000);
       }
     } else if (connection === 'open') {
-      authChoice = null;
       if (schedulerTimer) clearInterval(schedulerTimer);
       if (reminderTimer) clearInterval(reminderTimer);
       schedulerTimer = startGroupScheduler(sock);

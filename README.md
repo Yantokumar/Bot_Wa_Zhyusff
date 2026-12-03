@@ -141,7 +141,4 @@ Bot_wa/
    ```bash
    npm start
    ```
-4. **Pilih metode login di terminal:**
-   Saat pertama kali dijalankan (`auth_info/` belum terdaftar), terminal menampilkan pilihan:
-   - `1` — **QR Code** (scan dari menu *Perangkat Tertaut* di WhatsApp).
-   - `2` — **Pairing Code** (masukkan nomor WhatsApp bot, lalu masukkan kode 8 digit di *Perangkat Tertaut > Tautkan dengan nomor telepon*).
+4. **Scan QR Code** yang muncul di terminal menggunakan WhatsApp (**Perangkat Tertaut**).
