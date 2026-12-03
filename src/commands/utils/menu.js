@@ -7,7 +7,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '╚════════════════════════╝',
     '',
     '┌ ◦ *STIKER & MEDIA 🎨 :*',
-    '│ ◦ Buat Stiker / Sound Sticker (.s [atas/bawah/kiri/kanan/full])',
+    '│ ◦ Buat Stiker / Sound Sticker (.s [atas/bawah/kiri/kanan/full] [durs 30])',
     '│ ◦ Gabung Foto + VN Sound Sticker (.mixsound)',
     '│ ◦ Stiker Hapus Background (.nobg / .removebg)',
     '│ ◦ Pertajam Gambar HD (.hd)',

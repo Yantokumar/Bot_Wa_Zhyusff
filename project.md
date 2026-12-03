@@ -54,7 +54,7 @@ Bot_wa/
 
 ### 1. Stiker & Edit Media
 - **`.s` / `.stiker`** — Mengubah foto atau video menjadi stiker WebP 512×512 (crop otomatis **1:1 fokus di tengah**). Untuk video bersuara, audio diekstrak ke OGG Opus dan dikirim sebagai **WhatsApp Sound Sticker**. Untuk pesan audio/voice note, dibuatkan stiker kartu gelombang suara.
-- **`.brat <teks>`** — Stiker teks gaya brat (background hijau `#8ACE00`, teks hitam).
+- **`.brat <teks>`** — Stiker teks gaya brat (background putih `#FFFFFF`, teks hitam).
 - **`.ttp <teks>`** — Stiker teks putih dengan outline hitam transparan.
 - **`.qc <teks>`** — Stiker gelembung chat (Quoted Chat) bergaya WhatsApp.
 - **`.swm <pack>|<author>`** — Mengganti nama pack dan author pada stiker yang di-reply.

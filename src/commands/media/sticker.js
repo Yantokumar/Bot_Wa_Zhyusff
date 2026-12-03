@@ -25,11 +25,27 @@ const FOCUS_ALIASES = {
 };
 
 function parseStickerOptions(args = '') {
-  const token = args.trim().toLowerCase().split(/\s+/)[0] || '';
-  if (token === 'full') {
-    return { contain: true, focus: 'center' };
+  const tokens = args.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let contain = false;
+  let focus = 'center';
+  let durationSeconds = null;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t === 'full') {
+      contain = true;
+    } else if (FOCUS_ALIASES[t]) {
+      focus = FOCUS_ALIASES[t];
+    } else if ((t === 'durs' || t === 'dur' || t === 'durasi') && tokens[i + 1]) {
+      const val = Number(tokens[i + 1]);
+      if (Number.isFinite(val) && val > 0) {
+        durationSeconds = Math.min(30, Math.max(1, Math.round(val)));
+      }
+      i++;
+    }
   }
-  return { contain: false, focus: FOCUS_ALIASES[token] || 'center' };
+
+  return { contain, focus, durationSeconds };
 }
 
 export async function handleSticker({ sock, remoteJid, msg, logger, args }) {
@@ -43,7 +59,8 @@ export async function handleSticker({ sock, remoteJid, msg, logger, args }) {
       {
         text: [
           'Kirim foto/video dengan caption *.s*, atau balas (reply) foto/video/audio dengan *.s*',
-          'Opsi fokus crop: *.s atas*, *.s bawah*, *.s kiri*, *.s kanan*, atau *.s full* (tanpa crop).',
+          'Opsi fokus crop: *.s atas*, *.s bawah*, *.s kiri*, *.s kanan*, *.s full* (tanpa crop).',
+          'Opsi durasi video: *.s durs 30* (maks. 30 detik, bisa digabung misal *.s atas durs 15*).',
         ].join('\n'),
       },
       { quoted: msg }
@@ -69,7 +86,7 @@ export async function handleSticker({ sock, remoteJid, msg, logger, args }) {
       const buffer = await downloadMediaMessage(rawMessage, 'buffer', {}, { logger });
       const [stickerBuffer, audioBuffer] = await Promise.all([
         videoToSticker(buffer, stickerOpts),
-        extractAudioOpus(buffer),
+        extractAudioOpus(buffer, { durationSeconds: stickerOpts.durationSeconds || 8 }),
       ]);
 
       if (!audioBuffer) {

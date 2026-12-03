@@ -110,15 +110,31 @@ export async function imageToSticker(imageBuffer, options = {}) {
 
 /**
  * Mengubah buffer video/GIF menjadi stiker WebP animasi 512x512 (crop 1:1 sesuai fokus).
- * Otomatis menyesuaikan durasi/fps/kualitas agar ukuran stiker di bawah batas WhatsApp (< 900 KB).
+ * Default maks. 8 detik; mendukung options.durationSeconds hingga 30 detik sambil menjaga ukuran < 900 KB.
  */
 export async function videoToSticker(videoBuffer, options = {}) {
-  const presets = [
-    { seconds: '8', fps: 15, contentSize: 512, quality: '50' },
-    { seconds: '7', fps: 12, contentSize: 512, quality: '35' },
-    { seconds: '6', fps: 10, contentSize: 384, quality: '28' },
-    { seconds: '5', fps: 8, contentSize: 320, quality: '20' },
-  ];
+  const customDuration = Number(options.durationSeconds);
+  const hasCustom = Number.isFinite(customDuration) && customDuration > 0;
+  const targetSec = hasCustom ? Math.min(30, Math.max(1, Math.round(customDuration))) : 8;
+
+  const presets = hasCustom
+    ? [
+        {
+          seconds: String(targetSec),
+          fps: targetSec > 12 ? 10 : 15,
+          contentSize: targetSec > 15 ? 384 : 512,
+          quality: targetSec > 15 ? '35' : '50',
+        },
+        { seconds: String(targetSec), fps: targetSec > 15 ? 8 : 12, contentSize: 320, quality: '25' },
+        { seconds: String(targetSec), fps: 6, contentSize: 256, quality: '18' },
+        { seconds: String(targetSec), fps: 5, contentSize: 200, quality: '12' },
+      ]
+    : [
+        { seconds: '8', fps: 15, contentSize: 512, quality: '50' },
+        { seconds: '7', fps: 12, contentSize: 512, quality: '35' },
+        { seconds: '6', fps: 10, contentSize: 384, quality: '28' },
+        { seconds: '5', fps: 8, contentSize: 320, quality: '20' },
+      ];
 
   const bestBuffer = await withTempFiles('wa-vid', 'mp4', 'webp', videoBuffer, async (inputPath, outputPath) => {
     let result = null;
@@ -156,20 +172,23 @@ export async function videoToSticker(videoBuffer, options = {}) {
 }
 
 /**
- * Mengekstrak trek audio dari video menjadi OGG Opus (maks. 8 detik, < 950 KB).
+ * Mengekstrak trek audio dari video menjadi OGG Opus (default maks. 8 detik, custom hingga 30 detik, < 950 KB).
  * Mengembalikan null jika video tidak bersuara.
  */
-export async function extractAudioOpus(videoBuffer) {
+export async function extractAudioOpus(videoBuffer, { durationSeconds = 8 } = {}) {
+  const targetSec = Math.min(30, Math.max(1, Math.round(Number(durationSeconds) || 8)));
+  const bitrate = targetSec > 15 ? '32k' : targetSec > 8 ? '48k' : '64k';
+
   try {
     return await withTempFiles('wa-aud', 'mp4', 'ogg', videoBuffer, async (inputPath, outputPath) => {
       await execFileAsync(ffmpegPath, [
         '-y',
         '-i', inputPath,
-        '-t', '8',
+        '-t', String(targetSec),
         '-vn',
         '-map', '0:a:0',
         '-c:a', 'libopus',
-        '-b:a', '64k',
+        '-b:a', bitrate,
         outputPath,
       ]);
 
@@ -334,7 +353,7 @@ export async function textToSticker(text, { style = 'brat', packname, author } =
   const svg = isBrat
     ? `
       <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-        <rect width="512" height="512" rx="36" fill="#8ACE00"/>
+        <rect width="512" height="512" rx="36" fill="#FFFFFF"/>
         <text font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="700" fill="#000000" text-anchor="start">${tspans}</text>
       </svg>
     `
@@ -470,7 +489,7 @@ function buildBratSvg(partialText, referenceText = partialText) {
 
   return `
     <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-      <rect width="512" height="512" rx="36" fill="#8ACE00"/>
+      <rect width="512" height="512" rx="36" fill="#FFFFFF"/>
       <text font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="700" fill="#000000" text-anchor="start">${tspans}</text>
     </svg>
   `;
