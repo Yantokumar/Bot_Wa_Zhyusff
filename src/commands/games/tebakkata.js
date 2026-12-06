@@ -63,7 +63,12 @@ export function pickNextQuestion(chatId, bank = TEBAK_KATA_BANK, tracker = usedT
   return bank[pickedIdx];
 }
 
-function buildQuestionPayload(cmd, remoteJid, args = []) {
+function extractFirstArg(args) {
+  if (Array.isArray(args)) return String(args[0] || '').trim().toLowerCase();
+  return String(args || '').trim().split(/\s+/)[0].toLowerCase();
+}
+
+function buildQuestionPayload(cmd, remoteJid, args = '') {
   if (cmd === '.susunkata') {
     const picked = pickNextQuestion(remoteJid, TEBAK_KATA_BANK, usedTrackers.susunkata);
     const scrambled = scrambleWord(picked.answer);
@@ -100,7 +105,7 @@ function buildQuestionPayload(cmd, remoteJid, args = []) {
   }
 
   if (cmd === '.bts') {
-    const raw = String(args[0] || '').trim().toLowerCase();
+    const raw = extractFirstArg(args);
     const difficulty = BTS_DIFFICULTIES[raw] ? raw : 'normal';
     const diffMeta = BTS_DIFFICULTIES[difficulty];
     const bank = BTS_BANK_BY_DIFFICULTY[difficulty] || BTS_BANK_BY_DIFFICULTY.normal;
@@ -139,7 +144,7 @@ function buildQuestionPayload(cmd, remoteJid, args = []) {
   };
 }
 
-export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = [] }) {
+export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = '' }) {
   if (cmd === '.nyerah') {
     const game = activeGames.get(remoteJid);
     if (!game) {
@@ -166,7 +171,8 @@ export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = [] }) 
     return;
   }
 
-  if (cmd === '.bts' && args[0] && !BTS_DIFFICULTIES[String(args[0]).trim().toLowerCase()]) {
+  const firstArg = extractFirstArg(args);
+  if (cmd === '.bts' && firstArg && !BTS_DIFFICULTIES[firstArg]) {
     await sock.sendMessage(
       remoteJid,
       { text: 'Tingkat kesulitan *.bts* tersedia: `mudah`, `normal`, atau `susah`.\nContoh: `.bts mudah`, `.bts normal`, `.bts susah`' },
