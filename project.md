@@ -36,6 +36,7 @@ Bot_wa/
     │   ├── group/                # Pengelola Grup (.hidetag, .tagall, .welcome, .goodbye, .antilink, .antitoxic, .antispam, .bukaauto, .tutupauto, .grup, .kick, .add, .promote, .demote, .warn)
     │   ├── downloader/           # Downloader (.tt, .ig, .ytmp3, .ytmp4)
     │   ├── utils/                # AI & Utilitas (.menu, .ping, .info, .afk, .reminder, .ceklink, .menfess, .ai, .ringkas, .transcribe, .tts, .tr)
+    │   ├── games/                # Mini Games OwO & Kuis (.tebakkata, .susunkata, .tebakemoji, .bts, .daily, .cash, .hunt, .zoo, .sell, .battle, .slot, .cf, .give, .topkoin)
     │   ├── support/              # Support Menu Pribadi (.supmenu, .topdf, .docscan, .mergepdf, .splitpdf, .komprespdf, .pdf2img, .rotatepdf, .lockpdf, .unlockpdf, .pdf2text)
     │   └── owner/                # Owner (.self, .public, .ban, .unban, .banlist, .bc)
     ├── services/

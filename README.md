@@ -96,6 +96,9 @@ Bot_wa/
 - `.play <judul>` — Cari dan unduh audio YouTube langsung dari judul lagu.
 - `.ytmp3 <link>` / `.ytmp4 <link>` — Unduh audio MP3 atau video MP4 YouTube (maks. 50 MB).
 
+### 4. Minigames 🎮
+- `.tebakkata` / `.nyerah` — Tebak kata berdasarkan 3 ciri-ciri dengan batas waktu 1 menit.
+
 ### 4. AI & Utilitas 🤖
 - `.afk [alasan]` / `.listafk` — Tandai status AFK dan lihat daftar pengguna yang sedang AFK.
 - `.reminder <waktu> <pesan>` — Pengingat otomatis dengan mention saat waktu tiba (`list` / `del`).
@@ -105,7 +108,15 @@ Bot_wa/
 - `.ai <pertanyaan>`, `.ringkas`, `.transcribe` — Asisten AI, ringkasan teks, dan transkrip Voice Note (opsional, memerlukan `GEMINI_API_KEY`).
 - `.ping`, `.info`, `.owner`, `.report <pesan>`, `.menu` / `.help`.
 
-### 5. Owner 👑 (`.menuowner`)
+### 5. Mini Games (OwO & Kuis) 🎮
+- `.tebakkata` / `.susunkata` / `.tebakemoji` / `.bts` (`.nyerah` untuk menyerah) — Kuis tebak kata, acak huruf, tebak emoji, dan kuis khusus BTS berhadiah koin & XP.
+- `.daily` / `.cash` — Klaim koin harian (dengan bonus streak) & cek saldo/level.
+- `.hunt` / `.zoo` / `.sell <hewan|all>` — Berburu hewan berbagai kelangkaan (*Common* hingga *Legendary*), koleksi di kebun binatang, atau jual jadi koin.
+- `.battle` — Pertarungkan 3 hewan terkuat melawan monster liar untuk XP & koin.
+- `.slot <taruhan>` / `.cf <h|t> <taruhan>` — Mesin slot & lempar koin.
+- `.give @user <jumlah>` / `.topkoin` — Transfer koin antar pemain & leaderboard.
+
+### 6. Owner 👑 (`.menuowner`)
 - `.self` / `.public` — Alihkan mode bot antara privat (hanya Owner) dan publik.
 - `.modemaintenance <waktu|off>` — Alihkan semua fitur ke pesan peringatan maintenance (dengan foto ikon bot + estimasi waktu).
 - `.autoread on/off` — Aktifkan/matikan centang biru otomatis pada pesan masuk.

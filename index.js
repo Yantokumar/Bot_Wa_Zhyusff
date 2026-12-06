@@ -9,6 +9,7 @@ import makeWASocket, {
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import { dispatchCommand, hasCommand } from './src/commands/index.js';
+import { handleGameAnswer } from './src/commands/games/tebakkata.js';
 import { handleMenfessDirectReply } from './src/commands/utils/menfess.js';
 import { BOT_NAME, CHANNEL_NAME, CHANNEL_URL, isOwner, normalizePhoneNumber } from './src/config.js';
 import {
@@ -254,6 +255,10 @@ async function startBot() {
       if (!owner && (await isUserBanned(senderJid, msg))) continue;
 
       if (await handleMenfessDirectReply({ sock, remoteJid, msg, text, senderJid })) {
+        continue;
+      }
+
+      if (await handleGameAnswer({ sock, remoteJid, msg, text, senderJid })) {
         continue;
       }
 

@@ -1,5 +1,7 @@
 import { isOwner, normalizePhoneNumber } from '../config.js';
 import { handleDownloader } from './downloader/downloader.js';
+import { handleOwoGame } from './games/owo.js';
+import { handleTebakKata } from './games/tebakkata.js';
 import { handleGroupCommand } from './group/group.js';
 import { handleGroupAdmin } from './group/groupAdmin.js';
 import { handleHd } from './media/hd.js';
@@ -102,11 +104,18 @@ const COMMANDS = {
   '.play': handleDownloader,
   '.ytmp3': handleDownloader,
   '.ytmp4': handleDownloader,
+  '.tebakkata': handleTebakKata,
+  '.nyerah': handleTebakKata,
   '.tts': handleAiAndUtils,
   '.tr': handleAiAndUtils,
   '.ai': handleAiAndUtils,
   '.ringkas': handleAiAndUtils,
   '.transcribe': handleAiAndUtils,
+  '.tebakkata': handleTebakKata,
+  '.susunkata': handleTebakKata,
+  '.tebakemoji': handleTebakKata,
+  '.bts': handleTebakKata,
+  '.nyerah': handleTebakKata,
   '.menfess': handleMenfess,
   '.balas': handleMenfess,
   '.stopmenfess': handleMenfess,
@@ -147,6 +156,19 @@ const COMMANDS = {
   '.pdf2text': handlePdfSuite,
   '.subnet': handleNetTools,
   '.kode': handleNetTools,
+  '.cash': handleOwoGame,
+  '.dompet': handleOwoGame,
+  '.daily': handleOwoGame,
+  '.hunt': handleOwoGame,
+  '.berburu': handleOwoGame,
+  '.zoo': handleOwoGame,
+  '.sell': handleOwoGame,
+  '.battle': handleOwoGame,
+  '.slot': handleOwoGame,
+  '.cf': handleOwoGame,
+  '.coinflip': handleOwoGame,
+  '.give': handleOwoGame,
+  '.topkoin': handleOwoGame,
 };
 
 const COOLDOWN_MS = 10_000;
