@@ -118,6 +118,7 @@ Bot_wa/
 - `.bc <pesan>` — Broadcast pengumuman ke seluruh grup aktif.
 - `.listgrup` / `.leavegrup <nomor>` / `.join <link>` — Kelola daftar grup bot.
 - `.setppbot` / `.setbio <teks>` — Ubah foto profil dan bio bot dari chat.
+- `.update [force]` — Tarik update terbaru dari GitHub, instal dependensi Node/Python baru, dan restart via PM2.
 - `.sysinfo` / `.cekserver` — Cek penggunaan RAM, CPU, dan uptime server.
 
 ### 6. Support Menu 🎓 (`.supmenu`, Khusus Pribadi Owner)

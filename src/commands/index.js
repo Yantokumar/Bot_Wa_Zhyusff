@@ -113,6 +113,7 @@ const COMMANDS = {
   '.tolak': handleMenfess,
   '.menuowner': handleOwnerCommand,
   '.ownermenu': handleOwnerCommand,
+  '.update': handleOwnerCommand,
   '.self': handleOwnerCommand,
   '.public': handleOwnerCommand,
   '.modemaintenance': handleOwnerCommand,

@@ -1,7 +1,11 @@
+import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
+
+const execFileAsync = promisify(execFile);
 import { BOT_NAME, isOwner, OWNER_NUMBER } from '../../config.js';
 import {
   banUser,
@@ -70,10 +74,73 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
       '│ ◦ Daftar Grup & Keluar Grup (.listgrup / .leavegrup <no>)',
       '│ ◦ Masuk Grup via Link (.join <link_grup>)',
       '│ ◦ Ganti PP & Bio Bot (.setppbot / .setbio <teks>)',
+      '│ ◦ Update & Restart Bot (.update [force])',
       '│ ◦ Cek Server & RAM (.sysinfo / .cekserver)',
       '└ - - - - - - - - - - - - - - - - - - - - ◦',
     ].join('\n');
     await sock.sendMessage(remoteJid, { text: ownerMenu }, { quoted: msg });
+    return;
+  }
+
+  if (cmd === '.update') {
+    const force = args.trim().toLowerCase() === 'force';
+    await reactMessage(sock, remoteJid, msg, '⏳');
+
+    try {
+      const { stdout: pullOut } = await execFileAsync('git', ['pull'], { timeout: 60_000 });
+      const pullText = pullOut.trim();
+      const alreadyLatest = /Already up to date|Sudah mutakhir/i.test(pullText);
+
+      if (alreadyLatest && !force) {
+        await reactMessage(sock, remoteJid, msg, '✅');
+        await sock.sendMessage(remoteJid, { text: '✅ Bot sudah versi terbaru dari GitHub.' }, { quoted: msg });
+        return;
+      }
+
+      const steps = ['✅ *git pull* selesai'];
+      if (force || /package(?:-lock)?\.json/i.test(pullText)) {
+        const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+        await execFileAsync(npmBin, ['install', '--no-audit', '--no-fund'], { timeout: 180_000 });
+        steps.push('✅ *npm install* selesai');
+      }
+
+      if (force || /requirements\.txt/i.test(pullText)) {
+        if (process.platform === 'win32') {
+          await execFileAsync('python', ['-m', 'pip', 'install', '-r', 'requirements.txt'], { timeout: 180_000 });
+        } else {
+          try {
+            await execFileAsync('pip3', ['install', '--break-system-packages', '-r', 'requirements.txt'], { timeout: 180_000 });
+          } catch {
+            await execFileAsync('pip3', ['install', '-r', 'requirements.txt'], { timeout: 180_000 });
+          }
+        }
+        steps.push('✅ *pip install requirements.txt* selesai');
+      }
+
+      await reactMessage(sock, remoteJid, msg, '✅');
+      await sock.sendMessage(
+        remoteJid,
+        {
+          text: [
+            '🚀 *UPDATE BERHASIL*',
+            ...steps,
+            '',
+            '♻️ Merestart bot (pastikan berjalan lewat PM2)...',
+          ].join('\n'),
+        },
+        { quoted: msg }
+      );
+
+      setTimeout(() => process.exit(0), 1000);
+    } catch (err) {
+      console.error('Gagal update bot:', err);
+      await reactMessage(sock, remoteJid, msg, '❌');
+      await sock.sendMessage(
+        remoteJid,
+        { text: `❌ Gagal update: ${err?.stderr || err?.message || 'Error tidak diketahui'}` },
+        { quoted: msg }
+      );
+    }
     return;
   }
 
