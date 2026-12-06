@@ -49,7 +49,11 @@ export async function handleReminder({ sock, remoteJid, msg, args, senderJid }) 
   if (first === 'list') {
     const items = await getUserReminders(senderJid, remoteJid);
     if (items.length === 0) {
-      await sock.sendMessage(remoteJid, { text: 'Kamu belum memiliki pengingat aktif di chat ini.' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '⏰ *BELUM ADA PENGINGAT*\nKamu belum memiliki pengingat aktif di chat ini.\n_Buat baru dengan: *.reminder 10m pesan pengingat*_' },
+        { quoted: msg }
+      );
       return;
     }
     const lines = items.map((item, i) => {
@@ -67,7 +71,11 @@ export async function handleReminder({ sock, remoteJid, msg, args, senderJid }) 
   if (first === 'del' || first === 'hapus') {
     const index = Number(tokens[1]);
     if (!Number.isInteger(index) || index < 1) {
-      await sock.sendMessage(remoteJid, { text: 'Contoh: *.reminder del 1*' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '🗑️ *HAPUS PENGINGAT*\nFormat: *.reminder del <nomor>*\n_Lihat nomor pengingatmu dengan mengetik *.reminder list*._' },
+        { quoted: msg }
+      );
       return;
     }
     const removed = await removeUserReminder(senderJid, remoteJid, index);

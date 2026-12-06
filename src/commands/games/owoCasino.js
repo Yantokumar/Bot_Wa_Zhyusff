@@ -1,10 +1,12 @@
-import { SHOP_ITEMS, advanceQuest, rollAnimalByRarity, updateOwoProfile } from '../../utils/owoStore.js';
+import { SHOP_ITEMS, advanceQuest, markDiscovered, rollAnimalByRarity, updateOwoProfile } from '../../utils/owoStore.js';
 import { parseBet, todayStr } from './owoShared.js';
 
 const CRATE_COST = 120;
 const CRATE_RARITIES = ['Rare', 'Rare', 'Rare', 'Epic', 'Epic', 'Mythic', 'Legendary'];
 
 const PRAY_COOLDOWN_MS = 30 * 60_000;
+const BET_COOLDOWN_MS = 3_000;
+const BJ_EXPIRE_MS = 120_000;
 const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
 const RPS_CHOICES = {
   batu: { label: '🪨 Batu', beats: 'gunting' },
@@ -13,6 +15,15 @@ const RPS_CHOICES = {
 };
 
 const activeBlackjack = new Map();
+const betCooldowns = new Map();
+
+function checkBetCooldown(userKey) {
+  const now = Date.now();
+  const wait = BET_COOLDOWN_MS - (now - (betCooldowns.get(userKey) || 0));
+  if (wait > 0) return Math.ceil(wait / 1000);
+  betCooldowns.set(userKey, now);
+  return 0;
+}
 const CARD_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const CARD_SUITS = ['♠️', '♥️', '♦️', '♣️'];
 
@@ -112,6 +123,14 @@ async function settleBlackjack({ sock, remoteJid, msg, userKey, game, stand = fa
 }
 
 export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey, profile }) {
+  if (cmd === '.slot' || cmd === '.cf' || cmd === '.coinflip' || cmd === '.dice' || cmd === '.dadu' || cmd === '.rps' || cmd === '.suit' || cmd === '.bj' || cmd === '.blackjack') {
+    const waitSec = checkBetCooldown(userKey);
+    if (waitSec > 0) {
+      await sock.sendMessage(remoteJid, { text: `⏳ Pelan-pelan, tunggu *${waitSec} detik* sebelum bertaruh lagi.` }, { quoted: msg });
+      return true;
+    }
+  }
+
   if (cmd === '.slot') {
     const bet = parseBet(args || '50', profile.coins);
     if (!bet || bet > profile.coins) {
@@ -281,10 +300,12 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
 
   if (cmd === '.bj' || cmd === '.blackjack') {
     const bjKey = `${remoteJid}:${userKey}`;
-    if (activeBlackjack.has(bjKey)) {
+    const existing = activeBlackjack.get(bjKey);
+    if (existing && Date.now() <= existing.expiresAt) {
       await sock.sendMessage(remoteJid, { text: '🃏 Kamu masih punya sesi *.bj* yang aktif! Ketik *.hit* atau *.stand*.' }, { quoted: msg });
       return true;
     }
+    if (existing) activeBlackjack.delete(bjKey);
 
     const bet = parseBet(args || '50', profile.coins);
     if (!bet || bet > profile.coins) {
@@ -298,6 +319,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
 
     const game = {
       bet,
+      expiresAt: Date.now() + BJ_EXPIRE_MS,
       player: [drawCard(), drawCard()],
       dealer: [drawCard(), drawCard()],
     };
@@ -309,8 +331,13 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
   if (cmd === '.hit' || cmd === '.stand') {
     const bjKey = `${remoteJid}:${userKey}`;
     const game = activeBlackjack.get(bjKey);
-    if (!game) {
-      await sock.sendMessage(remoteJid, { text: 'Tidak ada sesi Blackjack aktif. Mulai dengan *.bj <taruhan>*.' }, { quoted: msg });
+    if (!game || Date.now() > game.expiresAt) {
+      activeBlackjack.delete(bjKey);
+      await sock.sendMessage(
+        remoteJid,
+        { text: '🃏 Belum ada sesi Blackjack aktif (atau sesi sebelumnya kedaluwarsa 2 menit).\n_Ketik *.bj <taruhan>* untuk memulai permainan baru._' },
+        { quoted: msg }
+      );
       return true;
     }
     if (cmd === '.hit') {
@@ -371,6 +398,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
         const rarity = CRATE_RARITIES[Math.floor(Math.random() * CRATE_RARITIES.length)];
         const animal = rollAnimalByRarity(rarity);
         p.zoo[animal.id] = (p.zoo[animal.id] || 0) + 1;
+        markDiscovered(p, animal.id);
         p.xp += animal.xp;
         rewardText = `🐾 Hewan langka: *${animal.emoji} ${animal.name}* (*${animal.rarity}*) +${animal.xp} XP!`;
       } else if (roll < 0.75) {

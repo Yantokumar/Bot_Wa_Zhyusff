@@ -148,7 +148,11 @@ export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = '' }) 
   if (cmd === '.nyerah') {
     const game = activeGames.get(remoteJid);
     if (!game) {
-      await sock.sendMessage(remoteJid, { text: 'Tidak ada game kuis yang sedang berlangsung.' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '🏳️ Tidak ada sesi kuis yang sedang berlangsung di chat ini.\n_Mulai kuis dengan *.tebakkata*, *.susunkata*, *.tebakemoji*, atau *.bts*._' },
+        { quoted: msg }
+      );
       return;
     }
     clearTimeout(game.timer);

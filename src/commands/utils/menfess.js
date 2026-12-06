@@ -39,7 +39,11 @@ async function forwardMenfessReply(sock, remoteJid, msg, replyText, senderNumber
   } catch (err) {
     console.error('Gagal mengirim balasan menfess:', err);
     await reactMessage(sock, remoteJid, msg, '❌');
-    await sock.sendMessage(remoteJid, { text: 'Gagal mengirim balasan menfess.' }, { quoted: msg });
+    await sock.sendMessage(
+      remoteJid,
+      { text: '❌ *BALASAN GAGAL*\nTidak dapat mengirim balasan menfess saat ini. Pastikan sesi menfess masih aktif.' },
+      { quoted: msg }
+    );
   }
 }
 
@@ -83,7 +87,7 @@ export async function handleMenfess({ sock, remoteJid, msg, cmd, args, senderJid
     if (!args) {
       await sock.sendMessage(
         remoteJid,
-        { text: 'Masukkan isi balasan.\nContoh: *.balas Makasih ya!*' },
+        { text: '💬 *BALAS MENFESS (.balas)*\nMasukkan isi balasanmu.\nContoh: *.balas Makasih ya!*' },
         { quoted: msg }
       );
       return;
@@ -125,7 +129,7 @@ export async function handleMenfess({ sock, remoteJid, msg, cmd, args, senderJid
   if (targetNum === senderNumber) {
     await sock.sendMessage(
       remoteJid,
-      { text: 'Tidak bisa mengirim menfess ke nomor sendiri.' },
+      { text: '🙃 Tidak bisa mengirim menfess ke nomormu sendiri! Masukkan nomor tujuan orang lain.' },
       { quoted: msg }
     );
     return;
@@ -177,13 +181,13 @@ export async function handleMenfess({ sock, remoteJid, msg, cmd, args, senderJid
     console.error('Gagal mengirim menfess:', err);
     if (inGroup) {
       await sock.sendMessage(replyTargetJid, {
-        text: 'Gagal mengirim menfess. Pastikan nomor tujuan terdaftar di WhatsApp.',
+        text: '❌ *MENFESS GAGAL TERKIRIM*\nPastikan nomor tujuan aktif di WhatsApp dan diawali kode negara (mis. `628xxx`).',
       });
     } else {
       await reactMessage(sock, remoteJid, msg, '❌');
       await sock.sendMessage(
         remoteJid,
-        { text: 'Gagal mengirim menfess. Pastikan nomor tujuan terdaftar di WhatsApp.' },
+        { text: '❌ *MENFESS GAGAL TERKIRIM*\nPastikan nomor tujuan aktif di WhatsApp dan diawali kode negara (mis. `628xxx`).' },
         { quoted: msg }
       );
     }

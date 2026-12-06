@@ -19,7 +19,11 @@ async function handleGeminiError(sock, remoteJid, msg, err) {
     return;
   }
   console.error('Gemini AI error:', err);
-  await sock.sendMessage(remoteJid, { text: 'Gagal mendapatkan jawaban dari AI.' }, { quoted: msg });
+  await sock.sendMessage(
+    remoteJid,
+    { text: '❌ *GAGAL MEMPROSES AI*\nTerjadi kendala saat menghubungi layanan AI. Coba lagi beberapa saat lagi.' },
+    { quoted: msg }
+  );
 }
 
 export async function handleAiAndUtils({ sock, remoteJid, msg, logger, cmd, args }) {
@@ -56,7 +60,11 @@ export async function handleAiAndUtils({ sock, remoteJid, msg, logger, cmd, args
       );
     } catch (err) {
       console.error('TTS error:', err);
-      await sock.sendMessage(remoteJid, { text: 'Gagal membuat suara TTS.' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '❌ *TTS GAGAL*\nGagal membuat suara Text-to-Speech. Pastikan teks tidak terlalu panjang dan kode bahasanya benar.' },
+        { quoted: msg }
+      );
     }
     return;
   }
@@ -85,7 +93,11 @@ export async function handleAiAndUtils({ sock, remoteJid, msg, logger, cmd, args
       );
     } catch (err) {
       console.error('Translate error:', err);
-      await sock.sendMessage(remoteJid, { text: 'Gagal menerjemahkan teks.' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '❌ *TERJEMAHAN GAGAL*\nGagal menerjemahkan teks tersebut. Periksa kembali kode bahasa tujuan (mis. `en`, `id`, `ja`, `ko`).' },
+        { quoted: msg }
+      );
     }
     return;
   }

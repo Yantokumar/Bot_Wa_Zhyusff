@@ -4,7 +4,11 @@ export async function handleAfk({ sock, remoteJid, msg, cmd, args, senderJid }) 
   if (cmd === '.listafk') {
     const list = await getAllAfk();
     if (list.length === 0) {
-      await sock.sendMessage(remoteJid, { text: 'Tidak ada pengguna yang sedang AFK saat ini.' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '💤 *DAFTAR AFK KOSONG*\nSaat ini tidak ada anggota yang berstatus AFK.\n_Ketik *.afk <alasan>* jika ingin menandai dirimu sedang AFK._' },
+        { quoted: msg }
+      );
       return;
     }
 

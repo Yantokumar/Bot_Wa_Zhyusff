@@ -4,7 +4,11 @@ import { reactMessage } from '../../utils/message.js';
 
 export async function handleOwnerAndReport({ sock, remoteJid, msg, cmd, args, senderJid }) {
   if (!OWNER_NUMBER) {
-    await sock.sendMessage(remoteJid, { text: 'Nomor Owner belum dikonfigurasi.' }, { quoted: msg });
+    await sock.sendMessage(
+      remoteJid,
+      { text: '⚠️ *KONFIGURASI BELUM LENGKAP*\nNomor Owner belum diatur di `.env` (`OWNER_NUMBER`).' },
+      { quoted: msg }
+    );
     return;
   }
 
@@ -63,7 +67,7 @@ export async function handleOwnerAndReport({ sock, remoteJid, msg, cmd, args, se
       await reactMessage(sock, remoteJid, msg, '✅');
       await sock.sendMessage(
         remoteJid,
-        { text: '✅ Laporan Anda sudah diteruskan ke Owner. Terima kasih!' },
+        { text: '📩 *LAPORAN TERKIRIM!*\nTerima kasih, laporanmu sudah diteruskan ke Owner untuk ditindaklanjuti.' },
         { quoted: msg }
       );
     } catch (err) {
@@ -71,7 +75,7 @@ export async function handleOwnerAndReport({ sock, remoteJid, msg, cmd, args, se
       await reactMessage(sock, remoteJid, msg, '❌');
       await sock.sendMessage(
         remoteJid,
-        { text: 'Gagal mengirim laporan ke Owner.' },
+        { text: '❌ *LAPORAN GAGAL TERKIRIM*\nTerjadi kendala saat meneruskan pesan ke Owner. Silakan coba lagi nanti.' },
         { quoted: msg }
       );
     }

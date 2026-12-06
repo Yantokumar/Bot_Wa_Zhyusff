@@ -34,7 +34,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     if (team.length === 0) {
       await sock.sendMessage(
         remoteJid,
-        { text: 'Kamu belum punya hewan untuk bertarung! Ketik *.hunt* dulu.' },
+        { text: '⚔️ *BELUM PUNYA HEWAN*\nKamu belum memiliki hewan untuk bertarung.\n_Ketik *.hunt* untuk menangkap hewan pertamamu!_' },
         { quoted: msg }
       );
       return true;
@@ -78,7 +78,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     if (targets.length === 0) {
       await sock.sendMessage(
         remoteJid,
-        { text: 'Format: *.duel @user [taruhan]*\nContoh: *.duel @budi* atau *.duel @budi 100*' },
+        { text: '⚔️ *DUEL PVP OWO (.duel)*\nFormat: *.duel @user [taruhan]*\nContoh: *.duel @budi* atau *.duel @budi 100*' },
         { quoted: msg }
       );
       return true;
@@ -87,20 +87,20 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     const targetJid = targets[0];
     const targetKey = getOwoUserKey(targetJid);
     if (targetKey === userKey) {
-      await sock.sendMessage(remoteJid, { text: 'Tidak bisa berduel dengan diri sendiri.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa menantang duel dirimu sendiri! Mention teman di grup.' }, { quoted: msg });
       return true;
     }
 
     const betToken = (args || '').split(/\s+/).find((t) => /^\d+$/.test(t));
     const bet = betToken ? Number(betToken) : 0;
     if (bet < 0 || !Number.isInteger(bet)) {
-      await sock.sendMessage(remoteJid, { text: 'Nominal taruhan tidak valid.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '⚠️ Nominal taruhan harus berupa angka bulat positif.' }, { quoted: msg });
       return true;
     }
 
     const myTeam = getTopTeam(profile);
     if (myTeam.team.length === 0) {
-      await sock.sendMessage(remoteJid, { text: 'Kamu belum punya hewan untuk berduel! Ketik *.hunt* dulu.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '🐾 Kamu belum punya hewan untuk berduel! Ketik *.hunt* dulu.' }, { quoted: msg });
       return true;
     }
 
@@ -151,7 +151,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     const duel = pendingDuels.get(duelKey);
     if (!duel || Date.now() > duel.expiresAt) {
       pendingDuels.delete(duelKey);
-      await sock.sendMessage(remoteJid, { text: 'Tidak ada tantangan duel yang aktif untukmu.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '📭 Tidak ada tantangan duel yang menunggu untukmu saat ini (atau sudah kedaluwarsa 60 detik).' }, { quoted: msg });
       return true;
     }
     pendingDuels.delete(duelKey);
@@ -159,7 +159,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     const p1 = await getOwoProfile(duel.challengerKey);
     const p2 = await getOwoProfile(duel.targetKey);
     if (duel.bet > 0 && (p1.coins < duel.bet || p2.coins < duel.bet)) {
-      await sock.sendMessage(remoteJid, { text: 'Duel batal karena koin salah satu pemain sudah tidak cukup.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '⚠️ Duel dibatalkan karena koin salah satu pemain sudah tidak mencukupi taruhan.' }, { quoted: msg });
       return true;
     }
 
@@ -218,18 +218,26 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
     const targets = extractTargetUsers(msg, '');
     if (targets.length === 0) {
-      await sock.sendMessage(remoteJid, { text: 'Format: *.rob @user*' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: '🥷 *COPET KOIN (.rob)*\nFormat: *.rob @user*\n_Peluang berhasil 45%. Jika gagal, kamu harus membayar denda ke target!_' },
+        { quoted: msg }
+      );
       return true;
     }
     const targetJid = targets[0];
     const targetKey = getOwoUserKey(targetJid);
     if (targetKey === userKey) {
-      await sock.sendMessage(remoteJid, { text: 'Tidak bisa mencopet diri sendiri.' }, { quoted: msg });
+      await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa mencopet dompetmu sendiri!' }, { quoted: msg });
       return true;
     }
 
     if (profile.coins < 30) {
-      await sock.sendMessage(remoteJid, { text: 'Minimal punya *30 🪙* untuk jaga-jaga bayar denda jika tertangkap!' }, { quoted: msg });
+      await sock.sendMessage(
+        remoteJid,
+        { text: `⚠️ Kamu butuh minimal *30 🪙* sebagai jaminan denda jika tertangkap! Saldomu saat ini *${profile.coins} 🪙*.` },
+        { quoted: msg }
+      );
       return true;
     }
 
@@ -287,7 +295,11 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
     if (sub === 'attack' || sub === 'serang' || sub === 'hit') {
       if (!boss) {
-        await sock.sendMessage(remoteJid, { text: 'Belum ada Boss Raid aktif! Ketik *.boss* untuk memunculkan boss.' }, { quoted: msg });
+        await sock.sendMessage(
+          remoteJid,
+          { text: '👹 Belum ada Boss Raid yang aktif di chat ini!\n_Ketik *.boss* terlebih dahulu untuk memunculkan Boss._' },
+          { quoted: msg }
+        );
         return true;
       }
 
@@ -305,7 +317,11 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
       const { team, basePower } = getTopTeam(profile);
       if (team.length === 0) {
-        await sock.sendMessage(remoteJid, { text: 'Kamu belum punya hewan! Ketik *.hunt* dulu sebelum ikut Boss Raid.' }, { quoted: msg });
+        await sock.sendMessage(
+          remoteJid,
+          { text: '🐾 Kamu belum memiliki hewan untuk menyerang Boss!\n_Ketik *.hunt* dulu untuk membentuk tim._' },
+          { quoted: msg }
+        );
         return true;
       }
 
@@ -330,13 +346,15 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       activeBosses.delete(remoteJid);
       const entries = [...boss.contributors.entries()].sort((a, b) => b[1].damage - a[1].damage);
       const [mvpKey] = entries[0];
+      const groupBonusCoins = Math.min(60, (entries.length - 1) * 15);
+      const groupBonusXp = Math.min(30, (entries.length - 1) * 10);
       const rewardLines = [];
       const mentions = [];
 
       for (const [k, info] of entries) {
         const isMvp = k === mvpKey;
-        const coins = 60 + (isMvp ? 60 : 0);
-        const xp = 40 + (isMvp ? 30 : 0);
+        const coins = 60 + groupBonusCoins + (isMvp ? 60 : 0);
+        const xp = 40 + groupBonusXp + (isMvp ? 30 : 0);
         await updateOwoProfile(k, (p) => {
           p.coins += coins;
           p.xp += xp;

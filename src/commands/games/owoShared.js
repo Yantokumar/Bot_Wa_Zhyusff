@@ -27,6 +27,8 @@ export function getTopTeam(profile) {
   const team = owned.slice(0, 3);
   const pet = profile.pet && (profile.zoo?.[profile.pet] || 0) > 0 ? ANIMAL_MAP[profile.pet] : null;
   const petBonus = pet ? Math.max(2, Math.round(pet.power * 0.15)) : 0;
-  const basePower = team.reduce((s, a) => s + a.power, 0) + profile.level * 10 + petBonus;
-  return { team, basePower, pet };
+  const rawPower = team.reduce((s, a) => s + a.power, 0) + profile.level * 10 + petBonus;
+  const elixirActive = (profile.elixirUntil || 0) > Date.now();
+  const basePower = elixirActive ? Math.round(rawPower * 1.2) : rawPower;
+  return { team, basePower, pet, elixirActive };
 }

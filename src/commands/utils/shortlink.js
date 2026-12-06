@@ -57,6 +57,10 @@ export async function handleShortlink({ sock, remoteJid, msg, args }) {
   } catch (err) {
     console.error('Gagal membuat shortlink:', err);
     await reactMessage(sock, remoteJid, msg, '❌');
-    await sock.sendMessage(remoteJid, { text: 'Gagal memendekkan link tersebut.' }, { quoted: msg });
+    await sock.sendMessage(
+      remoteJid,
+      { text: '❌ *GAGAL MEMENDEKKAN LINK*\nPastikan URL diawali `http://` atau `https://` dan bisa diakses publik.' },
+      { quoted: msg }
+    );
   }
 }

@@ -11,12 +11,20 @@ const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 async function requireGroupAdmin(sock, remoteJid, senderJid, msg) {
   if (!isGroupJid(remoteJid)) {
-    await sock.sendMessage(remoteJid, { text: 'Perintah ini hanya bisa digunakan di dalam grup.' }, { quoted: msg });
+    await sock.sendMessage(
+      remoteJid,
+      { text: '👥 *KHUSUS GRUP*\nPerintah ini hanya bisa digunakan di dalam chat grup.' },
+      { quoted: msg }
+    );
     return null;
   }
   const status = await getGroupStatus(sock, remoteJid, senderJid);
   if (!status.isSenderAdmin) {
-    await sock.sendMessage(remoteJid, { text: 'Perintah ini khusus admin grup.' }, { quoted: msg });
+    await sock.sendMessage(
+      remoteJid,
+      { text: '🛡️ *KHUSUS ADMIN GRUP*\nPerintah ini hanya dapat dijalankan oleh Admin grup.' },
+      { quoted: msg }
+    );
     return null;
   }
   return status;
@@ -31,7 +39,11 @@ function normalizeTime(raw) {
 export async function handleGroupCommand({ sock, remoteJid, msg, cmd, args, senderJid }) {
   if (cmd === '.infogrup') {
     if (!isGroupJid(remoteJid)) {
-      await sock.sendMessage(remoteJid, { text: 'Perintah ini hanya bisa digunakan di dalam grup.' }, { quoted: msg });
+      await sock.sendMessage(
+      remoteJid,
+      { text: '👥 *KHUSUS GRUP*\nPerintah ini hanya bisa digunakan di dalam chat grup.' },
+      { quoted: msg }
+    );
       return;
     }
     const [status, settings] = await Promise.all([

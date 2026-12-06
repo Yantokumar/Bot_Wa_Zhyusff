@@ -81,8 +81,15 @@ export const SHOP_ITEMS = [
   { id: 'charm', name: 'Lucky Charm', emoji: '🍀', price: 150, desc: 'Naikkan peluang Rare–Legendary 2.5× selama 15 menit' },
   { id: 'shield', name: 'Shield', emoji: '🛡️', price: 120, desc: 'Menahan 1× percobaan .rob dari pemain lain' },
   { id: 'drink', name: 'Energy Drink', emoji: '⚡', price: 100, desc: 'Cooldown .hunt jadi 4 detik selama 10 menit' },
+  { id: 'xpboost', name: 'XP Booster', emoji: '✨', price: 110, desc: '2× XP dari .hunt selama 10 menit' },
+  { id: 'elixir', name: 'Battle Elixir', emoji: '🧪', price: 130, desc: '+20% power di .battle/.duel/.boss selama 15 menit' },
 ];
 export const SHOP_MAP = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
+
+export function markDiscovered(profile, animalId) {
+  if (!Array.isArray(profile.discovered)) profile.discovered = [];
+  if (!profile.discovered.includes(animalId)) profile.discovered.push(animalId);
+}
 
 export const TITLES = [
   { id: 'pemula', name: 'Pemula OwO', desc: 'Capai Level 2', check: (p) => (p.level || 1) >= 2 },
@@ -95,6 +102,10 @@ export const TITLES = [
 
 export function getUnlockedTitles(profile) {
   return TITLES.filter((t) => t.check(profile));
+}
+
+export function getBankCapacity(level = 1) {
+  return 1000 + (Math.max(1, level) - 1) * 500;
 }
 
 export const QUEST_POOL = [
@@ -179,6 +190,7 @@ export async function getOwoProfile(userKey, name = '') {
     all[userKey] = {
       name: name || userKey,
       coins: 500,
+      bank: 0,
       xp: 0,
       level: 1,
       streak: 0,
@@ -192,15 +204,20 @@ export async function getOwoProfile(userKey, name = '') {
       title: '',
       charmUntil: 0,
       energyUntil: 0,
+      xpBoostUntil: 0,
+      elixirUntil: 0,
       pet: null,
       dailyQuest: null,
+      discovered: [],
       items: { shield: 0 },
       zoo: {},
     };
     await saveAll(all);
   } else {
     if (!all[userKey].items) all[userKey].items = { shield: 0 };
+    if (typeof all[userKey].bank !== 'number') all[userKey].bank = 0;
     if (all[userKey].pet === undefined) all[userKey].pet = null;
+    if (!Array.isArray(all[userKey].discovered)) all[userKey].discovered = [];
     if (name && all[userKey].name !== name) {
       all[userKey].name = name;
     }
@@ -226,6 +243,6 @@ export async function getTopOwoProfiles(limit = 10) {
   const all = await loadAll();
   return Object.entries(all)
     .map(([key, p]) => ({ key, ...p }))
-    .sort((a, b) => b.coins - a.coins || b.level - a.level)
+    .sort((a, b) => (b.coins + (b.bank || 0)) - (a.coins + (a.bank || 0)) || b.level - a.level)
     .slice(0, limit);
 }
