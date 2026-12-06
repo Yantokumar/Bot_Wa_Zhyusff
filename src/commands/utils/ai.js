@@ -139,13 +139,22 @@ export async function handleAiAndUtils({ sock, remoteJid, msg, logger, cmd, args
   }
 
   if (cmd === '.ai') {
-    if (!args) {
-      await sock.sendMessage(remoteJid, { text: 'Contoh: *.ai jelaskan apa itu fotosintesis*' }, { quoted: msg });
+    const quotedText = getQuotedText(msg);
+    const prompt = args && quotedText
+      ? `${args}\n\nPesan yang dibalas:\n${quotedText}`
+      : (args || quotedText);
+
+    if (!prompt) {
+      await sock.sendMessage(
+        remoteJid,
+        { text: 'Contoh: *.ai jelaskan apa itu fotosintesis* atau balas pesan teks dengan *.ai*' },
+        { quoted: msg }
+      );
       return;
     }
     await reactMessage(sock, remoteJid, msg, '⏳');
     try {
-      const answer = await askGemini(args);
+      const answer = await askGemini(prompt);
       await sock.sendMessage(remoteJid, { text: answer }, { quoted: msg });
       await reactMessage(sock, remoteJid, msg, '✅');
     } catch (err) {
