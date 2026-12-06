@@ -19,6 +19,10 @@ import { handleToVideo } from './media/tovideo.js';
 import { handleToVnAndVolume } from './media/tovn.js';
 import { handleToUrl } from './media/tourl.js';
 import { handleOwnerCommand } from './owner/owner.js';
+import { handleSupportDocs } from './support/docTools.js';
+import { handleNetTools } from './support/netTools.js';
+import { handlePdfSuite } from './support/pdfSuite.js';
+import { handleSupMenu } from './support/supmenu.js';
 import { handleAfk } from './utils/afk.js';
 import { handleAiAndUtils } from './utils/ai.js';
 import { handleCekLink } from './utils/ceklink.js';
@@ -129,6 +133,19 @@ const COMMANDS = {
   '.unban': handleOwnerCommand,
   '.banlist': handleOwnerCommand,
   '.bc': handleOwnerCommand,
+  '.supmenu': handleSupMenu,
+  '.topdf': handleSupportDocs,
+  '.docscan': handleSupportDocs,
+  '.mergepdf': handlePdfSuite,
+  '.splitpdf': handlePdfSuite,
+  '.komprespdf': handlePdfSuite,
+  '.pdf2img': handlePdfSuite,
+  '.rotatepdf': handlePdfSuite,
+  '.lockpdf': handlePdfSuite,
+  '.unlockpdf': handlePdfSuite,
+  '.pdf2text': handlePdfSuite,
+  '.subnet': handleNetTools,
+  '.kode': handleNetTools,
 };
 
 const COOLDOWN_MS = 10_000;

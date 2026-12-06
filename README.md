@@ -120,6 +120,15 @@ Bot_wa/
 - `.setppbot` / `.setbio <teks>` — Ubah foto profil dan bio bot dari chat.
 - `.sysinfo` / `.cekserver` — Cek penggunaan RAM, CPU, dan uptime server.
 
+### 6. Support Menu 🎓 (`.supmenu`, Khusus Pribadi Owner)
+- `.topdf [nama_file]` / `.topdf add` → `.topdf buat [nama_file]` — Ubah 1 atau banyak foto catatan/tugas menjadi dokumen PDF siap upload (Python Pillow).
+- `.docscan [warna]` — Rapikan foto kertas/dokumen miring & berbayang menjadi hasil scan bersih ala CamScanner (Python OpenCV).
+- `.mergepdf` / `.splitpdf <halaman>` — Gabung banyak file PDF atau potong halaman tertentu (PyMuPDF).
+- `.komprespdf [ringan|sedang|kuat]` — Perkecil ukuran file PDF sebelum upload.
+- `.pdf2img [halaman]` / `.pdf2text [halaman]` — Ubah halaman PDF jadi gambar PNG atau ekstrak teksnya.
+- `.rotatepdf <90|180|270> [hal]` / `.lockpdf <pass>` / `.unlockpdf <pass>` — Putar halaman, kunci, atau buka password PDF.
+- `.subnet <IP/CIDR>` / `.kode <biner|hex|b64|md5|sha256> <teks>` — Kalkulator subnetting jaringan dan konverter/hash cepat.
+
 ---
 
 ## Cara Menjalankan
