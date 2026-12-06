@@ -1,15 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { reactMessage } from '../../utils/message.js';
 import { getOwoUserKey, updateOwoProfile } from '../../utils/owoStore.js';
-import { BTS_BANK, EMOJI_BANK } from './quizBanks.js';
+import { EMOJI_BANK } from './quizBanks.js';
 
 export const TEBAK_KATA_BANK = JSON.parse(
   readFileSync(new URL('./tebakkataBank.json', import.meta.url), 'utf8')
+);
+export const BTS_BANK_BY_DIFFICULTY = JSON.parse(
+  readFileSync(new URL('./btsBank.json', import.meta.url), 'utf8')
 );
 
 const GAME_TIMEOUT_MS = 60_000;
 const QUIZ_REWARD_COINS = 50;
 const QUIZ_REWARD_XP = 25;
+const BTS_DIFFICULTIES = {
+  mudah: { label: 'Mudah', coins: 30, xp: 15 },
+  normal: { label: 'Normal', coins: 50, xp: 25 },
+  susah: { label: 'Susah', coins: 100, xp: 50 },
+};
 
 const activeGames = new Map();
 const usedTrackers = {
@@ -55,7 +63,7 @@ export function pickNextQuestion(chatId, bank = TEBAK_KATA_BANK, tracker = usedT
   return bank[pickedIdx];
 }
 
-function buildQuestionPayload(cmd, remoteJid) {
+function buildQuestionPayload(cmd, remoteJid, args = []) {
   if (cmd === '.susunkata') {
     const picked = pickNextQuestion(remoteJid, TEBAK_KATA_BANK, usedTrackers.susunkata);
     const scrambled = scrambleWord(picked.answer);
@@ -92,16 +100,24 @@ function buildQuestionPayload(cmd, remoteJid) {
   }
 
   if (cmd === '.bts') {
-    const picked = pickNextQuestion(remoteJid, BTS_BANK, usedTrackers.bts);
+    const raw = String(args[0] || '').trim().toLowerCase();
+    const difficulty = BTS_DIFFICULTIES[raw] ? raw : 'normal';
+    const diffMeta = BTS_DIFFICULTIES[difficulty];
+    const bank = BTS_BANK_BY_DIFFICULTY[difficulty] || BTS_BANK_BY_DIFFICULTY.normal;
+    const picked = pickNextQuestion(`${remoteJid}:${difficulty}`, bank, usedTrackers.bts);
     return {
-      label: '.bts',
+      label: `.bts ${difficulty}`,
       answer: picked.answer,
       aliases: picked.aliases || [],
+      coinsReward: diffMeta.coins,
+      xpReward: diffMeta.xp,
       text: [
-        '💜 *KUIS BTS (ARMY)* (Waktu: 1 menit)',
+        `💜 *KUIS BTS (ARMY) — ${diffMeta.label}* (Waktu: 1 menit)`,
+        `🏆 Hadiah: +${diffMeta.coins} 🪙 | +${diffMeta.xp} XP`,
         '',
         `❓ ${picked.question}`,
         '',
+        '_Level: .bts mudah | .bts normal | .bts susah_',
         '_Langsung ketik jawabanmu di chat (tanpa titik), atau ketik *.nyerah*._',
       ].join('\n'),
     };
@@ -123,7 +139,7 @@ function buildQuestionPayload(cmd, remoteJid) {
   };
 }
 
-export async function handleTebakKata({ sock, remoteJid, msg, cmd }) {
+export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = [] }) {
   if (cmd === '.nyerah') {
     const game = activeGames.get(remoteJid);
     if (!game) {
@@ -150,7 +166,16 @@ export async function handleTebakKata({ sock, remoteJid, msg, cmd }) {
     return;
   }
 
-  const payload = buildQuestionPayload(cmd, remoteJid);
+  if (cmd === '.bts' && args[0] && !BTS_DIFFICULTIES[String(args[0]).trim().toLowerCase()]) {
+    await sock.sendMessage(
+      remoteJid,
+      { text: 'Tingkat kesulitan *.bts* tersedia: `mudah`, `normal`, atau `susah`.\nContoh: `.bts mudah`, `.bts normal`, `.bts susah`' },
+      { quoted: msg }
+    );
+    return;
+  }
+
+  const payload = buildQuestionPayload(cmd, remoteJid, args);
   const timer = setTimeout(async () => {
     const current = activeGames.get(remoteJid);
     if (!current || current.answer !== payload.answer) return;
@@ -168,6 +193,8 @@ export async function handleTebakKata({ sock, remoteJid, msg, cmd }) {
     label: payload.label,
     answer: payload.answer,
     aliases: payload.aliases,
+    coinsReward: payload.coinsReward ?? QUIZ_REWARD_COINS,
+    xpReward: payload.xpReward ?? QUIZ_REWARD_XP,
     timer,
   });
 
@@ -189,18 +216,21 @@ export async function handleGameAnswer({ sock, remoteJid, msg, text, senderJid }
   activeGames.delete(remoteJid);
   await reactMessage(sock, remoteJid, msg, '🎉');
 
+  const coinsReward = game.coinsReward ?? QUIZ_REWARD_COINS;
+  const xpReward = game.xpReward ?? QUIZ_REWARD_XP;
+
   const userKey = getOwoUserKey(senderJid, msg);
   await updateOwoProfile(userKey, (p) => {
     if (msg.pushName) p.name = msg.pushName;
-    p.coins += QUIZ_REWARD_COINS;
-    p.xp += QUIZ_REWARD_XP;
+    p.coins += coinsReward;
+    p.xp += xpReward;
   });
 
   const tag = `@${senderJid.split(':')[0].split('@')[0]}`;
   await sock.sendMessage(
     remoteJid,
     {
-      text: `🎉 *BENAR!* ${tag} berhasil menebak: *${game.answer.toUpperCase()}*!\n+${QUIZ_REWARD_COINS} 🪙 | +${QUIZ_REWARD_XP} XP`,
+      text: `🎉 *BENAR!* ${tag} berhasil menebak: *${game.answer.toUpperCase()}*!\n+${coinsReward} 🪙 | +${xpReward} XP`,
       mentions: [senderJid],
     },
     { quoted: msg }

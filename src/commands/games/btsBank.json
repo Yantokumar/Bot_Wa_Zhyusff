@@ -1,0 +1,2985 @@
+{
+  "mudah": [
+    {
+      "question": "Apa nama resmi fandom penggemar BTS?",
+      "answer": "army"
+    },
+    {
+      "question": "Berapa jumlah member BTS?",
+      "answer": "7",
+      "aliases": [
+        "tujuh"
+      ]
+    },
+    {
+      "question": "Pada tahun berapa BTS resmi debut?",
+      "answer": "2013"
+    },
+    {
+      "question": "Dari negara mana grup BTS berasal?",
+      "answer": "korea selatan",
+      "aliases": [
+        "korea"
+      ]
+    },
+    {
+      "question": "Apa nama agensi awal yang mendebutkan BTS?",
+      "answer": "big hit",
+      "aliases": [
+        "bighit",
+        "hybe"
+      ]
+    },
+    {
+      "question": "Apa nama perusahaan induk agensi BTS saat ini?",
+      "answer": "hybe",
+      "aliases": [
+        "hybe corporation"
+      ]
+    },
+    {
+      "question": "Siapa pendiri agensi Big Hit yang membentuk BTS?",
+      "answer": "bang si hyuk",
+      "aliases": [
+        "bang pd",
+        "bang sihyuk"
+      ]
+    },
+    {
+      "question": "Apa nama lightstick resmi BTS?",
+      "answer": "army bomb"
+    },
+    {
+      "question": "Warna apa yang menjadi simbol ikonik BTS dan ARMY?",
+      "answer": "ungu",
+      "aliases": [
+        "purple"
+      ]
+    },
+    {
+      "question": "Apa judul acara variety show legendaris BTS yang tayang mingguan?",
+      "answer": "run bts"
+    },
+    {
+      "question": "Apa nama proyek karakter animasi hasil kolaborasi BTS dan LINE Friends?",
+      "answer": "bt21"
+    },
+    {
+      "question": "Apa judul lagu berbahasa Inggris pertama BTS yang dirilis tahun 2020?",
+      "answer": "dynamite"
+    },
+    {
+      "question": "Siapa leader dari grup BTS?",
+      "answer": "rm",
+      "aliases": [
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Siapa member termuda (maknae) di BTS?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Siapa member tertua di BTS?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang sering dipanggil Worldwide Handsome?",
+      "answer": "jin",
+      "aliases": [
+        "seokjin",
+        "kim seokjin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang dijuluki Golden Maknae?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Lagu debut BTS tahun 2013 berjudul?",
+      "answer": "no more dream"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk hati merah?",
+      "answer": "tata"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk kelinci pink?",
+      "answer": "cooky"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk anjing kuning berhoodie?",
+      "answer": "chimmy"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk koala biru?",
+      "answer": "koya"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk alpaka putih?",
+      "answer": "rj"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk kue cokelat?",
+      "answer": "shooky"
+    },
+    {
+      "question": "Apa nama karakter BT21 yang berbentuk kuda bertopeng?",
+      "answer": "mang"
+    },
+    {
+      "question": "Apa nama karakter BT21 robot pelindung berwarna abu-abu?",
+      "answer": "van"
+    },
+    {
+      "question": "Apa judul lagu BTS tahun 2021 yang berarti mentega?",
+      "answer": "butter"
+    },
+    {
+      "question": "Siapa penyanyi wanita Amerika yang berduet dengan BTS di lagu Boy With Luv?",
+      "answer": "halsey"
+    },
+    {
+      "question": "Band rock Inggris mana yang berkolaborasi dengan BTS di lagu My Universe?",
+      "answer": "coldplay"
+    },
+    {
+      "question": "Di kota mana BTS sering melakukan konser pembuka dan penutup tur di Korea Selatan?",
+      "answer": "seoul"
+    },
+    {
+      "question": "Apa kepanjangan dari ungkapan \"I Purple You\" dalam bahasa Korea yang diciptakan V?",
+      "answer": "borahae"
+    },
+    {
+      "question": "Siapa member BTS yang terkenal sangat suka memancing hingga membuat lagu Super Tuna?",
+      "answer": "jin",
+      "aliases": [
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang sering memakai nama panggung Agust D saat solo?",
+      "answer": "suga",
+      "aliases": [
+        "yoongi",
+        "min yoongi"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang dikenal sebagai main dancer utama dan paling ceria?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "hoseok"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang berasal dari Busan selain Jungkook?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang berasal dari Daegu selain Suga?",
+      "answer": "v",
+      "aliases": [
+        "taehyung",
+        "kim taehyung"
+      ]
+    },
+    {
+      "question": "Siapa nama anjing peliharaan V BTS yang sangat terkenal?",
+      "answer": "yeontan",
+      "aliases": [
+        "tan",
+        "tannie"
+      ]
+    },
+    {
+      "question": "Siapa nama anjing Doberman peliharaan Jungkook BTS?",
+      "answer": "bam",
+      "aliases": [
+        "jeon bam"
+      ]
+    },
+    {
+      "question": "Siapa nama anjing peliharaan Suga BTS?",
+      "answer": "holly",
+      "aliases": [
+        "min holly"
+      ]
+    },
+    {
+      "question": "Lagu BTS tahun 2016 yang memiliki lirik terkenal \"Bultaoreune\" adalah?",
+      "answer": "fire"
+    },
+    {
+      "question": "Lagu BTS yang memiliki siulan ikonik di bagian awal adalah?",
+      "answer": "dna"
+    },
+    {
+      "question": "Lagu BTS yang menggunakan bahasa isyarat internasional di koreografinya adalah?",
+      "answer": "permission to dance"
+    },
+    {
+      "question": "Album antologi BTS yang dirilis pada tahun 2022 berjudul?",
+      "answer": "proof"
+    },
+    {
+      "question": "Lagu utama dari album antologi Proof adalah?",
+      "answer": "yet to come"
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul Golden?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul FACE?",
+      "answer": "jimin"
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul Layover?",
+      "answer": "v",
+      "aliases": [
+        "taehyung"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul Indigo?",
+      "answer": "rm",
+      "aliases": [
+        "namjoon"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul Jack In The Box?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "hoseok"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul D-DAY?",
+      "answer": "suga",
+      "aliases": [
+        "agust d",
+        "yoongi"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang merilis album solo berjudul Happy?",
+      "answer": "jin",
+      "aliases": [
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Siapa nama asli dari RM BTS?",
+      "answer": "kim namjoon",
+      "aliases": [
+        "namjoon"
+      ]
+    },
+    {
+      "question": "Tahun berapa RM BTS lahir?",
+      "answer": "1994"
+    },
+    {
+      "question": "Tanggal dan bulan berapa RM BTS berulang tahun?",
+      "answer": "12 september"
+    },
+    {
+      "question": "Dari kota mana RM BTS berasal?",
+      "answer": "ilsan"
+    },
+    {
+      "question": "Karakter BT21 KOYA (koala biru yang suka tidur) dibuat oleh member BTS siapa?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama KOYA?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh RM BTS?",
+      "answer": "koya"
+    },
+    {
+      "question": "Emoji 🐨 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Indigo' dirilis oleh member BTS siapa?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Apa posisi utama RM di grup BTS (leader)? Jawab dengan nama posisinya:",
+      "answer": "leader"
+    },
+    {
+      "question": "Apa golongan darah dari RM BTS?",
+      "answer": "a"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan RM BTS pada era tur populer?",
+      "answer": "biru"
+    },
+    {
+      "question": "Siapa nama asli dari Jin BTS?",
+      "answer": "kim seokjin",
+      "aliases": [
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Tahun berapa Jin BTS lahir?",
+      "answer": "1992"
+    },
+    {
+      "question": "Tanggal dan bulan berapa Jin BTS berulang tahun?",
+      "answer": "4 desember"
+    },
+    {
+      "question": "Dari kota mana Jin BTS berasal?",
+      "answer": "gwacheon"
+    },
+    {
+      "question": "Karakter BT21 RJ (alpaka putih yang suka makan) dibuat oleh member BTS siapa?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama RJ?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh Jin BTS?",
+      "answer": "rj"
+    },
+    {
+      "question": "Emoji 🐹 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Happy' dirilis oleh member BTS siapa?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Apa posisi utama Jin di grup BTS (visual)? Jawab dengan nama posisinya:",
+      "answer": "visual"
+    },
+    {
+      "question": "Apa golongan darah dari Jin BTS?",
+      "answer": "o"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan Jin BTS pada era tur populer?",
+      "answer": "pink"
+    },
+    {
+      "question": "Siapa nama asli dari Suga BTS?",
+      "answer": "min yoongi",
+      "aliases": [
+        "yoongi"
+      ]
+    },
+    {
+      "question": "Tahun berapa Suga BTS lahir?",
+      "answer": "1993"
+    },
+    {
+      "question": "Tanggal dan bulan berapa Suga BTS berulang tahun?",
+      "answer": "9 maret"
+    },
+    {
+      "question": "Dari kota mana Suga BTS berasal?",
+      "answer": "daegu"
+    },
+    {
+      "question": "Karakter BT21 SHOOKY (kue cokelat kecil yang jahil) dibuat oleh member BTS siapa?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama SHOOKY?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh Suga BTS?",
+      "answer": "shooky"
+    },
+    {
+      "question": "Emoji 🐱 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'D-Day' dirilis oleh member BTS siapa?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Apa posisi utama Suga di grup BTS (lead rapper)? Jawab dengan nama posisinya:",
+      "answer": "lead rapper"
+    },
+    {
+      "question": "Apa golongan darah dari Suga BTS?",
+      "answer": "o"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan Suga BTS pada era tur populer?",
+      "answer": "hitam"
+    },
+    {
+      "question": "Siapa nama asli dari J-Hope BTS?",
+      "answer": "jung hoseok",
+      "aliases": [
+        "hoseok"
+      ]
+    },
+    {
+      "question": "Tahun berapa J-Hope BTS lahir?",
+      "answer": "1994"
+    },
+    {
+      "question": "Tanggal dan bulan berapa J-Hope BTS berulang tahun?",
+      "answer": "18 februari"
+    },
+    {
+      "question": "Dari kota mana J-Hope BTS berasal?",
+      "answer": "gwangju"
+    },
+    {
+      "question": "Karakter BT21 MANG (kuda bertopeng yang jago menari) dibuat oleh member BTS siapa?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama MANG?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh J-Hope BTS?",
+      "answer": "mang"
+    },
+    {
+      "question": "Emoji 🐿️ paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Jack In The Box' dirilis oleh member BTS siapa?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Apa posisi utama J-Hope di grup BTS (main dancer)? Jawab dengan nama posisinya:",
+      "answer": "main dancer"
+    },
+    {
+      "question": "Apa golongan darah dari J-Hope BTS?",
+      "answer": "a"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan J-Hope BTS pada era tur populer?",
+      "answer": "hijau"
+    },
+    {
+      "question": "Siapa nama asli dari Jimin BTS?",
+      "answer": "park jimin",
+      "aliases": [
+        "jimin"
+      ]
+    },
+    {
+      "question": "Tahun berapa Jimin BTS lahir?",
+      "answer": "1995"
+    },
+    {
+      "question": "Tanggal dan bulan berapa Jimin BTS berulang tahun?",
+      "answer": "13 oktober"
+    },
+    {
+      "question": "Dari kota mana Jimin BTS berasal?",
+      "answer": "busan"
+    },
+    {
+      "question": "Karakter BT21 CHIMMY (anjing kuning berjaket hoodie) dibuat oleh member BTS siapa?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama CHIMMY?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh Jimin BTS?",
+      "answer": "chimmy"
+    },
+    {
+      "question": "Emoji 🐥 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Face' dirilis oleh member BTS siapa?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Apa posisi utama Jimin di grup BTS (lead vocalist)? Jawab dengan nama posisinya:",
+      "answer": "lead vocalist"
+    },
+    {
+      "question": "Apa golongan darah dari Jimin BTS?",
+      "answer": "a"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan Jimin BTS pada era tur populer?",
+      "answer": "kuning"
+    },
+    {
+      "question": "Siapa nama asli dari V BTS?",
+      "answer": "kim taehyung",
+      "aliases": [
+        "taehyung"
+      ]
+    },
+    {
+      "question": "Tahun berapa V BTS lahir?",
+      "answer": "1995"
+    },
+    {
+      "question": "Tanggal dan bulan berapa V BTS berulang tahun?",
+      "answer": "30 desember"
+    },
+    {
+      "question": "Dari kota mana V BTS berasal?",
+      "answer": "daegu"
+    },
+    {
+      "question": "Karakter BT21 TATA (alien berkepala hati merah) dibuat oleh member BTS siapa?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama TATA?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh V BTS?",
+      "answer": "tata"
+    },
+    {
+      "question": "Emoji 🐻 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Layover' dirilis oleh member BTS siapa?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Apa posisi utama V di grup BTS (sub vocalist)? Jawab dengan nama posisinya:",
+      "answer": "sub vocalist"
+    },
+    {
+      "question": "Apa golongan darah dari V BTS?",
+      "answer": "ab"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan V BTS pada era tur populer?",
+      "answer": "ungu"
+    },
+    {
+      "question": "Siapa nama asli dari Jungkook BTS?",
+      "answer": "jeon jungkook",
+      "aliases": [
+        "jungkook",
+        "jk"
+      ]
+    },
+    {
+      "question": "Tahun berapa Jungkook BTS lahir?",
+      "answer": "1997"
+    },
+    {
+      "question": "Tanggal dan bulan berapa Jungkook BTS berulang tahun?",
+      "answer": "1 september"
+    },
+    {
+      "question": "Dari kota mana Jungkook BTS berasal?",
+      "answer": "busan"
+    },
+    {
+      "question": "Karakter BT21 COOKY (kelinci pink yang berotot) dibuat oleh member BTS siapa?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Siapa member BTS yang menciptakan karakter BT21 bernama COOKY?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Apa nama karakter BT21 yang dibuat oleh Jungkook BTS?",
+      "answer": "cooky"
+    },
+    {
+      "question": "Emoji 🐰 paling sering dipakai untuk melambangkan member BTS siapa?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Album solo berjudul 'Golden' dirilis oleh member BTS siapa?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Apa posisi utama Jungkook di grup BTS (main vocalist)? Jawab dengan nama posisinya:",
+      "answer": "main vocalist"
+    },
+    {
+      "question": "Apa golongan darah dari Jungkook BTS?",
+      "answer": "a"
+    },
+    {
+      "question": "Apa warna mikrofon khas yang identik dengan Jungkook BTS pada era tur populer?",
+      "answer": "merah"
+    },
+    {
+      "question": "Lagu BTS berjudul 'No More Dream' dirilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Lagu 'No More Dream' oleh BTS termasuk ke dalam album mana?",
+      "answer": "2 cool 4 skool"
+    },
+    {
+      "question": "Lagu BTS bertema 'debut' dari tahun 2013 berjudul?",
+      "answer": "no more dream"
+    },
+    {
+      "question": "Lagu BTS berjudul 'We Are Bulletproof Pt.2' dirilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Lagu 'We Are Bulletproof Pt.2' oleh BTS termasuk ke dalam album mana?",
+      "answer": "2 cool 4 skool"
+    },
+    {
+      "question": "Lagu BTS bertema 'hip hop' dari tahun 2013 berjudul?",
+      "answer": "we are bulletproof pt.2"
+    },
+    {
+      "question": "Lagu BTS berjudul 'N.O' dirilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Lagu 'N.O' oleh BTS termasuk ke dalam album mana?",
+      "answer": "o!rul8,2?"
+    },
+    {
+      "question": "Lagu BTS bertema 'pemberontakan sekolah' dari tahun 2013 berjudul?",
+      "answer": "n.o"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Boy In Luv' dirilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Lagu 'Boy In Luv' oleh BTS termasuk ke dalam album mana?",
+      "answer": "skool luv affair"
+    },
+    {
+      "question": "Lagu BTS bertema 'cinta remaja' dari tahun 2014 berjudul?",
+      "answer": "boy in luv"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Just One Day' dirilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Lagu 'Just One Day' oleh BTS termasuk ke dalam album mana?",
+      "answer": "skool luv affair"
+    },
+    {
+      "question": "Lagu BTS bertema 'koreografi kursi' dari tahun 2014 berjudul?",
+      "answer": "just one day"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Danger' dirilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Lagu 'Danger' oleh BTS termasuk ke dalam album mana?",
+      "answer": "dark & wild"
+    },
+    {
+      "question": "Lagu BTS bertema 'rock hip hop' dari tahun 2014 berjudul?",
+      "answer": "danger"
+    },
+    {
+      "question": "Lagu BTS berjudul 'War of Hormone' dirilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Lagu 'War of Hormone' oleh BTS termasuk ke dalam album mana?",
+      "answer": "dark & wild"
+    },
+    {
+      "question": "Lagu BTS bertema 'remaja' dari tahun 2014 berjudul?",
+      "answer": "war of hormone"
+    },
+    {
+      "question": "Lagu BTS berjudul 'I Need U' dirilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Lagu 'I Need U' oleh BTS termasuk ke dalam album mana?",
+      "answer": "hyyh pt.1"
+    },
+    {
+      "question": "Lagu BTS bertema 'kemenangan music show pertama' dari tahun 2015 berjudul?",
+      "answer": "i need u"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Dope' dirilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Lagu 'Dope' oleh BTS termasuk ke dalam album mana?",
+      "answer": "hyyh pt.1"
+    },
+    {
+      "question": "Lagu BTS bertema 'kostum profesi' dari tahun 2015 berjudul?",
+      "answer": "dope"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Run' dirilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Lagu 'Run' oleh BTS termasuk ke dalam album mana?",
+      "answer": "hyyh pt.2"
+    },
+    {
+      "question": "Lagu BTS bertema 'masa muda' dari tahun 2015 berjudul?",
+      "answer": "run"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Butterfly' dirilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Lagu 'Butterfly' oleh BTS termasuk ke dalam album mana?",
+      "answer": "hyyh pt.2"
+    },
+    {
+      "question": "Lagu BTS bertema 'balada emosional' dari tahun 2015 berjudul?",
+      "answer": "butterfly"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Fire' dirilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Lagu 'Fire' oleh BTS termasuk ke dalam album mana?",
+      "answer": "young forever"
+    },
+    {
+      "question": "Lagu BTS bertema 'bultaoreune' dari tahun 2016 berjudul?",
+      "answer": "fire"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Save Me' dirilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Lagu 'Save Me' oleh BTS termasuk ke dalam album mana?",
+      "answer": "young forever"
+    },
+    {
+      "question": "Lagu BTS bertema 'one take MV' dari tahun 2016 berjudul?",
+      "answer": "save me"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Blood Sweat & Tears' dirilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Lagu 'Blood Sweat & Tears' oleh BTS termasuk ke dalam album mana?",
+      "answer": "wings"
+    },
+    {
+      "question": "Lagu BTS bertema 'konsep museum' dari tahun 2016 berjudul?",
+      "answer": "blood sweat & tears"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Spring Day' dirilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Lagu 'Spring Day' oleh BTS termasuk ke dalam album mana?",
+      "answer": "you never walk alone"
+    },
+    {
+      "question": "Lagu BTS bertema 'kerinduan' dari tahun 2017 berjudul?",
+      "answer": "spring day"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Not Today' dirilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Lagu 'Not Today' oleh BTS termasuk ke dalam album mana?",
+      "answer": "you never walk alone"
+    },
+    {
+      "question": "Lagu BTS bertema 'antem energik' dari tahun 2017 berjudul?",
+      "answer": "not today"
+    },
+    {
+      "question": "Lagu BTS berjudul 'DNA' dirilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Lagu 'DNA' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS bertema 'siulan pembuka' dari tahun 2017 berjudul?",
+      "answer": "dna"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Mic Drop' dirilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Lagu 'Mic Drop' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS bertema 'remix Steve Aoki' dari tahun 2017 berjudul?",
+      "answer": "mic drop"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Go Go' dirilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Lagu 'Go Go' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS bertema 'tarian floss' dari tahun 2017 berjudul?",
+      "answer": "go go"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Fake Love' dirilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Lagu 'Fake Love' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: tear"
+    },
+    {
+      "question": "Lagu BTS bertema 'cinta palsu' dari tahun 2018 berjudul?",
+      "answer": "fake love"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Anpanman' dirilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Lagu 'Anpanman' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: tear"
+    },
+    {
+      "question": "Lagu BTS bertema 'pahlawan roti' dari tahun 2018 berjudul?",
+      "answer": "anpanman"
+    },
+    {
+      "question": "Lagu BTS berjudul 'Idol' dirilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Lagu 'Idol' oleh BTS termasuk ke dalam album mana?",
+      "answer": "love yourself: answer"
+    }
+  ],
+  "normal": [
+    {
+      "question": "Pada tanggal dan bulan berapa BTS resmi debut (tanpa tahun)?",
+      "answer": "13 juni",
+      "aliases": [
+        "13 june"
+      ]
+    },
+    {
+      "question": "Pada tanggal berapa hari ulang tahun resmi fandom ARMY dirayakan?",
+      "answer": "9 juli",
+      "aliases": [
+        "9 july"
+      ]
+    },
+    {
+      "question": "Apa judul acara tahunan perayaan ulang tahun debut BTS setiap bulan Juni?",
+      "answer": "bts festa",
+      "aliases": [
+        "festa"
+      ]
+    },
+    {
+      "question": "Apa judul acara reality show perjalanan liburan BTS ke luar negeri?",
+      "answer": "bon voyage"
+    },
+    {
+      "question": "Apa judul acara healing BTS di sebuah rumah tenang di tengah hutan/danau?",
+      "answer": "in the soop"
+    },
+    {
+      "question": "Siapa rapper asal Amerika yang tampil di lagu Mic Drop versi remix?",
+      "answer": "desiigner"
+    },
+    {
+      "question": "Siapa DJ terkenal yang membuat remix lagu Mic Drop bersama BTS?",
+      "answer": "steve aoki"
+    },
+    {
+      "question": "Siapa penyanyi asal Australia yang berduet dengan Suga/BTS di lagu Blueberry Eyes? (Sebut nama penyanyinya saja: MAX)",
+      "answer": "max"
+    },
+    {
+      "question": "Di gedung mana BTS pernah menyampaikan pidato bersejarah pertama kali pada tahun 2018?",
+      "answer": "pbb",
+      "aliases": [
+        "united nations",
+        "un"
+      ]
+    },
+    {
+      "question": "Lagu BTS mana yang memenangkan trofi acara musik mingguan Korea pertama kali bagi mereka pada 2015?",
+      "answer": "i need u"
+    },
+    {
+      "question": "Program musik TV Korea mana yang memberi kemenangan pertama untuk lagu I Need U?",
+      "answer": "the show"
+    },
+    {
+      "question": "Apa judul lagu BTS yang koreografinya terinspirasi dari karakter pahlawan roti Jepang?",
+      "answer": "anpanman"
+    },
+    {
+      "question": "Lagu BTS tahun 2018 dari album Love Yourself: Tear yang punya MV penuh simbol topeng dan pasir adalah?",
+      "answer": "fake love"
+    },
+    {
+      "question": "Apa judul lagu pembuka album Map of the Soul: 7 yang berkolaborasi dengan penari kontemporer?",
+      "answer": "black swan"
+    },
+    {
+      "question": "Siapa nama koreografer terkenal yang sering bekerja sama dengan BTS sejak debut?",
+      "answer": "son sung deuk",
+      "aliases": [
+        "sungdeuk"
+      ]
+    },
+    {
+      "question": "Apa nama game mobile resmi BTS di mana ARMY menjadi manajer mereka pada 2019?",
+      "answer": "bts world"
+    },
+    {
+      "question": "Apa nama game puzzle bertema BTS di mana para member ikut mendesain levelnya?",
+      "answer": "bts island",
+      "aliases": [
+        "in the seom"
+      ]
+    },
+    {
+      "question": "Siapa penyanyi wanita Korea yang berkolaborasi dengan Suga di lagu Eight?",
+      "answer": "iu"
+    },
+    {
+      "question": "Siapa penyanyi Amerika yang berkolaborasi dengan V di album Layover? Bukan duet, siapa produser utama album Layover?",
+      "answer": "min hee jin"
+    },
+    {
+      "question": "Lagu solo Jungkook tahun 2023 yang berkolaborasi dengan rapper Latto berjudul?",
+      "answer": "seven"
+    },
+    {
+      "question": "Lagu solo Jungkook tahun 2023 yang berkolaborasi dengan Jack Harlow berjudul?",
+      "answer": "3d"
+    },
+    {
+      "question": "Lagu solo Jimin yang berhasil meraih posisi #1 Billboard Hot 100 tahun 2023 adalah?",
+      "answer": "like crazy"
+    },
+    {
+      "question": "Apa judul lagu kolaborasi Jin BTS yang ditulis bersama Coldplay sebelum wajib militer?",
+      "answer": "the astronaut"
+    },
+    {
+      "question": "Lagu kolaborasi J-Hope dan Becky G pada tahun 2019 berjudul?",
+      "answer": "chicken noodle soup"
+    },
+    {
+      "question": "Apa nama mixtape pertama RM yang dirilis pada tahun 2015?",
+      "answer": "rm"
+    },
+    {
+      "question": "Apa nama playlist/mixtape kedua RM yang dirilis tahun 2018 dengan lagu utama Forever Rain?",
+      "answer": "mono"
+    },
+    {
+      "question": "Apa nama mixtape pertama J-Hope yang dirilis pada tahun 2018?",
+      "answer": "hope world"
+    },
+    {
+      "question": "Apa nama mixtape pertama Agust D (Suga) yang dirilis tahun 2016?",
+      "answer": "agust d"
+    },
+    {
+      "question": "Apa nama mixtape kedua Agust D (Suga) yang memiliki lagu utama Daechwita?",
+      "answer": "d-2"
+    },
+    {
+      "question": "Sub-unit vokal BTS yang menyanyikan lagu \"The Truth Untold\" terdiri dari Jin, Jimin, V, dan?",
+      "answer": "jungkook"
+    },
+    {
+      "question": "Lagu sub-unit RM, Jin, dan Jungkook di album Map of the Soul: 7 berjudul?",
+      "answer": "jamais vu"
+    },
+    {
+      "question": "Lagu sub-unit Jimin dan V di album Map of the Soul: 7 yang menceritakan persahabatan mereka berjudul?",
+      "answer": "friends"
+    },
+    {
+      "question": "Lagu sub-unit J-Hope, Suga, dan RM yang penuh energi rap di album Map of the Soul: 7 berjudul?",
+      "answer": "ugh",
+      "aliases": [
+        "ugh!"
+      ]
+    },
+    {
+      "question": "Lagu sub-unit Suga dan Jin dan V? Bukan, lagu unit Suga, J-Hope, dan Jungkook berjudul? (Wait: di Wings ada Cypher 4). Apa judul seri lagu rap khusus rap-line BTS dari Pt.1 sampai Pt.4?",
+      "answer": "bts cypher",
+      "aliases": [
+        "cypher"
+      ]
+    },
+    {
+      "question": "Apa judul lagu fan-song spesial perayaan 10 tahun BTS pada tahun 2023?",
+      "answer": "take two"
+    },
+    {
+      "question": "Siapa member BTS yang pertama kali menyelesaikan wajib militer pada Juni 2024?",
+      "answer": "jin",
+      "aliases": [
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Siapa member BTS kedua yang menyelesaikan wajib militer pada Oktober 2024?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "hoseok"
+      ]
+    },
+    {
+      "question": "Lagu Jepang orisinal BTS tahun 2021 yang menjadi OST film Signal berjudul?",
+      "answer": "film out"
+    },
+    {
+      "question": "Lagu Jepang orisinal BTS tahun 2020 dari album Map of the Soul: 7 ~ The Journey berjudul?",
+      "answer": "stay gold"
+    },
+    {
+      "question": "Apa nama aplikasi komunitas resmi buatan HYBE tempat BTS sering menyapa ARMY?",
+      "answer": "weverse"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari RM BTS?",
+      "answer": "enfp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari RM selain 'Indigo': 'Right Place Wrong Person' — siapa penyanyinya?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik RM BTS ('Mono')? Jawab judulnya:",
+      "answer": "mono"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk RM BTS?",
+      "answer": "leader"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan RM BTS dalam cm?",
+      "answer": "181"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan RM BTS?",
+      "answer": "moni"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari Jin BTS?",
+      "answer": "intp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari Jin selain 'Happy': 'The Astronaut' — siapa penyanyinya?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik Jin BTS ('Super Tuna')? Jawab judulnya:",
+      "answer": "super tuna"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk Jin BTS?",
+      "answer": "worldwide handsome"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan Jin BTS dalam cm?",
+      "answer": "179"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan Jin BTS?",
+      "answer": "odeng"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari Suga BTS?",
+      "answer": "istp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari Suga selain 'D-Day': 'D-2' — siapa penyanyinya?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik Suga BTS ('Agust D')? Jawab judulnya:",
+      "answer": "agust d"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk Suga BTS?",
+      "answer": "agust d"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan Suga BTS dalam cm?",
+      "answer": "174"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan Suga BTS?",
+      "answer": "holly"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari J-Hope BTS?",
+      "answer": "infj"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari J-Hope selain 'Jack In The Box': 'Hope On The Street' — siapa penyanyinya?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik J-Hope BTS ('Hope World')? Jawab judulnya:",
+      "answer": "hope world"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk J-Hope BTS?",
+      "answer": "sunshine"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan J-Hope BTS dalam cm?",
+      "answer": "177"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan J-Hope BTS?",
+      "answer": "mickey"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari Jimin BTS?",
+      "answer": "estp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari Jimin selain 'Face': 'Muse' — siapa penyanyinya?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik Jimin BTS ('Promise')? Jawab judulnya:",
+      "answer": "promise"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk Jimin BTS?",
+      "answer": "mochi"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan Jimin BTS dalam cm?",
+      "answer": "174"
+    },
+    {
+      "question": "Apakah Jimin BTS memiliki hewan peliharaan yang terkenal? (tidak ada / nama)",
+      "answer": "tidak ada"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari V BTS?",
+      "answer": "infp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari V selain 'Layover': 'Fri(End)S' — siapa penyanyinya?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik V BTS ('Scenery')? Jawab judulnya:",
+      "answer": "scenery"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk V BTS?",
+      "answer": "cgv"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan V BTS dalam cm?",
+      "answer": "179"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan V BTS?",
+      "answer": "yeontan"
+    },
+    {
+      "question": "Apa tipe MBTI yang paling dikenal dari Jungkook BTS?",
+      "answer": "intp"
+    },
+    {
+      "question": "Sebutkan judul album/rilis solo lain dari Jungkook selain 'Golden': 'Seven' — siapa penyanyinya?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Apa judul rilisan/mixtape awal ikonik milik Jungkook BTS ('Still With You')? Jawab judulnya:",
+      "answer": "still with you"
+    },
+    {
+      "question": "Siapa nama julukan (nickname) populer untuk Jungkook BTS?",
+      "answer": "golden maknae"
+    },
+    {
+      "question": "Berapa perkiraan tinggi badan Jungkook BTS dalam cm?",
+      "answer": "178"
+    },
+    {
+      "question": "Apa nama hewan peliharaan yang identik dengan Jungkook BTS?",
+      "answer": "bam"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'No More Dream' berasal?",
+      "answer": "2 cool 4 skool"
+    },
+    {
+      "question": "Lagu BTS 'No More Dream' dari era '2 Cool 4 Skool' rilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'We Are Bulletproof Pt.2' berasal?",
+      "answer": "2 cool 4 skool"
+    },
+    {
+      "question": "Lagu BTS 'We Are Bulletproof Pt.2' dari era '2 Cool 4 Skool' rilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'N.O' berasal?",
+      "answer": "o!rul8,2?"
+    },
+    {
+      "question": "Lagu BTS 'N.O' dari era 'O!RUL8,2?' rilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Boy In Luv' berasal?",
+      "answer": "skool luv affair"
+    },
+    {
+      "question": "Lagu BTS 'Boy In Luv' dari era 'Skool Luv Affair' rilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Just One Day' berasal?",
+      "answer": "skool luv affair"
+    },
+    {
+      "question": "Lagu BTS 'Just One Day' dari era 'Skool Luv Affair' rilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Danger' berasal?",
+      "answer": "dark & wild"
+    },
+    {
+      "question": "Lagu BTS 'Danger' dari era 'Dark & Wild' rilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'War of Hormone' berasal?",
+      "answer": "dark & wild"
+    },
+    {
+      "question": "Lagu BTS 'War of Hormone' dari era 'Dark & Wild' rilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'I Need U' berasal?",
+      "answer": "hyyh pt.1"
+    },
+    {
+      "question": "Lagu BTS 'I Need U' dari era 'HYYH Pt.1' rilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Dope' berasal?",
+      "answer": "hyyh pt.1"
+    },
+    {
+      "question": "Lagu BTS 'Dope' dari era 'HYYH Pt.1' rilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Run' berasal?",
+      "answer": "hyyh pt.2"
+    },
+    {
+      "question": "Lagu BTS 'Run' dari era 'HYYH Pt.2' rilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Butterfly' berasal?",
+      "answer": "hyyh pt.2"
+    },
+    {
+      "question": "Lagu BTS 'Butterfly' dari era 'HYYH Pt.2' rilis pada tahun berapa?",
+      "answer": "2015"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Fire' berasal?",
+      "answer": "young forever"
+    },
+    {
+      "question": "Lagu BTS 'Fire' dari era 'Young Forever' rilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Save Me' berasal?",
+      "answer": "young forever"
+    },
+    {
+      "question": "Lagu BTS 'Save Me' dari era 'Young Forever' rilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Blood Sweat & Tears' berasal?",
+      "answer": "wings"
+    },
+    {
+      "question": "Lagu BTS 'Blood Sweat & Tears' dari era 'Wings' rilis pada tahun berapa?",
+      "answer": "2016"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Spring Day' berasal?",
+      "answer": "you never walk alone"
+    },
+    {
+      "question": "Lagu BTS 'Spring Day' dari era 'You Never Walk Alone' rilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Not Today' berasal?",
+      "answer": "you never walk alone"
+    },
+    {
+      "question": "Lagu BTS 'Not Today' dari era 'You Never Walk Alone' rilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'DNA' berasal?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS 'DNA' dari era 'Love Yourself: Her' rilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Mic Drop' berasal?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS 'Mic Drop' dari era 'Love Yourself: Her' rilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Go Go' berasal?",
+      "answer": "love yourself: her"
+    },
+    {
+      "question": "Lagu BTS 'Go Go' dari era 'Love Yourself: Her' rilis pada tahun berapa?",
+      "answer": "2017"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Fake Love' berasal?",
+      "answer": "love yourself: tear"
+    },
+    {
+      "question": "Lagu BTS 'Fake Love' dari era 'Love Yourself: Tear' rilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Anpanman' berasal?",
+      "answer": "love yourself: tear"
+    },
+    {
+      "question": "Lagu BTS 'Anpanman' dari era 'Love Yourself: Tear' rilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Idol' berasal?",
+      "answer": "love yourself: answer"
+    },
+    {
+      "question": "Lagu BTS 'Idol' dari era 'Love Yourself: Answer' rilis pada tahun berapa?",
+      "answer": "2018"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Boy With Luv' berasal?",
+      "answer": "map of the soul: persona"
+    },
+    {
+      "question": "Lagu BTS 'Boy With Luv' dari era 'Map of the Soul: Persona' rilis pada tahun berapa?",
+      "answer": "2019"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Mikrokosmos' berasal?",
+      "answer": "map of the soul: persona"
+    },
+    {
+      "question": "Lagu BTS 'Mikrokosmos' dari era 'Map of the Soul: Persona' rilis pada tahun berapa?",
+      "answer": "2019"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Make It Right' berasal?",
+      "answer": "map of the soul: persona"
+    },
+    {
+      "question": "Lagu BTS 'Make It Right' dari era 'Map of the Soul: Persona' rilis pada tahun berapa?",
+      "answer": "2019"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Black Swan' berasal?",
+      "answer": "map of the soul: 7"
+    },
+    {
+      "question": "Lagu BTS 'Black Swan' dari era 'Map of the Soul: 7' rilis pada tahun berapa?",
+      "answer": "2020"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'ON' berasal?",
+      "answer": "map of the soul: 7"
+    },
+    {
+      "question": "Lagu BTS 'ON' dari era 'Map of the Soul: 7' rilis pada tahun berapa?",
+      "answer": "2020"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Dynamite' berasal?",
+      "answer": "be"
+    },
+    {
+      "question": "Lagu BTS 'Dynamite' dari era 'BE' rilis pada tahun berapa?",
+      "answer": "2020"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Life Goes On' berasal?",
+      "answer": "be"
+    },
+    {
+      "question": "Lagu BTS 'Life Goes On' dari era 'BE' rilis pada tahun berapa?",
+      "answer": "2020"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Butter' berasal?",
+      "answer": "single"
+    },
+    {
+      "question": "Lagu BTS 'Butter' dari era 'Single' rilis pada tahun berapa?",
+      "answer": "2021"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Permission to Dance' berasal?",
+      "answer": "single"
+    },
+    {
+      "question": "Lagu BTS 'Permission to Dance' dari era 'Single' rilis pada tahun berapa?",
+      "answer": "2021"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'My Universe' berasal?",
+      "answer": "music of the spheres"
+    },
+    {
+      "question": "Lagu BTS 'My Universe' dari era 'Music of the Spheres' rilis pada tahun berapa?",
+      "answer": "2021"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Yet To Come' berasal?",
+      "answer": "proof"
+    },
+    {
+      "question": "Lagu BTS 'Yet To Come' dari era 'Proof' rilis pada tahun berapa?",
+      "answer": "2022"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Run BTS' berasal?",
+      "answer": "proof"
+    },
+    {
+      "question": "Lagu BTS 'Run BTS' dari era 'Proof' rilis pada tahun berapa?",
+      "answer": "2022"
+    },
+    {
+      "question": "Dari album mana lagu BTS berjudul 'Take Two' berasal?",
+      "answer": "single"
+    },
+    {
+      "question": "Lagu BTS 'Take Two' dari era 'Single' rilis pada tahun berapa?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jungkook berjudul 'Seven' (2023)?",
+      "answer": "latto"
+    },
+    {
+      "question": "Pada tahun berapa Jungkook BTS merilis lagu solo 'Seven'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jungkook berjudul '3D' (2023)?",
+      "answer": "jack harlow"
+    },
+    {
+      "question": "Pada tahun berapa Jungkook BTS merilis lagu solo '3D'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jungkook berjudul 'Standing Next to You' (2023)?",
+      "answer": "golden"
+    },
+    {
+      "question": "Pada tahun berapa Jungkook BTS merilis lagu solo 'Standing Next to You'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jimin berjudul 'Like Crazy' (2023)?",
+      "answer": "face"
+    },
+    {
+      "question": "Pada tahun berapa Jimin BTS merilis lagu solo 'Like Crazy'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jimin berjudul 'Set Me Free Pt.2' (2023)?",
+      "answer": "face"
+    },
+    {
+      "question": "Pada tahun berapa Jimin BTS merilis lagu solo 'Set Me Free Pt.2'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jimin berjudul 'Who' (2024)?",
+      "answer": "muse"
+    },
+    {
+      "question": "Pada tahun berapa Jimin BTS merilis lagu solo 'Who'?",
+      "answer": "2024"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo V berjudul 'Slow Dancing' (2023)?",
+      "answer": "layover"
+    },
+    {
+      "question": "Pada tahun berapa V BTS merilis lagu solo 'Slow Dancing'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo V berjudul 'Love Me Again' (2023)?",
+      "answer": "layover"
+    },
+    {
+      "question": "Pada tahun berapa V BTS merilis lagu solo 'Love Me Again'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo V berjudul 'Rainy Days' (2023)?",
+      "answer": "layover"
+    },
+    {
+      "question": "Pada tahun berapa V BTS merilis lagu solo 'Rainy Days'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Suga berjudul 'Haegeum' (2023)?",
+      "answer": "d-day"
+    },
+    {
+      "question": "Pada tahun berapa Suga BTS merilis lagu solo 'Haegeum'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Suga berjudul 'Daechwita' (2020)?",
+      "answer": "d-2"
+    },
+    {
+      "question": "Pada tahun berapa Suga BTS merilis lagu solo 'Daechwita'?",
+      "answer": "2020"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Suga berjudul 'People Pt.2' (2023)?",
+      "answer": "iu"
+    },
+    {
+      "question": "Pada tahun berapa Suga BTS merilis lagu solo 'People Pt.2'?",
+      "answer": "2023"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo J-Hope berjudul 'MORE' (2022)?",
+      "answer": "jack in the box"
+    },
+    {
+      "question": "Pada tahun berapa J-Hope BTS merilis lagu solo 'MORE'?",
+      "answer": "2022"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo J-Hope berjudul 'Arson' (2022)?",
+      "answer": "jack in the box"
+    },
+    {
+      "question": "Pada tahun berapa J-Hope BTS merilis lagu solo 'Arson'?",
+      "answer": "2022"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo J-Hope berjudul 'Chicken Noodle Soup' (2019)?",
+      "answer": "becky g"
+    },
+    {
+      "question": "Pada tahun berapa J-Hope BTS merilis lagu solo 'Chicken Noodle Soup'?",
+      "answer": "2019"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo RM berjudul 'Wild Flower' (2022)?",
+      "answer": "indigo"
+    },
+    {
+      "question": "Pada tahun berapa RM BTS merilis lagu solo 'Wild Flower'?",
+      "answer": "2022"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo RM berjudul 'LOST!' (2024)?",
+      "answer": "rpwp"
+    },
+    {
+      "question": "Pada tahun berapa RM BTS merilis lagu solo 'LOST!'?",
+      "answer": "2024"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jin berjudul 'The Astronaut' (2022)?",
+      "answer": "coldplay"
+    },
+    {
+      "question": "Pada tahun berapa Jin BTS merilis lagu solo 'The Astronaut'?",
+      "answer": "2022"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jin berjudul 'Running Wild' (2024)?",
+      "answer": "happy"
+    },
+    {
+      "question": "Pada tahun berapa Jin BTS merilis lagu solo 'Running Wild'?",
+      "answer": "2024"
+    },
+    {
+      "question": "Siapa artis/album yang terkait dengan lagu solo Jin berjudul 'Super Tuna' (2021)?",
+      "answer": "memancing"
+    },
+    {
+      "question": "Pada tahun berapa Jin BTS merilis lagu solo 'Super Tuna'?",
+      "answer": "2021"
+    },
+    {
+      "question": "Apa judul lagu utama (title track) dari album BTS '2 Cool 4 Skool' (2013)?",
+      "answer": "no more dream"
+    },
+    {
+      "question": "Album BTS '2 Cool 4 Skool' (single debut) dirilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Apa judul lagu utama (title track) dari album BTS 'O!RUL8,2?' (2013)?",
+      "answer": "n.o"
+    },
+    {
+      "question": "Album BTS 'O!RUL8,2?' (mini album pertama) dirilis pada tahun berapa?",
+      "answer": "2013"
+    },
+    {
+      "question": "Apa judul lagu utama (title track) dari album BTS 'Skool Luv Affair' (2014)?",
+      "answer": "boy in luv"
+    },
+    {
+      "question": "Album BTS 'Skool Luv Affair' (mini album kedua) dirilis pada tahun berapa?",
+      "answer": "2014"
+    },
+    {
+      "question": "Apa judul lagu utama (title track) dari album BTS 'Dark & Wild' (2014)?",
+      "answer": "danger"
+    },
+    {
+      "question": "Album BTS 'Dark & Wild' (full album pertama) dirilis pada tahun berapa?",
+      "answer": "2014"
+    }
+  ],
+  "susah": [
+    {
+      "question": "Pada tanggal lengkap berapa BTS resmi debut? (format: tanggal bulan tahun)",
+      "answer": "13 juni 2013",
+      "aliases": [
+        "13 june 2013"
+      ]
+    },
+    {
+      "question": "Pada tanggal lengkap berapa nama fandom ARMY resmi diumumkan?",
+      "answer": "9 juli 2013",
+      "aliases": [
+        "9 july 2013"
+      ]
+    },
+    {
+      "question": "Apa judul lagu pra-debut yang dirilis RM, Suga, dan J-Hope/anggota awal sebelum debut? Bukan, apa nama grup hip-hop underground tempat RM bernaung sebelum Big Hit?",
+      "answer": "daenamhyup",
+      "aliases": [
+        "dnh"
+      ]
+    },
+    {
+      "question": "Apa nama panggung underground Suga sebelum bergabung dengan Big Hit?",
+      "answer": "gloss"
+    },
+    {
+      "question": "Apa nama tim tari jalanan (street dance crew) tempat J-Hope bergabung di Gwangju sebelum debut?",
+      "answer": "neuron"
+    },
+    {
+      "question": "Apa nama acara audisi TV tahun 2011 yang diikuti Jungkook sebelum direkrut oleh banyak agensi?",
+      "answer": "superstar k",
+      "aliases": [
+        "superstar k3"
+      ]
+    },
+    {
+      "question": "Mengapa Jungkook akhirnya memilih masuk ke agensi Big Hit Entertainment?",
+      "answer": "rm",
+      "aliases": [
+        "karena rm",
+        "namjoon"
+      ]
+    },
+    {
+      "question": "Apa nama stasiun penyiaran yang menayangkan reality show \"American Hustle Life\" bersama BTS pada 2014?",
+      "answer": "mnet"
+    },
+    {
+      "question": "Siapa mentor hip-hop legendaris di acara American Hustle Life yang melatih BTS di Los Angeles?",
+      "answer": "warren g",
+      "aliases": [
+        "coolio"
+      ]
+    },
+    {
+      "question": "Berapa skor IQ yang dimiliki oleh RM BTS?",
+      "answer": "148"
+    },
+    {
+      "question": "Apa judul lagu solo RM di album Wings yang berbicara tentang mencintai diri sendiri?",
+      "answer": "reflection"
+    },
+    {
+      "question": "Apa judul lagu solo Jin di album Wings?",
+      "answer": "awake"
+    },
+    {
+      "question": "Apa judul lagu solo Suga di album Wings yang bercerita tentang piano cokelatnya?",
+      "answer": "first love"
+    },
+    {
+      "question": "Apa judul lagu solo J-Hope di album Wings yang didedikasikan untuk ibunya?",
+      "answer": "mama"
+    },
+    {
+      "question": "Apa judul lagu solo Jimin di album Wings?",
+      "answer": "lie"
+    },
+    {
+      "question": "Apa judul lagu solo V di album Wings?",
+      "answer": "stigma"
+    },
+    {
+      "question": "Apa judul lagu solo Jungkook di album Wings?",
+      "answer": "begin"
+    },
+    {
+      "question": "Apa judul lagu solo Jin di album Love Yourself: Answer?",
+      "answer": "epiphany"
+    },
+    {
+      "question": "Apa judul lagu solo Jimin di album Love Yourself: Her?",
+      "answer": "serendipity"
+    },
+    {
+      "question": "Apa judul lagu solo V di album Love Yourself: Tear?",
+      "answer": "singularity"
+    },
+    {
+      "question": "Apa judul lagu solo Jungkook di album Love Yourself: Answer?",
+      "answer": "euphoria"
+    },
+    {
+      "question": "Apa judul lagu solo Suga di album Love Yourself: Answer?",
+      "answer": "seesaw",
+      "aliases": [
+        "trivia: seesaw"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo RM di album Love Yourself: Answer?",
+      "answer": "love",
+      "aliases": [
+        "trivia: love"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo J-Hope di album Love Yourself: Answer?",
+      "answer": "just dance",
+      "aliases": [
+        "trivia: just dance"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo RM di album Map of the Soul: 7?",
+      "answer": "persona",
+      "aliases": [
+        "intro: persona"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo Suga di album Map of the Soul: 7?",
+      "answer": "shadow",
+      "aliases": [
+        "interlude: shadow"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo J-Hope di album Map of the Soul: 7?",
+      "answer": "ego",
+      "aliases": [
+        "outro: ego"
+      ]
+    },
+    {
+      "question": "Apa judul lagu solo Jin di album Map of the Soul: 7?",
+      "answer": "moon"
+    },
+    {
+      "question": "Apa judul lagu solo Jimin di album Map of the Soul: 7?",
+      "answer": "filter"
+    },
+    {
+      "question": "Apa judul lagu solo V di album Map of the Soul: 7?",
+      "answer": "inner child"
+    },
+    {
+      "question": "Apa judul lagu solo Jungkook di album Map of the Soul: 7?",
+      "answer": "my time"
+    },
+    {
+      "question": "Siapa nama produser utama Big Hit yang memproduksi banyak lagu klasik BTS sejak debut?",
+      "answer": "pdogg"
+    },
+    {
+      "question": "Siapa nama tokoh utama (karakter fiksi) dalam semesta cerita BTS Universe (BU) yang selalu melakukan perjalanan waktu untuk menyelamatkan teman-temannya?",
+      "answer": "seokjin",
+      "aliases": [
+        "jin",
+        "kim seokjin"
+      ]
+    },
+    {
+      "question": "Apa nama judul webtoon resmi BTS Universe yang dirilis tahun 2019?",
+      "answer": "save me"
+    },
+    {
+      "question": "Pada tahun berapa BTS pertama kali memenangkan penghargaan di Billboard Music Awards (Top Social Artist)?",
+      "answer": "2017"
+    },
+    {
+      "question": "Apa nama kategori penghargaan pertama yang dimenangkan BTS di Billboard Music Awards 2017?",
+      "answer": "top social artist"
+    },
+    {
+      "question": "Apa judul film dokumenter konser pertama BTS yang tayang di bioskop pada 2018?",
+      "answer": "burn the stage"
+    },
+    {
+      "question": "Apa judul film konser BTS di Stadion Olimpiade Seoul tahun 2019?",
+      "answer": "love yourself in seoul"
+    },
+    {
+      "question": "Stadion ikonik mana di London yang dipenuhi BTS pada tur Speak Yourself tahun 2019?",
+      "answer": "wembley",
+      "aliases": [
+        "wembley stadium"
+      ]
+    },
+    {
+      "question": "Apa judul lagu yang dinyanyikan BTS di atas panggung Grammy Awards 2021 secara jarak jauh dari Seoul?",
+      "answer": "dynamite"
+    },
+    {
+      "question": "Apa judul lagu yang dibawakan BTS secara langsung di Grammy Awards 2022 dengan konsep agen rahasia?",
+      "answer": "butter"
+    },
+    {
+      "question": "Apa nama restoran/kafe milik keluarga Jin (kakaknya) atau bukan? Lebih pasti: apa jurusan kuliah Jin saat di Universitas Konkuk?",
+      "answer": "film",
+      "aliases": [
+        "akting",
+        "teater"
+      ]
+    },
+    {
+      "question": "Di universitas mana sebagian besar member BTS melanjutkan kuliah S2 online di bidang Advertising & Media?",
+      "answer": "hanyang cyber university",
+      "aliases": [
+        "hanyang"
+      ]
+    },
+    {
+      "question": "Siapa nama kakak laki-laki Jin BTS?",
+      "answer": "kim seokjoong",
+      "aliases": [
+        "seokjoong"
+      ]
+    },
+    {
+      "question": "Siapa nama adik perempuan J-Hope BTS yang merupakan seorang influencer/desainer?",
+      "answer": "jung jiwoo",
+      "aliases": [
+        "jiwoo"
+      ]
+    },
+    {
+      "question": "Lagu rahasia (hidden track) di album Love Yourself: Her yang diproduksi oleh RM berjudul?",
+      "answer": "sea"
+    },
+    {
+      "question": "Lagu rahasia (hidden track) di album 2 Cool 4 Skool berjudul?",
+      "answer": "path",
+      "aliases": [
+        "road"
+      ]
+    },
+    {
+      "question": "Siapa nama artis Korea yang berduet dengan RM dalam lagu \"Smoke Sprite\" tahun 2023?",
+      "answer": "so!yoon!",
+      "aliases": [
+        "soyoon"
+      ]
+    },
+    {
+      "question": "Apa judul lagu duet V dan Park Hyo Shin yang dirilis akhir 2024?",
+      "answer": "winter ahead"
+    },
+    {
+      "question": "Apa judul lagu soundtrack drama \"Itaewon Class\" yang dinyanyikan dan diproduseri oleh V BTS?",
+      "answer": "sweet night"
+    },
+    {
+      "question": "Apa judul lagu soundtrack drama \"Our Blues\" yang dinyanyikan oleh Jimin dan Ha Sung Woon?",
+      "answer": "with you"
+    },
+    {
+      "question": "Apa judul lagu soundtrack drama \"Hwarang\" yang dinyanyikan V dan Jin?",
+      "answer": "even if i die, it's you",
+      "aliases": [
+        "it's definitely you"
+      ]
+    },
+    {
+      "question": "Apa judul lagu resmi Piala Dunia Qatar 2022 yang dinyanyikan oleh Jungkook BTS?",
+      "answer": "dreamers"
+    },
+    {
+      "question": "Siapa penyanyi Qatar yang berduet dengan Jungkook di lagu Dreamers?",
+      "answer": "fahad al kubaisi"
+    },
+    {
+      "question": "Apa judul lagu kolaborasi RM dengan grup indie Korea Balming Tiger tahun 2022?",
+      "answer": "sexy nukim"
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap RM BTS:",
+      "answer": "12 september 1994"
+    },
+    {
+      "question": "Siapa nama lengkap lahir RM dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "kim namjoon - ilsan",
+      "aliases": [
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'Right Place Wrong Person' milik siapa?",
+      "answer": "rm",
+      "aliases": [
+        "rap monster",
+        "namjoon",
+        "kim namjoon"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap Jin BTS:",
+      "answer": "4 desember 1992"
+    },
+    {
+      "question": "Siapa nama lengkap lahir Jin dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "kim seokjin - gwacheon",
+      "aliases": [
+        "kim seokjin"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'The Astronaut' milik siapa?",
+      "answer": "jin",
+      "aliases": [
+        "kim seokjin",
+        "seokjin"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap Suga BTS:",
+      "answer": "9 maret 1993"
+    },
+    {
+      "question": "Siapa nama lengkap lahir Suga dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "min yoongi - daegu",
+      "aliases": [
+        "min yoongi"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'D-2' milik siapa?",
+      "answer": "suga",
+      "aliases": [
+        "min yoongi",
+        "yoongi",
+        "agust d"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap J-Hope BTS:",
+      "answer": "18 februari 1994"
+    },
+    {
+      "question": "Siapa nama lengkap lahir J-Hope dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "jung hoseok - gwangju",
+      "aliases": [
+        "jung hoseok"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'Hope On The Street' milik siapa?",
+      "answer": "j-hope",
+      "aliases": [
+        "jhope",
+        "jung hoseok",
+        "hoseok",
+        "hobi"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap Jimin BTS:",
+      "answer": "13 oktober 1995"
+    },
+    {
+      "question": "Siapa nama lengkap lahir Jimin dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "park jimin - busan",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'Muse' milik siapa?",
+      "answer": "jimin",
+      "aliases": [
+        "park jimin"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap V BTS:",
+      "answer": "30 desember 1995"
+    },
+    {
+      "question": "Siapa nama lengkap lahir V dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "kim taehyung - daegu",
+      "aliases": [
+        "kim taehyung"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'Fri(End)S' milik siapa?",
+      "answer": "v",
+      "aliases": [
+        "kim taehyung",
+        "taehyung",
+        "tae"
+      ]
+    },
+    {
+      "question": "Sebutkan tanggal, bulan, dan tahun lahir lengkap Jungkook BTS:",
+      "answer": "1 september 1997"
+    },
+    {
+      "question": "Siapa nama lengkap lahir Jungkook dan dari kota mana asalnya? (Jawab: nama_asli - kota)",
+      "answer": "jeon jungkook - busan",
+      "aliases": [
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Apa judul album solo kedua/proyek lanjutan 'Seven' milik siapa?",
+      "answer": "jungkook",
+      "aliases": [
+        "jk",
+        "jeon jungkook"
+      ]
+    },
+    {
+      "question": "Di album '2 Cool 4 Skool' (2013), lagu BTS mana yang identik dengan tema 'debut'?",
+      "answer": "no more dream"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'No More Dream' (format: album - tahun):",
+      "answer": "2 cool 4 skool - 2013",
+      "aliases": [
+        "2 cool 4 skool"
+      ]
+    },
+    {
+      "question": "Di album '2 Cool 4 Skool' (2013), lagu BTS mana yang identik dengan tema 'hip hop'?",
+      "answer": "we are bulletproof pt.2"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'We Are Bulletproof Pt.2' (format: album - tahun):",
+      "answer": "2 cool 4 skool - 2013",
+      "aliases": [
+        "2 cool 4 skool"
+      ]
+    },
+    {
+      "question": "Di album 'O!RUL8,2?' (2013), lagu BTS mana yang identik dengan tema 'pemberontakan sekolah'?",
+      "answer": "n.o"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'N.O' (format: album - tahun):",
+      "answer": "o!rul8,2? - 2013",
+      "aliases": [
+        "o!rul8,2?"
+      ]
+    },
+    {
+      "question": "Di album 'Skool Luv Affair' (2014), lagu BTS mana yang identik dengan tema 'cinta remaja'?",
+      "answer": "boy in luv"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Boy In Luv' (format: album - tahun):",
+      "answer": "skool luv affair - 2014",
+      "aliases": [
+        "skool luv affair"
+      ]
+    },
+    {
+      "question": "Di album 'Skool Luv Affair' (2014), lagu BTS mana yang identik dengan tema 'koreografi kursi'?",
+      "answer": "just one day"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Just One Day' (format: album - tahun):",
+      "answer": "skool luv affair - 2014",
+      "aliases": [
+        "skool luv affair"
+      ]
+    },
+    {
+      "question": "Di album 'Dark & Wild' (2014), lagu BTS mana yang identik dengan tema 'rock hip hop'?",
+      "answer": "danger"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Danger' (format: album - tahun):",
+      "answer": "dark & wild - 2014",
+      "aliases": [
+        "dark & wild"
+      ]
+    },
+    {
+      "question": "Di album 'Dark & Wild' (2014), lagu BTS mana yang identik dengan tema 'remaja'?",
+      "answer": "war of hormone"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'War of Hormone' (format: album - tahun):",
+      "answer": "dark & wild - 2014",
+      "aliases": [
+        "dark & wild"
+      ]
+    },
+    {
+      "question": "Di album 'HYYH Pt.1' (2015), lagu BTS mana yang identik dengan tema 'kemenangan music show pertama'?",
+      "answer": "i need u"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'I Need U' (format: album - tahun):",
+      "answer": "hyyh pt.1 - 2015",
+      "aliases": [
+        "hyyh pt.1"
+      ]
+    },
+    {
+      "question": "Di album 'HYYH Pt.1' (2015), lagu BTS mana yang identik dengan tema 'kostum profesi'?",
+      "answer": "dope"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Dope' (format: album - tahun):",
+      "answer": "hyyh pt.1 - 2015",
+      "aliases": [
+        "hyyh pt.1"
+      ]
+    },
+    {
+      "question": "Di album 'HYYH Pt.2' (2015), lagu BTS mana yang identik dengan tema 'masa muda'?",
+      "answer": "run"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Run' (format: album - tahun):",
+      "answer": "hyyh pt.2 - 2015",
+      "aliases": [
+        "hyyh pt.2"
+      ]
+    },
+    {
+      "question": "Di album 'HYYH Pt.2' (2015), lagu BTS mana yang identik dengan tema 'balada emosional'?",
+      "answer": "butterfly"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Butterfly' (format: album - tahun):",
+      "answer": "hyyh pt.2 - 2015",
+      "aliases": [
+        "hyyh pt.2"
+      ]
+    },
+    {
+      "question": "Di album 'Young Forever' (2016), lagu BTS mana yang identik dengan tema 'bultaoreune'?",
+      "answer": "fire"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Fire' (format: album - tahun):",
+      "answer": "young forever - 2016",
+      "aliases": [
+        "young forever"
+      ]
+    },
+    {
+      "question": "Di album 'Young Forever' (2016), lagu BTS mana yang identik dengan tema 'one take MV'?",
+      "answer": "save me"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Save Me' (format: album - tahun):",
+      "answer": "young forever - 2016",
+      "aliases": [
+        "young forever"
+      ]
+    },
+    {
+      "question": "Di album 'Wings' (2016), lagu BTS mana yang identik dengan tema 'konsep museum'?",
+      "answer": "blood sweat & tears"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Blood Sweat & Tears' (format: album - tahun):",
+      "answer": "wings - 2016",
+      "aliases": [
+        "wings"
+      ]
+    },
+    {
+      "question": "Di album 'You Never Walk Alone' (2017), lagu BTS mana yang identik dengan tema 'kerinduan'?",
+      "answer": "spring day"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Spring Day' (format: album - tahun):",
+      "answer": "you never walk alone - 2017",
+      "aliases": [
+        "you never walk alone"
+      ]
+    },
+    {
+      "question": "Di album 'You Never Walk Alone' (2017), lagu BTS mana yang identik dengan tema 'antem energik'?",
+      "answer": "not today"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Not Today' (format: album - tahun):",
+      "answer": "you never walk alone - 2017",
+      "aliases": [
+        "you never walk alone"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Her' (2017), lagu BTS mana yang identik dengan tema 'siulan pembuka'?",
+      "answer": "dna"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'DNA' (format: album - tahun):",
+      "answer": "love yourself: her - 2017",
+      "aliases": [
+        "love yourself: her"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Her' (2017), lagu BTS mana yang identik dengan tema 'remix Steve Aoki'?",
+      "answer": "mic drop"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Mic Drop' (format: album - tahun):",
+      "answer": "love yourself: her - 2017",
+      "aliases": [
+        "love yourself: her"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Her' (2017), lagu BTS mana yang identik dengan tema 'tarian floss'?",
+      "answer": "go go"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Go Go' (format: album - tahun):",
+      "answer": "love yourself: her - 2017",
+      "aliases": [
+        "love yourself: her"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Tear' (2018), lagu BTS mana yang identik dengan tema 'cinta palsu'?",
+      "answer": "fake love"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Fake Love' (format: album - tahun):",
+      "answer": "love yourself: tear - 2018",
+      "aliases": [
+        "love yourself: tear"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Tear' (2018), lagu BTS mana yang identik dengan tema 'pahlawan roti'?",
+      "answer": "anpanman"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Anpanman' (format: album - tahun):",
+      "answer": "love yourself: tear - 2018",
+      "aliases": [
+        "love yourself: tear"
+      ]
+    },
+    {
+      "question": "Di album 'Love Yourself: Answer' (2018), lagu BTS mana yang identik dengan tema 'budaya Korea'?",
+      "answer": "idol"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Idol' (format: album - tahun):",
+      "answer": "love yourself: answer - 2018",
+      "aliases": [
+        "love yourself: answer"
+      ]
+    },
+    {
+      "question": "Di album 'Map of the Soul: Persona' (2019), lagu BTS mana yang identik dengan tema 'duet Halsey'?",
+      "answer": "boy with luv"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Boy With Luv' (format: album - tahun):",
+      "answer": "map of the soul: persona - 2019",
+      "aliases": [
+        "map of the soul: persona"
+      ]
+    },
+    {
+      "question": "Di album 'Map of the Soul: Persona' (2019), lagu BTS mana yang identik dengan tema 'bintang malam'?",
+      "answer": "mikrokosmos"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Mikrokosmos' (format: album - tahun):",
+      "answer": "map of the soul: persona - 2019",
+      "aliases": [
+        "map of the soul: persona"
+      ]
+    },
+    {
+      "question": "Di album 'Map of the Soul: Persona' (2019), lagu BTS mana yang identik dengan tema 'kolaborasi Lauv'?",
+      "answer": "make it right"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Make It Right' (format: album - tahun):",
+      "answer": "map of the soul: persona - 2019",
+      "aliases": [
+        "map of the soul: persona"
+      ]
+    },
+    {
+      "question": "Di album 'Map of the Soul: 7' (2020), lagu BTS mana yang identik dengan tema 'ketakutan kehilangan musik'?",
+      "answer": "black swan"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Black Swan' (format: album - tahun):",
+      "answer": "map of the soul: 7 - 2020",
+      "aliases": [
+        "map of the soul: 7"
+      ]
+    },
+    {
+      "question": "Di album 'Map of the Soul: 7' (2020), lagu BTS mana yang identik dengan tema 'marching band'?",
+      "answer": "on"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'ON' (format: album - tahun):",
+      "answer": "map of the soul: 7 - 2020",
+      "aliases": [
+        "map of the soul: 7"
+      ]
+    },
+    {
+      "question": "Di album 'BE' (2020), lagu BTS mana yang identik dengan tema 'lagu Inggris pertama'?",
+      "answer": "dynamite"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Dynamite' (format: album - tahun):",
+      "answer": "be - 2020",
+      "aliases": [
+        "be"
+      ]
+    },
+    {
+      "question": "Di album 'BE' (2020), lagu BTS mana yang identik dengan tema 'pandemi'?",
+      "answer": "life goes on"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Life Goes On' (format: album - tahun):",
+      "answer": "be - 2020",
+      "aliases": [
+        "be"
+      ]
+    },
+    {
+      "question": "Di album 'Single' (2021), lagu BTS mana yang identik dengan tema 'mentega'?",
+      "answer": "butter"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Butter' (format: album - tahun):",
+      "answer": "single - 2021",
+      "aliases": [
+        "single"
+      ]
+    },
+    {
+      "question": "Di album 'Single' (2021), lagu BTS mana yang identik dengan tema 'bahasa isyarat'?",
+      "answer": "permission to dance"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Permission to Dance' (format: album - tahun):",
+      "answer": "single - 2021",
+      "aliases": [
+        "single"
+      ]
+    },
+    {
+      "question": "Di album 'Music of the Spheres' (2021), lagu BTS mana yang identik dengan tema 'duet Coldplay'?",
+      "answer": "my universe"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'My Universe' (format: album - tahun):",
+      "answer": "music of the spheres - 2021",
+      "aliases": [
+        "music of the spheres"
+      ]
+    },
+    {
+      "question": "Di album 'Proof' (2022), lagu BTS mana yang identik dengan tema 'antologi'?",
+      "answer": "yet to come"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Yet To Come' (format: album - tahun):",
+      "answer": "proof - 2022",
+      "aliases": [
+        "proof"
+      ]
+    },
+    {
+      "question": "Di album 'Proof' (2022), lagu BTS mana yang identik dengan tema 'energi rock'?",
+      "answer": "run bts"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Run BTS' (format: album - tahun):",
+      "answer": "proof - 2022",
+      "aliases": [
+        "proof"
+      ]
+    },
+    {
+      "question": "Di album 'Single' (2023), lagu BTS mana yang identik dengan tema 'anniversary ke-10'?",
+      "answer": "take two"
+    },
+    {
+      "question": "Sebutkan pasangan album dan tahun rilis untuk lagu 'Take Two' (format: album - tahun):",
+      "answer": "single - 2023",
+      "aliases": [
+        "single"
+      ]
+    },
+    {
+      "question": "Album BTS '2 Cool 4 Skool' yang memiliki deskripsi 'single debut' memuat lagu utama apa?",
+      "answer": "no more dream"
+    },
+    {
+      "question": "Lagu utama 'No More Dream' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "2 cool 4 skool - 2013",
+      "aliases": [
+        "2 cool 4 skool"
+      ]
+    },
+    {
+      "question": "Album BTS 'O!RUL8,2?' yang memiliki deskripsi 'mini album pertama' memuat lagu utama apa?",
+      "answer": "n.o"
+    },
+    {
+      "question": "Lagu utama 'N.O' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "o!rul8,2? - 2013",
+      "aliases": [
+        "o!rul8,2?"
+      ]
+    },
+    {
+      "question": "Album BTS 'Skool Luv Affair' yang memiliki deskripsi 'mini album kedua' memuat lagu utama apa?",
+      "answer": "boy in luv"
+    },
+    {
+      "question": "Lagu utama 'Boy In Luv' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "skool luv affair - 2014",
+      "aliases": [
+        "skool luv affair"
+      ]
+    },
+    {
+      "question": "Album BTS 'Dark & Wild' yang memiliki deskripsi 'full album pertama' memuat lagu utama apa?",
+      "answer": "danger"
+    },
+    {
+      "question": "Lagu utama 'Danger' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "dark & wild - 2014",
+      "aliases": [
+        "dark & wild"
+      ]
+    },
+    {
+      "question": "Album BTS 'Wake Up' yang memiliki deskripsi 'album Jepang pertama' memuat lagu utama apa?",
+      "answer": "wake up"
+    },
+    {
+      "question": "Lagu utama 'Wake Up' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "wake up - 2014",
+      "aliases": [
+        "wake up"
+      ]
+    },
+    {
+      "question": "Album BTS 'The Most Beautiful Moment in Life Pt.1' yang memiliki deskripsi 'era HYYH' memuat lagu utama apa?",
+      "answer": "i need u"
+    },
+    {
+      "question": "Lagu utama 'I Need U' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "the most beautiful moment in life pt.1 - 2015",
+      "aliases": [
+        "the most beautiful moment in life pt.1"
+      ]
+    },
+    {
+      "question": "Album BTS 'The Most Beautiful Moment in Life Pt.2' yang memiliki deskripsi 'lanjutan HYYH' memuat lagu utama apa?",
+      "answer": "run"
+    },
+    {
+      "question": "Lagu utama 'Run' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "the most beautiful moment in life pt.2 - 2015",
+      "aliases": [
+        "the most beautiful moment in life pt.2"
+      ]
+    },
+    {
+      "question": "Album BTS 'Young Forever' yang memiliki deskripsi 'kompilasi HYYH' memuat lagu utama apa?",
+      "answer": "fire"
+    },
+    {
+      "question": "Lagu utama 'Fire' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "young forever - 2016",
+      "aliases": [
+        "young forever"
+      ]
+    },
+    {
+      "question": "Album BTS 'Wings' yang memiliki deskripsi 'full album kedua' memuat lagu utama apa?",
+      "answer": "blood sweat & tears"
+    },
+    {
+      "question": "Lagu utama 'Blood Sweat & Tears' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "wings - 2016",
+      "aliases": [
+        "wings"
+      ]
+    },
+    {
+      "question": "Album BTS 'You Never Walk Alone' yang memiliki deskripsi 'repackage Wings' memuat lagu utama apa?",
+      "answer": "spring day"
+    },
+    {
+      "question": "Lagu utama 'Spring Day' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "you never walk alone - 2017",
+      "aliases": [
+        "you never walk alone"
+      ]
+    },
+    {
+      "question": "Album BTS 'Love Yourself: Her' yang memiliki deskripsi 'trilogi Love Yourself' memuat lagu utama apa?",
+      "answer": "dna"
+    },
+    {
+      "question": "Lagu utama 'DNA' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "love yourself: her - 2017",
+      "aliases": [
+        "love yourself: her"
+      ]
+    },
+    {
+      "question": "Album BTS 'Love Yourself: Tear' yang memiliki deskripsi 'album #1 Billboard 200 pertama' memuat lagu utama apa?",
+      "answer": "fake love"
+    },
+    {
+      "question": "Lagu utama 'Fake Love' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "love yourself: tear - 2018",
+      "aliases": [
+        "love yourself: tear"
+      ]
+    },
+    {
+      "question": "Album BTS 'Love Yourself: Answer' yang memiliki deskripsi 'kompilasi Love Yourself' memuat lagu utama apa?",
+      "answer": "idol"
+    },
+    {
+      "question": "Lagu utama 'Idol' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "love yourself: answer - 2018",
+      "aliases": [
+        "love yourself: answer"
+      ]
+    },
+    {
+      "question": "Album BTS 'Map of the Soul: Persona' yang memiliki deskripsi 'EP 2019' memuat lagu utama apa?",
+      "answer": "boy with luv"
+    },
+    {
+      "question": "Lagu utama 'Boy With Luv' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "map of the soul: persona - 2019",
+      "aliases": [
+        "map of the soul: persona"
+      ]
+    },
+    {
+      "question": "Album BTS 'Map of the Soul: 7' yang memiliki deskripsi 'full album keempat' memuat lagu utama apa?",
+      "answer": "on"
+    },
+    {
+      "question": "Lagu utama 'ON' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "map of the soul: 7 - 2020",
+      "aliases": [
+        "map of the soul: 7"
+      ]
+    },
+    {
+      "question": "Album BTS 'BE' yang memiliki deskripsi 'album pandemi' memuat lagu utama apa?",
+      "answer": "life goes on"
+    },
+    {
+      "question": "Lagu utama 'Life Goes On' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "be - 2020",
+      "aliases": [
+        "be"
+      ]
+    },
+    {
+      "question": "Album BTS 'Proof' yang memiliki deskripsi 'album antologi' memuat lagu utama apa?",
+      "answer": "yet to come"
+    },
+    {
+      "question": "Lagu utama 'Yet To Come' berasal dari album BTS apa dan tahun berapa? (format: album - tahun)",
+      "answer": "proof - 2022",
+      "aliases": [
+        "proof"
+      ]
+    },
+    {
+      "question": "Lagu 'Seven' (2023) milik Jungkook berkaitan dengan kolaborasi/album 'Latto'. Benar milik member siapa?",
+      "answer": "jungkook"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Jungkook tahun 2023 yang terkait dengan 'Latto':",
+      "answer": "seven"
+    },
+    {
+      "question": "Lagu '3D' (2023) milik Jungkook berkaitan dengan kolaborasi/album 'Jack Harlow'. Benar milik member siapa?",
+      "answer": "jungkook"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Jungkook tahun 2023 yang terkait dengan 'Jack Harlow':",
+      "answer": "3d"
+    },
+    {
+      "question": "Lagu 'Standing Next to You' (2023) milik Jungkook berkaitan dengan kolaborasi/album 'Golden'. Benar milik member siapa?",
+      "answer": "jungkook"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Jungkook tahun 2023 yang terkait dengan 'Golden':",
+      "answer": "standing next to you"
+    },
+    {
+      "question": "Lagu 'Like Crazy' (2023) milik Jimin berkaitan dengan kolaborasi/album 'FACE'. Benar milik member siapa?",
+      "answer": "jimin"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Jimin tahun 2023 yang terkait dengan 'FACE':",
+      "answer": "like crazy"
+    },
+    {
+      "question": "Lagu 'Set Me Free Pt.2' (2023) milik Jimin berkaitan dengan kolaborasi/album 'FACE'. Benar milik member siapa?",
+      "answer": "jimin"
+    },
+    {
+      "question": "Lagu 'Who' (2024) milik Jimin berkaitan dengan kolaborasi/album 'MUSE'. Benar milik member siapa?",
+      "answer": "jimin"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Jimin tahun 2024 yang terkait dengan 'MUSE':",
+      "answer": "who"
+    },
+    {
+      "question": "Lagu 'Slow Dancing' (2023) milik V berkaitan dengan kolaborasi/album 'Layover'. Benar milik member siapa?",
+      "answer": "v"
+    },
+    {
+      "question": "Sebutkan judul lagu solo V tahun 2023 yang terkait dengan 'Layover':",
+      "answer": "slow dancing"
+    },
+    {
+      "question": "Lagu 'Love Me Again' (2023) milik V berkaitan dengan kolaborasi/album 'Layover'. Benar milik member siapa?",
+      "answer": "v"
+    },
+    {
+      "question": "Lagu 'Rainy Days' (2023) milik V berkaitan dengan kolaborasi/album 'Layover'. Benar milik member siapa?",
+      "answer": "v"
+    },
+    {
+      "question": "Lagu 'Haegeum' (2023) milik Suga berkaitan dengan kolaborasi/album 'D-DAY'. Benar milik member siapa?",
+      "answer": "suga"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Suga tahun 2023 yang terkait dengan 'D-DAY':",
+      "answer": "haegeum"
+    },
+    {
+      "question": "Lagu 'Daechwita' (2020) milik Suga berkaitan dengan kolaborasi/album 'D-2'. Benar milik member siapa?",
+      "answer": "suga"
+    },
+    {
+      "question": "Sebutkan judul lagu solo Suga tahun 2020 yang terkait dengan 'D-2':",
+      "answer": "daechwita"
+    },
+    {
+      "question": "Lagu 'People Pt.2' (2023) milik Suga berkaitan dengan kolaborasi/album 'IU'. Benar milik member siapa?",
+      "answer": "suga"
+    }
+  ]
+}
