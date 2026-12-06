@@ -157,6 +157,7 @@ export function rollAnimalByRarity(rarity) {
 
 let cache = null;
 let writeQueue = Promise.resolve();
+const lidToPhone = new Map();
 
 async function loadAll() {
   if (cache) return cache;
@@ -178,10 +179,73 @@ function saveAll(data) {
 }
 
 export function getOwoUserKey(senderJid, msg = null) {
+  const altJid = msg?.key?.participantAlt || msg?.key?.remoteJidAlt || '';
+  const senderStr = String(senderJid || '');
+  if (senderStr.endsWith('@lid')) {
+    const lidBase = normalizePhoneNumber(senderStr);
+    if (altJid) {
+      const phoneKey = normalizePhoneNumber(altJid);
+      if (lidBase && phoneKey) lidToPhone.set(lidBase, phoneKey);
+      if (phoneKey) return phoneKey;
+    }
+    if (lidBase && lidToPhone.has(lidBase)) return lidToPhone.get(lidBase);
+  }
   return (
-    normalizePhoneNumber(msg?.key?.participantAlt || msg?.key?.remoteJidAlt || senderJid) ||
-    String(senderJid || '').split('@')[0]
+    normalizePhoneNumber(altJid || senderJid) ||
+    senderStr.split('@')[0]
   );
+}
+
+async function mergeLidIfPresent(lidKey, phoneKey) {
+  if (!lidKey || !phoneKey || lidKey === phoneKey) return;
+  const all = await loadAll();
+  const stray = all[lidKey];
+  if (!stray) return;
+  const target = all[phoneKey] || (await getOwoProfile(phoneKey));
+  target.coins += stray.coins || 0;
+  target.bank = (target.bank || 0) + (stray.bank || 0);
+  for (const [id, qty] of Object.entries(stray.zoo || {})) {
+    if (qty > 0) target.zoo[id] = (target.zoo[id] || 0) + qty;
+  }
+  for (const id of stray.discovered || []) {
+    markDiscovered(target, id);
+  }
+  delete all[lidKey];
+  all[phoneKey] = target;
+  await saveAll(all);
+}
+
+export async function resolveOwoTargetKey({ sock, remoteJid, targetJid }) {
+  const raw = String(targetJid || '');
+  if (!raw) return '';
+  if (!raw.endsWith('@lid')) {
+    return normalizePhoneNumber(raw) || raw.split('@')[0];
+  }
+  const lidBase = normalizePhoneNumber(raw);
+  if (lidBase && lidToPhone.has(lidBase)) {
+    const phoneKey = lidToPhone.get(lidBase);
+    await mergeLidIfPresent(lidBase, phoneKey);
+    return phoneKey;
+  }
+  if (remoteJid?.endsWith('@g.us') && sock?.groupMetadata) {
+    try {
+      const meta = await sock.groupMetadata(remoteJid);
+      for (const p of meta?.participants || []) {
+        const lid = p.lid || (p.id?.endsWith('@lid') ? p.id : '');
+        const phone = p.phoneNumber || (p.id?.endsWith('@s.whatsapp.net') ? p.id : '');
+        const lKey = normalizePhoneNumber(lid);
+        const pKey = normalizePhoneNumber(phone);
+        if (lKey && pKey) lidToPhone.set(lKey, pKey);
+      }
+    } catch {
+      // Abaikan jika gagal mengambil metadata grup
+    }
+  }
+  const resolved = (lidBase && lidToPhone.get(lidBase)) || lidBase || raw.split('@')[0];
+  if (lidBase && resolved !== lidBase) {
+    await mergeLidIfPresent(lidBase, resolved);
+  }
+  return resolved;
 }
 
 export async function getOwoProfile(userKey, name = '') {

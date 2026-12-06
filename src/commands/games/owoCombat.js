@@ -1,5 +1,5 @@
 import { extractTargetUsers } from '../../utils/groupAuth.js';
-import { advanceQuest, getOwoProfile, getOwoUserKey, updateOwoProfile } from '../../utils/owoStore.js';
+import { advanceQuest, getOwoProfile, resolveOwoTargetKey, updateOwoProfile } from '../../utils/owoStore.js';
 import { getTopTeam, todayStr } from './owoShared.js';
 
 const BATTLE_COOLDOWN_MS = 15_000;
@@ -85,7 +85,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
     }
 
     const targetJid = targets[0];
-    const targetKey = getOwoUserKey(targetJid);
+    const targetKey = await resolveOwoTargetKey({ sock, remoteJid, targetJid });
     if (targetKey === userKey) {
       await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa menantang duel dirimu sendiri! Mention teman di grup.' }, { quoted: msg });
       return true;
@@ -226,7 +226,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       return true;
     }
     const targetJid = targets[0];
-    const targetKey = getOwoUserKey(targetJid);
+    const targetKey = await resolveOwoTargetKey({ sock, remoteJid, targetJid });
     if (targetKey === userKey) {
       await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa mencopet dompetmu sendiri!' }, { quoted: msg });
       return true;

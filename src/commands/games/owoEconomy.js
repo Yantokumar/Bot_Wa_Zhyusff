@@ -10,10 +10,10 @@ import {
   ensureDailyQuests,
   getBankCapacity,
   getOwoProfile,
-  getOwoUserKey,
   getTopOwoProfiles,
   getUnlockedTitles,
   markDiscovered,
+  resolveOwoTargetKey,
   rollAnimal,
   rollAnimalByRarity,
   updateOwoProfile,
@@ -303,6 +303,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       p.zoo[animal.id] -= 3;
       if (p.zoo[animal.id] <= 0) delete p.zoo[animal.id];
       p.zoo[result.id] = (p.zoo[result.id] || 0) + 1;
+      markDiscovered(p, result.id);
     });
     await sock.sendMessage(
       remoteJid,
@@ -424,16 +425,19 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return true;
     }
     const targetJid = targets[0];
-    const targetKey = getOwoUserKey(targetJid);
+    const targetKey = await resolveOwoTargetKey({ sock, remoteJid, targetJid });
     if (targetKey === userKey) {
       await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa mengirim koin ke akunmu sendiri!' }, { quoted: msg });
       return true;
     }
-    await updateOwoProfile(userKey, (p) => { p.coins -= amount; });
-    await updateOwoProfile(targetKey, (p) => { p.coins += amount; });
+    const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= amount; });
+    const updatedTarget = await updateOwoProfile(targetKey, (p) => { p.coins += amount; });
     await sock.sendMessage(
       remoteJid,
-      { text: `🤝 Berhasil mengirim *${amount.toLocaleString('id-ID')} 🪙* ke @${targetKey}!`, mentions: [targetJid] },
+      {
+        text: `🤝 Berhasil mengirim *${amount.toLocaleString('id-ID')} 🪙* ke @${targetKey}!\n• Saldomu: *${updatedSender.coins.toLocaleString('id-ID')} 🪙*\n• Saldo @${targetKey}: *${updatedTarget.coins.toLocaleString('id-ID')} 🪙*`,
+        mentions: [targetJid],
+      },
       { quoted: msg }
     );
     return true;
@@ -542,7 +546,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
   if (cmd === '.profil' || cmd === '.profile') {
     const targets = extractTargetUsers(msg, '');
     const targetJid = targets[0] || null;
-    const targetKey = targetJid ? getOwoUserKey(targetJid) : userKey;
+    const targetKey = targetJid ? await resolveOwoTargetKey({ sock, remoteJid, targetJid }) : userKey;
     const targetProfile = targetKey === userKey ? profile : await getOwoProfile(targetKey);
     const totalAnimals = Object.values(targetProfile.zoo || {}).reduce((a, b) => a + b, 0);
     const discoveredCount = new Set([...(targetProfile.discovered || []), ...Object.keys(targetProfile.zoo || {}).filter((k) => (targetProfile.zoo[k] || 0) > 0)]).size;
@@ -580,7 +584,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return true;
     }
     const targetJid = targets[0];
-    const targetKey = getOwoUserKey(targetJid);
+    const targetKey = await resolveOwoTargetKey({ sock, remoteJid, targetJid });
     if (targetKey === userKey) {
       await sock.sendMessage(remoteJid, { text: '🙃 Tidak bisa mengirim hewan ke dirimu sendiri!' }, { quoted: msg });
       return true;
