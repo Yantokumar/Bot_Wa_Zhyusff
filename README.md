@@ -40,6 +40,8 @@ Bot_wa/
     │   ├── media/            # Stiker & Media
     │   ├── group/            # Pengelola Grup
     │   ├── downloader/       # Downloader Media
+    │   ├── games/            # Mini Games Kuis (.tebakkata, .susunkata, .lengkapikata, .tebakemoji, .bts) & OwO RPG
+    │   ├── support/          # PDF Suite, DocScan & NetTools (Khusus Owner)
     │   ├── utils/            # AI, Menfess, Reminder, Pelacak Link & Utilitas
     │   └── owner/            # Kontrol Khusus Owner
     ├── services/
@@ -56,6 +58,7 @@ Bot_wa/
         ├── groupWarn.js      # Logika peringatan 3× auto-kick
         ├── menfessStore.js   # Penyimpanan sesi menfess anonim (data/menfess.json)
         ├── message.js        # Unwrap viewOnce/ephemeral, reaksi emoji & pembaca pesan
+        ├── owoStore.js       # Penyimpanan profil, 60 hewan, gelar, misi & bank OwO (data/owo.json)
         ├── reminderStore.js  # Penyimpanan & scheduler pengingat (data/reminders.json)
         └── soundSticker.js   # Hook proto.Message.encode untuk WhatsApp Sound Sticker
 ```
@@ -96,25 +99,35 @@ Bot_wa/
 - `.play <judul>` — Cari dan unduh audio YouTube langsung dari judul lagu.
 - `.ytmp3 <link>` / `.ytmp4 <link>` — Unduh audio MP3 atau video MP4 YouTube (maks. 50 MB).
 
-### 4. Minigames 🎮
-- `.tebakkata` / `.nyerah` — Tebak kata berdasarkan 3 ciri-ciri dengan batas waktu 1 menit.
-
 ### 4. AI & Utilitas 🤖
 - `.afk [alasan]` / `.listafk` — Tandai status AFK dan lihat daftar pengguna yang sedang AFK.
 - `.reminder <waktu> <pesan>` — Pengingat otomatis dengan mention saat waktu tiba (`list` / `del`).
 - `.ceklink <url>` / `.shortlink <url>` — Lacak tujuan asli link pendek & buat link pendek gratis.
 - `.menfess <nomor> <pesan>` — Kirim pesan rahasia anonim (mendukung balas langsung via reply dan `.tolak`).
 - `.tts [kode] <teks>` / `.tr <kode> [teks/reply]` — Text-to-Speech & terjemahan teks.
-- `.ai <pertanyaan>`, `.ringkas`, `.transcribe` — Asisten AI, ringkasan teks, dan transkrip Voice Note (opsional, memerlukan `GEMINI_API_KEY`).
+- `.ai [pertanyaan/reply]`, `.ringkas`, `.transcribe` — Asisten AI (mendukung reply pesan teks tanpa ketik ulang), ringkasan teks, dan transkrip Voice Note (opsional, memerlukan `GEMINI_API_KEY`).
 - `.ping`, `.info`, `.owner`, `.report <pesan>`, `.menu` / `.help`.
 
 ### 5. Mini Games (OwO & Kuis) 🎮
-- `.tebakkata` / `.susunkata` / `.tebakemoji` / `.bts` (`.nyerah` untuk menyerah) — Kuis tebak kata, acak huruf, tebak emoji, dan kuis khusus BTS berhadiah koin & XP.
-- `.daily` / `.cash` — Klaim koin harian (dengan bonus streak) & cek saldo/level.
-- `.hunt` / `.zoo` / `.sell <hewan|all>` — Berburu hewan berbagai kelangkaan (*Common* hingga *Legendary*), koleksi di kebun binatang, atau jual jadi koin.
-- `.battle` — Pertarungkan 3 hewan terkuat melawan monster liar untuk XP & koin.
-- `.slot <taruhan>` / `.cf <h|t> <taruhan>` — Mesin slot & lempar koin.
-- `.give @user <jumlah>` / `.topkoin` — Transfer koin antar pemain & leaderboard.
+- **Kuis Kata, Emoji & BTS:**
+  - `.tebakkata` / `.susunkata` / `.lengkapikata` — Tebak kata, acak huruf, dan lengkapi kata berpetunjuk dari bank **223 soal unik** (`tebakkataBank.json`).
+  - `.tebakemoji` — Tebak kata/film/makanan dari kombinasi emoji.
+  - `.bts [mudah|normal|susah]` — Kuis khusus BTS dengan **600 soal** (200 soal per tingkat kesulitan di `btsBank.json`) dan hadiah bertingkat.
+  - `.nyerah` — Hentikan sesi kuis yang sedang berjalan.
+- **OwO Ekonomi, Bank & Profil:**
+  - `.cash` / `.dompet` & `.profil [@user]` — Cek saldo dompet & bank, progress bar XP/level, gelar, partner, dan buff aktif.
+  - `.bank`, `.deposit <jumlah|all>` (`.dep`), `.withdraw <jumlah|all>` (`.wd`) — Brankas koin yang aman dari `.rob` (kapasitas naik +500 🪙 tiap level).
+  - `.daily` & `.work` / `.kerja` — Klaim harian ber-streak & kerja sampingan ber-cooldown 10 menit.
+  - `.shop` & `.buy <kode>` (`.beli`) — Toko item (`charm`, `shield`, `drink`, `xpboost`, `elixir`).
+  - `.give @user <jumlah>` & `.topkoin` — Transfer koin (mendukung resolusi `@lid` grup) & papan peringkat kekayaan.
+- **OwO Koleksi & Progresi:**
+  - `.hunt` / `.berburu` — Berburu **60 jenis hewan** (*Common* hingga *Legendary*).
+  - `.zoo`, `.sell <nama|rarity|all>`, `.dex`, `.giftpet @user <hewan>` — Lihat koleksi terkelompok, jual per nama/rarity, cek ensiklopedia `X/60`, dan kirim hewan ke teman.
+  - `.sacrifice <hewan|all>` & `.fusion <hewan>` — Tukar hewan jadi 1.5× XP atau gabungkan 3 hewan sama menjadi 1 hewan rarity di atasnya.
+  - `.pet <hewan>` / `.equip`, `.quest` / `.misi`, `.claimtitle` / `.title` — Pasang partner (+10% XP `.hunt` & +15% power), selesaikan misi harian, dan klaim gelar pencapaian.
+- **OwO Pertarungan & Kasino:**
+  - `.battle`, `.duel @user [taruhan]` (`.acc` / `.terima`), `.boss` / `.boss attack`, `.rob @user` — Lawan monster, duel PvP, Boss Raid grup ber-MVP, dan copet koin.
+  - `.slot`, `.cf <h|t>`, `.dice` / `.dadu`, `.rps <batu|gunting|kertas>`, `.bj <taruhan>` (`.hit` / `.stand`), `.pray`, `.gacha` / `.crate` — Mini game taruhan, Blackjack, berkah koin, dan Mystery Crate.
 
 ### 6. Owner 👑 (`.menuowner`)
 - `.self` / `.public` — Alihkan mode bot antara privat (hanya Owner) dan publik.
@@ -132,7 +145,7 @@ Bot_wa/
 - `.update [force]` — Tarik update terbaru dari GitHub, instal dependensi Node/Python baru, dan restart via PM2.
 - `.sysinfo` / `.cekserver` — Cek penggunaan RAM, CPU, dan uptime server.
 
-### 6. Support Menu 🎓 (`.supmenu`, Khusus Pribadi Owner)
+### 7. Support Menu 🎓 (`.supmenu`, Khusus Pribadi Owner)
 - `.topdf [nama_file]` / `.topdf add` → `.topdf buat [nama_file]` — Ubah 1 atau banyak foto catatan/tugas menjadi dokumen PDF siap upload (Python Pillow).
 - `.docscan [warna]` — Rapikan foto kertas/dokumen miring & berbayang menjadi hasil scan bersih ala CamScanner (Python OpenCV).
 - `.mergepdf` / `.splitpdf <halaman>` — Gabung banyak file PDF atau potong halaman tertentu (PyMuPDF).
