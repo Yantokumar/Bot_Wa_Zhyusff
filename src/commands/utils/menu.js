@@ -73,7 +73,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '└ - - - - - - - - - - - - - - - - - - - - ◦',
     '',
     '┌ ◦ *MINI GAMES (OWO & KUIS) 🎮 :*',
-    '│ ◦ Kuis Tebak & Susun Kata (.tebakkata / .susunkata)',
+    '│ ◦ Kuis Kata (.tebakkata / .susunkata / .lengkapikata)',
     '│ ◦ Tebak Emoji & Kuis BTS (.tebakemoji / .bts [mudah|normal|susah])',
     '│ ◦ Menyerah Kuis (.nyerah)',
     '│ ◦ Dompet, Bank & Klaim Harian (.cash / .bank / .daily)',

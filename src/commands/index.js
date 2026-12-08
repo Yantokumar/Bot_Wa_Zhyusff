@@ -113,6 +113,7 @@ const COMMANDS = {
   '.transcribe': handleAiAndUtils,
   '.tebakkata': handleTebakKata,
   '.susunkata': handleTebakKata,
+  '.lengkapikata': handleTebakKata,
   '.tebakemoji': handleTebakKata,
   '.bts': handleTebakKata,
   '.nyerah': handleTebakKata,

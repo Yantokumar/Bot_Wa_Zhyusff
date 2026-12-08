@@ -23,6 +23,7 @@ const activeGames = new Map();
 const usedTrackers = {
   tebakkata: new Map(),
   susunkata: new Map(),
+  lengkapikata: new Map(),
   tebakemoji: new Map(),
   bts: new Map(),
 };
@@ -44,6 +45,25 @@ export function scrambleWord(word) {
     if (res !== word.replace(/\s+/g, '').toUpperCase()) return res;
   }
   return letters.reverse().join('').toUpperCase();
+}
+
+export function maskWord(word) {
+  const chars = String(word || '').toUpperCase().split('');
+  const letterIndices = [];
+  for (let i = 0; i < chars.length; i++) {
+    if (/[A-Z0-9]/.test(chars[i])) letterIndices.push(i);
+  }
+  if (letterIndices.length <= 2) {
+    return chars.map((ch, idx) => (idx > 0 && /[A-Z0-9]/.test(ch) ? '_' : ch)).join(' ');
+  }
+  const hideCount = Math.max(1, Math.min(letterIndices.length - 1, Math.round(letterIndices.length * 0.55)));
+  const pool = letterIndices.slice(1);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const hideSet = new Set(pool.slice(0, hideCount));
+  return chars.map((ch, i) => (ch === ' ' ? '  ' : hideSet.has(i) ? '_' : ch)).join(' ');
 }
 
 export function pickNextQuestion(chatId, bank = TEBAK_KATA_BANK, tracker = usedTrackers.tebakkata) {
@@ -69,6 +89,24 @@ function extractFirstArg(args) {
 }
 
 function buildQuestionPayload(cmd, remoteJid, args = '') {
+  if (cmd === '.lengkapikata') {
+    const picked = pickNextQuestion(remoteJid, TEBAK_KATA_BANK, usedTrackers.lengkapikata);
+    const masked = maskWord(picked.answer);
+    return {
+      label: '.lengkapikata',
+      answer: picked.answer,
+      aliases: [],
+      text: [
+        '🧩 *LENGKAPI KATA* (Waktu: 1 menit)',
+        '',
+        `Kata: *${masked}*`,
+        `💡 Petunjuk: ${picked.clues?.[0] || '-'}`,
+        '',
+        '_Langsung ketik jawaban lengkapmu di chat (tanpa titik), atau ketik *.nyerah*._',
+      ].join('\n'),
+    };
+  }
+
   if (cmd === '.susunkata') {
     const picked = pickNextQuestion(remoteJid, TEBAK_KATA_BANK, usedTrackers.susunkata);
     const scrambled = scrambleWord(picked.answer);
