@@ -1,4 +1,5 @@
 import { BOT_NAME, isOwner } from '../../config.js';
+import { sendMenuWithBanner } from '../../utils/message.js';
 
 export async function handleSupMenu({ sock, remoteJid, msg, senderJid }) {
   if (!isOwner(senderJid, msg)) {
@@ -34,5 +35,5 @@ export async function handleSupMenu({ sock, remoteJid, msg, senderJid }) {
     '└ - - - - - - - - - - - - - - - - - - - - ◦',
   ].join('\n');
 
-  await sock.sendMessage(remoteJid, { text: supMenuText }, { quoted: msg });
+  await sendMenuWithBanner(sock, remoteJid, msg, supMenuText);
 }

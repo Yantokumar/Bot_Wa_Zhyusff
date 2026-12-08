@@ -1,4 +1,5 @@
 import { BOT_NAME } from '../../config.js';
+import { sendMenuWithBanner } from '../../utils/message.js';
 
 export async function handleMenu({ sock, remoteJid, msg }) {
   const menuText = [
@@ -90,5 +91,5 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '└ - - - - - - - - - - - - - - - - - - - - ◦',
   ].join('\n');
 
-  await sock.sendMessage(remoteJid, { text: menuText }, { quoted: msg });
+  await sendMenuWithBanner(sock, remoteJid, msg, menuText);
 }

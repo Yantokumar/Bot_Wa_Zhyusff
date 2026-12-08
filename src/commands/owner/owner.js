@@ -7,6 +7,7 @@ import { downloadMediaMessage } from '@whiskeysockets/baileys';
 
 const execFileAsync = promisify(execFile);
 import { BOT_NAME, isOwner, OWNER_NUMBER } from '../../config.js';
+import { sendMenuWithBanner } from '../../utils/message.js';
 import {
   banUser,
   getAntiCall,
@@ -78,7 +79,7 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
       '│ ◦ Cek Server & RAM (.sysinfo / .cekserver)',
       '└ - - - - - - - - - - - - - - - - - - - - ◦',
     ].join('\n');
-    await sock.sendMessage(remoteJid, { text: ownerMenu }, { quoted: msg });
+    await sendMenuWithBanner(sock, remoteJid, msg, ownerMenu);
     return;
   }
 

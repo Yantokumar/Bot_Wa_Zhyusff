@@ -1,3 +1,24 @@
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+
+let bannerCache = null;
+
+async function getKaguyaBanner() {
+  if (bannerCache) return bannerCache;
+  try {
+    bannerCache = await fs.readFile(path.resolve('assets', 'KaguyA.jpg'));
+  } catch {
+    bannerCache = null;
+  }
+  return bannerCache;
+}
+
+export async function sendMenuWithBanner(sock, remoteJid, msg, caption) {
+  const banner = await getKaguyaBanner();
+  const payload = banner ? { image: banner, caption } : { text: caption };
+  await sock.sendMessage(remoteJid, payload, { quoted: msg });
+}
+
 /**
  * Membuka pembungkus pesan (ephemeral / viewOnce) agar tipe media terbaca langsung.
  */
