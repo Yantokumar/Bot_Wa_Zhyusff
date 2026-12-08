@@ -1,5 +1,5 @@
 import { SHOP_ITEMS, advanceQuest, markDiscovered, rollAnimalByRarity, updateOwoProfile } from '../../utils/owoStore.js';
-import { parseBet, todayStr } from './owoShared.js';
+import { formatCoins, formatCooldown, parseBet, pruneExpiredMap, reply, todayStr } from './owoShared.js';
 
 const CRATE_COST = 120;
 const CRATE_RARITIES = ['Rare', 'Rare', 'Rare', 'Epic', 'Epic', 'Mythic', 'Legendary'];
@@ -19,11 +19,13 @@ const betCooldowns = new Map();
 
 function checkBetCooldown(userKey) {
   const now = Date.now();
+  pruneExpiredMap(betCooldowns, (ts) => now - ts >= BET_COOLDOWN_MS);
   const wait = BET_COOLDOWN_MS - (now - (betCooldowns.get(userKey) || 0));
-  if (wait > 0) return Math.ceil(wait / 1000);
+  if (wait > 0) return wait;
   betCooldowns.set(userKey, now);
   return 0;
 }
+
 const CARD_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const CARD_SUITS = ['♠️', '♥️', '♦️', '♣️'];
 
@@ -60,18 +62,17 @@ function formatHand(hand) {
 async function settleBlackjack({ sock, remoteJid, msg, userKey, game, stand = false }) {
   const playerVal = handValue(game.player);
   if (!stand && playerVal <= 21 && !(game.player.length === 2 && playerVal === 21)) {
-    await sock.sendMessage(
+    await reply(
+      sock,
       remoteJid,
-      {
-        text: [
-          '🃏 *BLACKJACK OWO*',
-          `• Kartumu: ${formatHand(game.player)} (*${playerVal}*)`,
-          `• Kartu Bandar: ${game.dealer[0].rank}${game.dealer[0].suit} 🂠`,
-          '',
-          '_Ketik *.hit* untuk tambah kartu atau *.stand* untuk berhenti._',
-        ].join('\n'),
-      },
-      { quoted: msg }
+      msg,
+      [
+        `🃏 *BLACKJACK OWO* (Taruhan: *${formatCoins(game.bet)}*)`,
+        `• Kartumu: ${formatHand(game.player)} (*${playerVal}*)`,
+        `• Kartu Bandar: ${game.dealer[0].rank}${game.dealer[0].suit} 🂠`,
+        '',
+        '_Ketik *.hit* untuk tambah kartu atau *.stand* untuk berhenti._',
+      ].join('\n')
     );
     return;
   }
@@ -87,18 +88,18 @@ async function settleBlackjack({ sock, remoteJid, msg, userKey, game, stand = fa
   let resultLine = '';
   if (playerVal > 21) {
     net = -game.bet;
-    resultLine = `💥 *BUST!* Kamu kalah (-${game.bet.toLocaleString('id-ID')} 🪙)`;
+    resultLine = `💥 *BUST!* Kamu kalah (*-${formatCoins(game.bet)}*)`;
   } else if (naturalBj) {
     net = Math.floor(game.bet * 1.5);
-    resultLine = `🎉 *BLACKJACK!* (+${net.toLocaleString('id-ID')} 🪙)`;
+    resultLine = `🎉 *BLACKJACK!* (*+${formatCoins(net)}*)`;
   } else if (dealerVal > 21 || playerVal > dealerVal) {
     net = game.bet;
-    resultLine = `🎉 *MENANG!* (+${net.toLocaleString('id-ID')} 🪙)`;
+    resultLine = `🎉 *MENANG!* (*+${formatCoins(game.bet)}*)`;
   } else if (playerVal === dealerVal) {
     resultLine = '🤝 *SERI (PUSH)!* Taruhan dikembalikan.';
   } else {
     net = -game.bet;
-    resultLine = `😢 *KALAH!* (-${game.bet.toLocaleString('id-ID')} 🪙)`;
+    resultLine = `😢 *KALAH!* (*-${formatCoins(game.bet)}*)`;
   }
 
   const updated = await updateOwoProfile(userKey, (p) => {
@@ -106,27 +107,26 @@ async function settleBlackjack({ sock, remoteJid, msg, userKey, game, stand = fa
     advanceQuest(p, 'play', todayStr());
   });
 
-  await sock.sendMessage(
+  await reply(
+    sock,
     remoteJid,
-    {
-      text: [
-        '🃏 *HASIL BLACKJACK OWO*',
-        `• Kartumu: ${formatHand(game.player)} (*${playerVal}*)`,
-        `• Kartu Bandar: ${formatHand(game.dealer)} (*${dealerVal}*)`,
-        '',
-        resultLine,
-        `Saldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-      ].join('\n'),
-    },
-    { quoted: msg }
+    msg,
+    [
+      '🃏 *HASIL BLACKJACK OWO*',
+      `• Kartumu: ${formatHand(game.player)} (*${playerVal}*)`,
+      `• Kartu Bandar: ${formatHand(game.dealer)} (*${dealerVal}*)`,
+      '',
+      resultLine,
+      `💰 Saldo Dompet: *${formatCoins(updated.coins)}*`,
+    ].join('\n')
   );
 }
 
 export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey, profile }) {
   if (cmd === '.slot' || cmd === '.cf' || cmd === '.coinflip' || cmd === '.dice' || cmd === '.dadu' || cmd === '.rps' || cmd === '.suit' || cmd === '.bj' || cmd === '.blackjack') {
-    const waitSec = checkBetCooldown(userKey);
-    if (waitSec > 0) {
-      await sock.sendMessage(remoteJid, { text: `⏳ Pelan-pelan, tunggu *${waitSec} detik* sebelum bertaruh lagi.` }, { quoted: msg });
+    const waitMs = checkBetCooldown(userKey);
+    if (waitMs > 0) {
+      await reply(sock, remoteJid, msg, `⏳ Pelan-pelan, tunggu *${formatCooldown(waitMs)}* sebelum bertaruh lagi.`);
       return true;
     }
   }
@@ -134,11 +134,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
   if (cmd === '.slot') {
     const bet = parseBet(args || '50', profile.coins);
     if (!bet || bet > profile.coins) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `Taruhan tidak valid atau koin kurang. Saldo: *${profile.coins.toLocaleString('id-ID')} 🪙*\nContoh: *.slot 100* atau *.slot all*` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🎰 *MESIN SLOT OWO*\nTaruhan tidak valid atau koin kurang. Saldo: *${formatCoins(profile.coins)}*\nContoh: *.slot 100* atau *.slot all*`);
       return true;
     }
 
@@ -160,14 +156,10 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     });
 
     const status = multiplier > 0
-      ? `🎉 *MENANG ${multiplier}×!* (+${(bet * (multiplier - 1)).toLocaleString('id-ID')} 🪙)`
-      : `😢 *KALAH!* (-${bet.toLocaleString('id-ID')} 🪙)`;
+      ? `🎉 *MENANG ${multiplier}×!* (*+${formatCoins(bet * (multiplier - 1))}*)`
+      : `😢 *KALAH!* (*-${formatCoins(bet)}*)`;
 
-    await sock.sendMessage(
-      remoteJid,
-      { text: `🎰 | ${r1} | ${r2} | ${r3} |\n\n${status}\nSaldo: *${updated.coins.toLocaleString('id-ID')} 🪙*` },
-      { quoted: msg }
-    );
+    await reply(sock, remoteJid, msg, `🎰 | ${r1} | ${r2} | ${r3} |\n\n${status}\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
     return true;
   }
 
@@ -182,11 +174,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
 
     const bet = parseBet(betRaw, profile.coins);
     if (!pick || !bet || bet > profile.coins) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `Format: *.cf <h|t> <taruhan>*\nSaldo: *${profile.coins.toLocaleString('id-ID')} 🪙*\nContoh: *.cf h 100*` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🪙 *LEMPAR KOIN (.cf)*\nFormat: *.cf <h|t> <taruhan>*\nSaldo: *${formatCoins(profile.coins)}*\nContoh: *.cf h 100*`);
       return true;
     }
 
@@ -197,12 +185,11 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       advanceQuest(p, 'play', todayStr());
     });
 
-    await sock.sendMessage(
+    await reply(
+      sock,
       remoteJid,
-      {
-        text: `🪙 Hasil: *${result.toUpperCase()}*\n${win ? `🎉 Menang +${bet.toLocaleString('id-ID')} 🪙` : `😢 Kalah -${bet.toLocaleString('id-ID')} 🪙`}\nSaldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-      },
-      { quoted: msg }
+      msg,
+      `🪙 *COIN FLIP*\n• Pilihanmu: *${pick.toUpperCase()}* | Hasil: *${result.toUpperCase()}*\n• ${win ? `🎉 Menang *+${formatCoins(bet)}*` : `😢 Kalah *-${formatCoins(bet)}*`}\n• 💰 Saldo Dompet: *${formatCoins(updated.coins)}*`
     );
     return true;
   }
@@ -210,11 +197,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
   if (cmd === '.dice' || cmd === '.dadu') {
     const bet = parseBet(args || '25', profile.coins);
     if (!bet || bet > profile.coins) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `Taruhan tidak valid atau koin kurang. Saldo: *${profile.coins.toLocaleString('id-ID')} 🪙*\nContoh: *.dice 50* atau *.dice all*` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🎲 *ADU DADU OWO*\nTaruhan tidak valid atau koin kurang. Saldo: *${formatCoins(profile.coins)}*\nContoh: *.dice 50* atau *.dice all*`);
       return true;
     }
 
@@ -232,24 +215,23 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     });
 
     const outcome = net > 0
-      ? `🎉 *MENANG!* (+${bet.toLocaleString('id-ID')} 🪙)`
+      ? `🎉 *MENANG!* (*+${formatCoins(bet)}*)`
       : net < 0
-        ? `😢 *KALAH!* (-${bet.toLocaleString('id-ID')} 🪙)`
+        ? `😢 *KALAH!* (*-${formatCoins(bet)}*)`
         : '🤝 *SERI!* Taruhan dikembalikan.';
 
-    await sock.sendMessage(
+    await reply(
+      sock,
       remoteJid,
-      {
-        text: [
-          '🎲 *ADU DADU OWO*',
-          `• Dadumu: [${p1}] + [${p2}] = *${playerSum}*`,
-          `• Dadu Bot: [${b1}] + [${b2}] = *${botSum}*`,
-          '',
-          outcome,
-          `Saldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-        ].join('\n'),
-      },
-      { quoted: msg }
+      msg,
+      [
+        '🎲 *ADU DADU OWO*',
+        `• Dadumu: [${p1}] + [${p2}] = *${playerSum}*`,
+        `• Dadu Bot: [${b1}] + [${b2}] = *${botSum}*`,
+        '',
+        outcome,
+        `💰 Saldo Dompet: *${formatCoins(updated.coins)}*`,
+      ].join('\n')
     );
     return true;
   }
@@ -259,11 +241,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     const pick = choiceRaw.toLowerCase();
     const bet = parseBet(betRaw, profile.coins);
     if (!RPS_CHOICES[pick] || !bet || bet > profile.coins) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `Format: *.rps <batu|gunting|kertas> [taruhan]*\nSaldo: *${profile.coins.toLocaleString('id-ID')} 🪙*\nContoh: *.rps batu 50*` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `✊✌️🖐️ *SUIT OWO (.rps)*\nFormat: *.rps <batu|gunting|kertas> [taruhan]*\nSaldo: *${formatCoins(profile.coins)}*\nContoh: *.rps batu 50*`);
       return true;
     }
 
@@ -276,24 +254,23 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     });
 
     const outcome = net > 0
-      ? `🎉 *MENANG!* (+${bet.toLocaleString('id-ID')} 🪙)`
+      ? `🎉 *MENANG!* (*+${formatCoins(bet)}*)`
       : net < 0
-        ? `😢 *KALAH!* (-${bet.toLocaleString('id-ID')} 🪙)`
+        ? `😢 *KALAH!* (*-${formatCoins(bet)}*)`
         : '🤝 *SERI!* Taruhan dikembalikan.';
 
-    await sock.sendMessage(
+    await reply(
+      sock,
       remoteJid,
-      {
-        text: [
-          '✊✌️🖐️ *SUIT OWO*',
-          `• Kamu: ${RPS_CHOICES[pick].label}`,
-          `• Bot: ${RPS_CHOICES[botPick].label}`,
-          '',
-          outcome,
-          `Saldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-        ].join('\n'),
-      },
-      { quoted: msg }
+      msg,
+      [
+        '✊✌️🖐️ *SUIT OWO*',
+        `• Kamu: ${RPS_CHOICES[pick].label}`,
+        `• Bot: ${RPS_CHOICES[botPick].label}`,
+        '',
+        outcome,
+        `💰 Saldo Dompet: *${formatCoins(updated.coins)}*`,
+      ].join('\n')
     );
     return true;
   }
@@ -302,24 +279,22 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     const bjKey = `${remoteJid}:${userKey}`;
     const existing = activeBlackjack.get(bjKey);
     if (existing && Date.now() <= existing.expiresAt) {
-      await sock.sendMessage(remoteJid, { text: '🃏 Kamu masih punya sesi *.bj* yang aktif! Ketik *.hit* atau *.stand*.' }, { quoted: msg });
+      await reply(sock, remoteJid, msg, '🃏 Kamu masih punya sesi *.bj* yang aktif! Ketik *.hit* atau *.stand*.');
       return true;
     }
     if (existing) activeBlackjack.delete(bjKey);
 
     const bet = parseBet(args || '50', profile.coins);
     if (!bet || bet > profile.coins) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `Taruhan tidak valid atau koin kurang. Saldo: *${profile.coins.toLocaleString('id-ID')} 🪙*\nContoh: *.bj 50* atau *.bj all*` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🃏 *BLACKJACK OWO*\nTaruhan tidak valid atau koin kurang. Saldo: *${formatCoins(profile.coins)}*\nContoh: *.bj 50* atau *.bj all*`);
       return true;
     }
 
+    const now = Date.now();
+    pruneExpiredMap(activeBlackjack, (g) => now > g.expiresAt);
     const game = {
       bet,
-      expiresAt: Date.now() + BJ_EXPIRE_MS,
+      expiresAt: now + BJ_EXPIRE_MS,
       player: [drawCard(), drawCard()],
       dealer: [drawCard(), drawCard()],
     };
@@ -333,11 +308,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     const game = activeBlackjack.get(bjKey);
     if (!game || Date.now() > game.expiresAt) {
       activeBlackjack.delete(bjKey);
-      await sock.sendMessage(
-        remoteJid,
-        { text: '🃏 Belum ada sesi Blackjack aktif (atau sesi sebelumnya kedaluwarsa 2 menit).\n_Ketik *.bj <taruhan>* untuk memulai permainan baru._' },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, '🃏 Belum ada sesi Blackjack aktif (atau sesi sebelumnya kedaluwarsa 2 menit).\n_Ketik *.bj <taruhan>* untuk memulai permainan baru._');
       return true;
     }
     if (cmd === '.hit') {
@@ -353,12 +324,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     const now = Date.now();
     const wait = PRAY_COOLDOWN_MS - (now - (profile.lastPray || 0));
     if (wait > 0) {
-      const mins = Math.ceil(wait / 60_000);
-      await sock.sendMessage(
-        remoteJid,
-        { text: `🙏 Kamu baru saja berdoa. Bisa *.pray* lagi dalam *${mins} menit*.` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🙏 *DOA SEDANG COOLDOWN*\nKamu baru saja berdoa. Bisa *.pray* lagi dalam *${formatCooldown(wait)}*.`);
       return true;
     }
 
@@ -370,23 +336,13 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       advanceQuest(p, 'pray', todayStr());
     });
 
-    await sock.sendMessage(
-      remoteJid,
-      {
-        text: `🙏 *BERKAH OWO!*\nKamu berdoa dengan khusyuk dan mendapat *+${bonusCoins} 🪙* + *10 XP*!\nSaldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-      },
-      { quoted: msg }
-    );
+    await reply(sock, remoteJid, msg, `🙏 *BERKAH OWO!*\nKamu berdoa dengan khusyuk dan mendapat *+${formatCoins(bonusCoins)}* + *10 XP*!\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
     return true;
   }
 
   if (cmd === '.gacha' || cmd === '.crate') {
     if (profile.coins < CRATE_COST) {
-      await sock.sendMessage(
-        remoteJid,
-        { text: `🎁 Harga *Mystery Crate* adalah *${CRATE_COST} 🪙*, saldomu *${profile.coins.toLocaleString('id-ID')} 🪙*.` },
-        { quoted: msg }
-      );
+      await reply(sock, remoteJid, msg, `🎁 *MYSTERY CRATE*\nHarga crate adalah *${formatCoins(CRATE_COST)}*, saldo dompetmu *${formatCoins(profile.coins)}*.`);
       return true;
     }
 
@@ -404,7 +360,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       } else if (roll < 0.75) {
         const bonusCoins = 60 + Math.floor(Math.random() * 141);
         p.coins += bonusCoins;
-        rewardText = `🪙 Koin jackpot: *+${bonusCoins} 🪙*!`;
+        rewardText = `🪙 Jackpot koin: *+${formatCoins(bonusCoins)}*!`;
       } else {
         const item = SHOP_ITEMS[Math.floor(Math.random() * SHOP_ITEMS.length)];
         const now = Date.now();
@@ -412,18 +368,14 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
         if (item.id === 'shield') p.items.shield = (p.items.shield || 0) + 1;
         if (item.id === 'charm') p.charmUntil = Math.max(p.charmUntil || 0, now) + 15 * 60_000;
         if (item.id === 'drink') p.energyUntil = Math.max(p.energyUntil || 0, now) + 10 * 60_000;
+        if (item.id === 'xpboost') p.xpBoostUntil = Math.max(p.xpBoostUntil || 0, now) + 10 * 60_000;
+        if (item.id === 'elixir') p.elixirUntil = Math.max(p.elixirUntil || 0, now) + 15 * 60_000;
         rewardText = `🎒 Item toko: ${item.emoji} *${item.name}*!`;
       }
       advanceQuest(p, 'play', todayStr());
     });
 
-    await sock.sendMessage(
-      remoteJid,
-      {
-        text: `🎁 *MYSTERY CRATE DIBUKA!* (-${CRATE_COST} 🪙)\nKamu mendapatkan:\n${rewardText}\n\nSaldo: *${updated.coins.toLocaleString('id-ID')} 🪙*`,
-      },
-      { quoted: msg }
-    );
+    await reply(sock, remoteJid, msg, `🎁 *MYSTERY CRATE DIBUKA!* (-${formatCoins(CRATE_COST)})\nKamu mendapatkan:\n${rewardText}\n\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
     return true;
   }
 

@@ -104,8 +104,6 @@ const COMMANDS = {
   '.play': handleDownloader,
   '.ytmp3': handleDownloader,
   '.ytmp4': handleDownloader,
-  '.tebakkata': handleTebakKata,
-  '.nyerah': handleTebakKata,
   '.tts': handleAiAndUtils,
   '.tr': handleAiAndUtils,
   '.ai': handleAiAndUtils,

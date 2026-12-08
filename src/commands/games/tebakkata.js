@@ -268,7 +268,7 @@ export async function handleGameAnswer({ sock, remoteJid, msg, text, senderJid }
   const xpReward = game.xpReward ?? QUIZ_REWARD_XP;
 
   const userKey = getOwoUserKey(senderJid, msg);
-  await updateOwoProfile(userKey, (p) => {
+  const updated = await updateOwoProfile(userKey, (p) => {
     if (msg.pushName) p.name = msg.pushName;
     p.coins += coinsReward;
     p.xp += xpReward;
@@ -278,7 +278,11 @@ export async function handleGameAnswer({ sock, remoteJid, msg, text, senderJid }
   await sock.sendMessage(
     remoteJid,
     {
-      text: `🎉 *BENAR!* ${tag} berhasil menebak: *${game.answer.toUpperCase()}*!\n+${coinsReward} 🪙 | +${xpReward} XP`,
+      text: [
+        `🎉 *BENAR!* ${tag} menjawab tepat: *${game.answer.toUpperCase()}*!`,
+        `🏆 Hadiah: *+${coinsReward} 🪙* | *+${xpReward} XP*`,
+        `💰 Saldo Dompet: *${updated.coins.toLocaleString('id-ID')} 🪙* (Lv.${updated.level})`,
+      ].join('\n'),
       mentions: [senderJid],
     },
     { quoted: msg }
