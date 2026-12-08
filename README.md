@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./assets/icon.jpg" alt="Bot Zhyusff Icon" width="180" style="border-radius: 16px;" />
+  <img src="./assets/icon.jpg" alt="Murchaa Icon" width="180" style="border-radius: 16px;" />
 </p>
 
-<h1 align="center">Bot Zhyusff (WhatsApp Bot)</h1>
+<h1 align="center">Murchaa (WhatsApp Bot)</h1>
 
 <p align="center">
   Bot WhatsApp multifungsi berbasis <b>Node.js (ESM)</b> dan <code>@whiskeysockets/baileys</code> dengan fitur stiker otomatis (termasuk <b>Sound Sticker</b>), pengelola grup lengkap, pengunduh media sosial, menfess anonim, pengingat, serta utilitas AI.

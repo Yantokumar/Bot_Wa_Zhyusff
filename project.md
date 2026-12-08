@@ -1,9 +1,9 @@
-# Bot Zhyusff (WhatsApp Bot)
+# Murchaa (WhatsApp Bot)
 
 Bot WhatsApp multifungsi berbasis Node.js (ESM) menggunakan `@whiskeysockets/baileys` dengan fokus utama pada pembuatan stiker otomatis (termasuk **Sound Sticker**), pengelola grup, pengunduh media sosial, serta utilitas AI.
 
-- **Nama Bot:** Bot Zhyusff
-- **Watermark Stiker Default:** Pack `Bot Zhyusff` | Author `Dibuat: DD/MM/YYYY HH:mm` (waktu pembuatan stiker)
+- **Nama Bot:** Murchaa
+- **Watermark Stiker Default:** Pack `Murchaa` | Author `Dibuat: DD/MM/YYYY HH:mm` (waktu pembuatan stiker)
 
 ---
 

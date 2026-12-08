@@ -45,7 +45,7 @@ export async function handleQrAndBarcode({ sock, remoteJid, msg, logger, cmd, ar
     if (!args) {
       await sock.sendMessage(
         remoteJid,
-        { text: 'Masukkan teks atau angka untuk barcode.\nContoh: *.barcode BOT-ZHYUSFF-001*' },
+        { text: 'Masukkan teks atau angka untuk barcode.\nContoh: *.barcode MURCHAA-001*' },
         { quoted: msg }
       );
       return;

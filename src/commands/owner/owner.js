@@ -583,7 +583,7 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
     if (!args) {
       await sock.sendMessage(
         remoteJid,
-        { text: 'Masukkan teks bio baru.\nContoh: *.setbio Bot Zhyusff Aktif 24 Jam*' },
+        { text: 'Masukkan teks bio baru.\nContoh: *.setbio Murchaa Aktif 24 Jam*' },
         { quoted: msg }
       );
       return;

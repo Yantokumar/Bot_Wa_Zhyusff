@@ -4,7 +4,7 @@ try {
   // File .env opsional
 }
 
-export const BOT_NAME = 'Bot Zhyusff';
+export const BOT_NAME = 'Murchaa';
 export const CHANNEL_JID = (process.env.CHANNEL_JID || '').trim();
 export const CHANNEL_URL = (process.env.CHANNEL_URL || 'https://whatsapp.com/channel/0029Vb9FAIVDOQIa5w3q1Q0k').trim();
 export const CHANNEL_NAME = (process.env.CHANNEL_NAME || 'Ikuti Saluran Info Bot').trim();
@@ -27,7 +27,7 @@ export function isOwner(senderJid, msg = null) {
   return candidates.some((jid) => normalizePhoneNumber(jid) === OWNER_NUMBER);
 }
 
-export const STICKER_PACK = 'Bot Zhyusff';
+export const STICKER_PACK = 'Murchaa';
 
 export function getDefaultStickerAuthor(date = new Date()) {
   const dd = String(date.getDate()).padStart(2, '0');
