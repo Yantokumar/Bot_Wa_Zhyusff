@@ -32,6 +32,7 @@ const RARITY_BADGES = {
   Epic: '🟣 Epic',
   Mythic: '🟡 Mythic',
   Legendary: '🔴 Legendary',
+  Secret: '🔘 Secret',
 };
 
 export function rarityBadge(rarity) {

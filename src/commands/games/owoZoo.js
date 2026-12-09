@@ -6,6 +6,7 @@ import {
   TITLES,
   advanceQuest,
   ensureDailyQuests,
+  getActiveBuffs,
   getUnlockedTitles,
   markDiscovered,
   resolveOwoTargetKey,
@@ -29,7 +30,8 @@ const HUNT_FAST_COOLDOWN_MS = 4_000;
 export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, profile }) {
   if (cmd === '.hunt' || cmd === '.berburu') {
     const now = Date.now();
-    const cooldown = (profile.energyUntil || 0) > now ? HUNT_FAST_COOLDOWN_MS : HUNT_COOLDOWN_MS;
+    const titleBuff = getActiveBuffs(profile);
+    const cooldown = (profile.energyUntil || 0) > now ? HUNT_FAST_COOLDOWN_MS : (HUNT_COOLDOWN_MS - (titleBuff.huntCd || 0));
     const wait = cooldown - (now - (profile.lastHunt || 0));
     if (wait > 0) {
       await reply(sock, remoteJid, msg, `⏳ *ISTIRAHAT SEBENTAR*\nKamu bisa berburu lagi dalam *${formatCooldown(wait)}*.`);
@@ -41,7 +43,8 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
     const found = rollAnimal({ lucky });
     const petObj = profile.pet && (profile.zoo?.[profile.pet] || 0) > 0 ? ANIMAL_MAP[profile.pet] : null;
     const bonusXp = petObj ? Math.max(2, Math.round(found.xp * 0.1)) : 0;
-    const gainedXp = (found.xp + bonusXp) * (xpBoost ? 2 : 1);
+    let gainedXp = (found.xp + bonusXp) * (xpBoost ? 2 : 1);
+    if (titleBuff.xp) gainedXp = Math.round(gainedXp * titleBuff.xp);
     const prevLevel = profile.level;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.lastHunt = now;
@@ -115,10 +118,13 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       let earned = 0;
       let soldCount = 0;
       const toRemove = [];
-      for (const [id, qty] of Object.entries(profile.zoo || {})) {
+       for (const [id, qty] of Object.entries(profile.zoo || {})) {
         const a = ANIMAL_MAP[id];
         if (a && qty > 0 && (!rarityMatch || a.rarity === rarityMatch)) {
-          earned += a.price * qty;
+          let price = a.price;
+          const titleBuff = getActiveBuffs(profile);
+          if (titleBuff.sell) price = Math.round(price * titleBuff.sell);
+          earned += price * qty;
           soldCount += qty;
           toRemove.push(id);
         }
@@ -142,7 +148,10 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       await reply(sock, remoteJid, msg, `🔍 Hewan *${target}* tidak ditemukan di *.zoo* milikmu.\n_Cek daftar hewanmu dengan mengetik *.zoo*._`);
       return true;
     }
-    const earned = animal.price * qty;
+    let unitPrice = animal.price;
+    const titleBuff = getActiveBuffs(profile);
+    if (titleBuff.sell) unitPrice = Math.round(unitPrice * titleBuff.sell);
+    const earned = unitPrice * qty;
     const updated = await updateOwoProfile(userKey, (p) => {
       delete p.zoo[animal.id];
       p.coins += earned;
@@ -204,8 +213,8 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       return true;
     }
     const rIdx = RARITY_ORDER.indexOf(animal.rarity);
-    if (rIdx === -1 || rIdx >= RARITY_ORDER.length - 1) {
-      await reply(sock, remoteJid, msg, `👑 ${animal.emoji} *${animal.name}* sudah berada di rarity tertinggi (*Legendary*)!`);
+    if (rIdx === -1 || animal.rarity === 'Legendary' || animal.rarity === 'Secret') {
+      await reply(sock, remoteJid, msg, `👑 ${animal.emoji} *${animal.name}* tidak bisa difusi lagi! Rarity *${rarityBadge(animal.rarity)}* adalah tingkat tertinggi atau eksklusif.`);
       return true;
     }
     const result = rollAnimalByRarity(RARITY_ORDER[rIdx + 1]);
@@ -337,7 +346,8 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
 
     const lines = TITLES.map((t) => {
       const open = unlocked.some((u) => u.id === t.id);
-      return `${open ? '✅' : '🔒'} *${t.name}* (\`${t.id}\`) — _${t.desc}_`;
+      const buffText = t.buff ? `\n    _Buff: ${Object.entries(t.buff).map(([k, v]) => `${k}:${v}`).join(', ')}_` : '';
+      return `${open ? '✅' : '🔒'} *${t.name}* (\`${t.id}\`) — _${t.desc}_${buffText}`;
     });
     await reply(
       sock,

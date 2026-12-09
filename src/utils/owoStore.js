@@ -6,7 +6,7 @@ const DATA_DIR = path.resolve('data');
 const OWO_FILE = path.join(DATA_DIR, 'owo.json');
 
 export const ANIMALS = [
-  // Common (~55%) - 16 hewan
+  // Common (~55%) - 30 hewan
   { id: 'semut', name: 'Semut', emoji: '🐜', rarity: 'Common', price: 6, power: 3, xp: 7, weight: 4 },
   { id: 'lebah', name: 'Lebah', emoji: '🐝', rarity: 'Common', price: 6, power: 3, xp: 7, weight: 4 },
   { id: 'tikus', name: 'Tikus', emoji: '🐭', rarity: 'Common', price: 7, power: 4, xp: 8, weight: 4 },
@@ -23,7 +23,22 @@ export const ANIMALS = [
   { id: 'babi', name: 'Babi', emoji: '🐷', rarity: 'Common', price: 12, power: 8, xp: 12, weight: 3 },
   { id: 'kambing', name: 'Kambing', emoji: '🐐', rarity: 'Common', price: 12, power: 8, xp: 12, weight: 3 },
   { id: 'sapi', name: 'Sapi', emoji: '🐄', rarity: 'Common', price: 14, power: 9, xp: 13, weight: 2.5 },
-  // Uncommon (~25%) - 14 hewan
+  { id: 'ulat', name: 'Ulat', emoji: '🐛', rarity: 'Common', price: 6, power: 2, xp: 6, weight: 4 },
+  { id: 'kumbang', name: 'Kumbang', emoji: '🐞', rarity: 'Common', price: 7, power: 4, xp: 8, weight: 4 },
+  { id: 'nyamuk', name: 'Nyamuk', emoji: '🦟', rarity: 'Common', price: 5, power: 2, xp: 5, weight: 4 },
+  { id: 'lalat', name: 'Lalat', emoji: '🪰', rarity: 'Common', price: 5, power: 2, xp: 5, weight: 4 },
+  { id: 'laba', name: 'Laba-laba', emoji: '🕷️', rarity: 'Common', price: 8, power: 5, xp: 9, weight: 4 },
+  { id: 'kalajengking', name: 'Kalajengking', emoji: '🦂', rarity: 'Common', price: 12, power: 10, xp: 12, weight: 3 },
+  { id: 'ikan', name: 'Ikan', emoji: '🐟', rarity: 'Common', price: 8, power: 3, xp: 8, weight: 4 },
+  { id: 'tropis', name: 'Ikan Tropis', emoji: '🐠', rarity: 'Common', price: 10, power: 4, xp: 10, weight: 3.5 },
+  { id: 'cupang', name: 'Ikan Cupang', emoji: '🐡', rarity: 'Common', price: 12, power: 8, xp: 12, weight: 3 },
+  { id: 'anakayam', name: 'Anak Ayam', emoji: '🐥', rarity: 'Common', price: 6, power: 2, xp: 6, weight: 4 },
+  { id: 'pinguinkecil', name: 'Anak Pinguin', emoji: '🐤', rarity: 'Common', price: 7, power: 3, xp: 7, weight: 4 },
+  { id: 'burungkecil', name: 'Burung Kecil', emoji: '🐦', rarity: 'Common', price: 9, power: 5, xp: 9, weight: 3.5 },
+  { id: 'kupu', name: 'Kupu-kupu', emoji: '🦋', rarity: 'Common', price: 10, power: 2, xp: 10, weight: 3.5 },
+  { id: 'jangkrik', name: 'Jangkrik', emoji: '🦗', rarity: 'Common', price: 7, power: 4, xp: 8, weight: 4 },
+
+  // Uncommon (~25%) - 25 hewan
   { id: 'kepiting', name: 'Kepiting', emoji: '🦀', rarity: 'Uncommon', price: 18, power: 12, xp: 16, weight: 2 },
   { id: 'kura', name: 'Kura-kura', emoji: '🐢', rarity: 'Uncommon', price: 19, power: 13, xp: 17, weight: 2 },
   { id: 'monyet', name: 'Monyet', emoji: '🐒', rarity: 'Uncommon', price: 20, power: 13, xp: 18, weight: 2 },
@@ -38,7 +53,19 @@ export const ANIMALS = [
   { id: 'ular', name: 'Ular', emoji: '🐍', rarity: 'Uncommon', price: 27, power: 20, xp: 26, weight: 1.6 },
   { id: 'kangguru', name: 'Kanguru', emoji: '🦘', rarity: 'Uncommon', price: 28, power: 21, xp: 27, weight: 1.5 },
   { id: 'flamingo', name: 'Flamingo', emoji: '🦩', rarity: 'Uncommon', price: 28, power: 20, xp: 27, weight: 1.5 },
-  // Rare (~12%) - 12 hewan
+  { id: 'udang', name: 'Udang', emoji: '🦐', rarity: 'Uncommon', price: 16, power: 8, xp: 14, weight: 2 },
+  { id: 'cumi', name: 'Cumi-cumi', emoji: '🦑', rarity: 'Uncommon', price: 22, power: 12, xp: 20, weight: 1.8 },
+  { id: 'lobster', name: 'Lobster', emoji: '🦞', rarity: 'Uncommon', price: 25, power: 18, xp: 24, weight: 1.6 },
+  { id: 'kelelawaar_kecil', name: 'Kampret', emoji: '🦇', rarity: 'Uncommon', price: 20, power: 12, xp: 18, weight: 2 },
+  { id: 'burung_biru', name: 'Burung Biru', emoji: '🐦', rarity: 'Uncommon', price: 22, power: 14, xp: 20, weight: 1.8 },
+  { id: 'kakatua', name: 'Kakatua', emoji: '🦜', rarity: 'Uncommon', price: 28, power: 18, xp: 26, weight: 1.5 },
+  { id: 'angsa', name: 'Angsa', emoji: '🦢', rarity: 'Uncommon', price: 26, power: 16, xp: 24, weight: 1.6 },
+  { id: 'musang', name: 'Musang', emoji: '🦨', rarity: 'Uncommon', price: 24, power: 15, xp: 22, weight: 1.8 },
+  { id: 'beruang_madu', name: 'Beruang Madu', emoji: '🐻', rarity: 'Uncommon', price: 30, power: 22, xp: 28, weight: 1.5 },
+  { id: 'panda_merah', name: 'Panda Merah', emoji: '🦊', rarity: 'Uncommon', price: 28, power: 18, xp: 26, weight: 1.5 },
+  { id: 'koala_kecil', name: 'Koala Muda', emoji: '🐨', rarity: 'Uncommon', price: 26, power: 16, xp: 24, weight: 1.6 },
+
+  // Rare (~12%) - 20 hewan
   { id: 'merak', name: 'Merak', emoji: '🦚', rarity: 'Rare', price: 45, power: 30, xp: 36, weight: 1.2 },
   { id: 'kelelawar', name: 'Kelelawar', emoji: '🦇', rarity: 'Rare', price: 46, power: 31, xp: 37, weight: 1.2 },
   { id: 'pinguin', name: 'Pinguin', emoji: '🐧', rarity: 'Rare', price: 50, power: 32, xp: 40, weight: 1.1 },
@@ -51,7 +78,16 @@ export const ANIMALS = [
   { id: 'elang', name: 'Elang', emoji: '🦅', rarity: 'Rare', price: 60, power: 40, xp: 50, weight: 1 },
   { id: 'buaya', name: 'Buaya', emoji: '🐊', rarity: 'Rare', price: 62, power: 42, xp: 52, weight: 0.9 },
   { id: 'unta', name: 'Unta', emoji: '🐪', rarity: 'Rare', price: 64, power: 43, xp: 54, weight: 0.9 },
-  // Epic (~5%) - 9 hewan
+  { id: 'macan_kumbang', name: 'Macan Kumbang', emoji: '🐆', rarity: 'Rare', price: 70, power: 50, xp: 60, weight: 0.8 },
+  { id: 'hiu_martil', name: 'Hiu Martil', emoji: '🦈', rarity: 'Rare', price: 75, power: 55, xp: 65, weight: 0.8 },
+  { id: 'paus_orca', name: 'Paus Orca', emoji: '🐋', rarity: 'Rare', price: 80, power: 60, xp: 70, weight: 0.7 },
+  { id: 'singa_laut', name: 'Singa Laut', emoji: '🦭', rarity: 'Rare', price: 65, power: 45, xp: 55, weight: 0.9 },
+  { id: 'walrus', name: 'Walrus', emoji: '🦭', rarity: 'Rare', price: 68, power: 48, xp: 58, weight: 0.9 },
+  { id: 'mantaray', name: 'Pari Manta', emoji: '🐟', rarity: 'Rare', price: 72, power: 52, xp: 62, weight: 0.8 },
+  { id: 'burung_unta', name: 'Burung Unta', emoji: '🐦', rarity: 'Rare', price: 60, power: 40, xp: 50, weight: 1 },
+  { id: 'komodo', name: 'Komodo', emoji: '🦎', rarity: 'Rare', price: 78, power: 58, xp: 68, weight: 0.8 },
+
+  // Epic (~5%) - 15 hewan
   { id: 'kudanil', name: 'Kuda Nil', emoji: '🦛', rarity: 'Epic', price: 110, power: 68, xp: 82, weight: 0.7 },
   { id: 'badak', name: 'Badak', emoji: '🦏', rarity: 'Epic', price: 115, power: 72, xp: 86, weight: 0.7 },
   { id: 'singa', name: 'Singa', emoji: '🦁', rarity: 'Epic', price: 120, power: 75, xp: 90, weight: 0.6 },
@@ -61,21 +97,45 @@ export const ANIMALS = [
   { id: 'hiu', name: 'Hiu', emoji: '🦈', rarity: 'Epic', price: 130, power: 82, xp: 100, weight: 0.5 },
   { id: 'gajah', name: 'Gajah', emoji: '🐘', rarity: 'Epic', price: 140, power: 88, xp: 110, weight: 0.5 },
   { id: 'paus', name: 'Paus', emoji: '🐋', rarity: 'Epic', price: 145, power: 92, xp: 115, weight: 0.4 },
-  // Mythic (~2%) - 5 hewan
+  { id: 'beruang_kutub', name: 'Beruang Kutub', emoji: '🐻‍❄️', rarity: 'Epic', price: 135, power: 85, xp: 105, weight: 0.5 },
+  { id: 'banteng', name: 'Banteng', emoji: '🐂', rarity: 'Epic', price: 120, power: 75, xp: 90, weight: 0.6 },
+  { id: 'paus_biru', name: 'Paus Biru', emoji: '🐋', rarity: 'Epic', price: 160, power: 100, xp: 130, weight: 0.35 },
+  { id: 'hiu_putih', name: 'Hiu Putih Besar', emoji: '🦈', rarity: 'Epic', price: 155, power: 98, xp: 125, weight: 0.35 },
+  { id: 'cheetah', name: 'Cheetah', emoji: '🐆', rarity: 'Epic', price: 130, power: 82, xp: 100, weight: 0.5 },
+  { id: 'harimau_putih', name: 'Harimau Putih', emoji: '🐯', rarity: 'Epic', price: 150, power: 95, xp: 120, weight: 0.4 },
+
+  // Mythic (~2%) - 10 hewan
   { id: 'mamut', name: 'Mamut', emoji: '🦣', rarity: 'Mythic', price: 260, power: 150, xp: 190, weight: 0.45 },
   { id: 'unicorn', name: 'Unicorn', emoji: '🦄', rarity: 'Mythic', price: 280, power: 160, xp: 200, weight: 0.45 },
   { id: 'kraken', name: 'Kraken', emoji: '🦑', rarity: 'Mythic', price: 290, power: 170, xp: 210, weight: 0.4 },
   { id: 'phoenix', name: 'Phoenix', emoji: '🐦‍🔥', rarity: 'Mythic', price: 300, power: 180, xp: 220, weight: 0.4 },
   { id: 'pegasus', name: 'Pegasus', emoji: '🪽', rarity: 'Mythic', price: 310, power: 185, xp: 230, weight: 0.35 },
-  // Legendary (~1%) - 4 hewan
+  { id: 'hydra', name: 'Hydra', emoji: '🐍', rarity: 'Mythic', price: 350, power: 210, xp: 260, weight: 0.3 },
+  { id: 'griffin', name: 'Griffin', emoji: '🦅', rarity: 'Mythic', price: 330, power: 200, xp: 250, weight: 0.3 },
+  { id: 'chimera', name: 'Chimera', emoji: '🦁', rarity: 'Mythic', price: 340, power: 205, xp: 255, weight: 0.3 },
+  { id: 'cerberus', name: 'Cerberus', emoji: '🐕', rarity: 'Mythic', price: 360, power: 220, xp: 270, weight: 0.25 },
+  { id: 'leviathan', name: 'Leviathan', emoji: '🐉', rarity: 'Mythic', price: 380, power: 240, xp: 300, weight: 0.25 },
+
+  // Legendary (~1%) - 8 hewan
   { id: 'dodo', name: 'Burung Dodo', emoji: '🦤', rarity: 'Legendary', price: 500, power: 290, xp: 360, weight: 0.3 },
   { id: 'dinosaurus', name: 'Dinosaurus', emoji: '🦖', rarity: 'Legendary', price: 550, power: 320, xp: 400, weight: 0.28 },
   { id: 'sauropoda', name: 'Brontosaurus', emoji: '🦕', rarity: 'Legendary', price: 570, power: 335, xp: 420, weight: 0.25 },
   { id: 'naga', name: 'Naga', emoji: '🐉', rarity: 'Legendary', price: 600, power: 350, xp: 450, weight: 0.22 },
+  { id: 'bahamut', name: 'Bahamut', emoji: '🐲', rarity: 'Legendary', price: 750, power: 450, xp: 550, weight: 0.15 },
+  { id: 'tiamat', name: 'Tiamat', emoji: '🐉', rarity: 'Legendary', price: 800, power: 500, xp: 600, weight: 0.12 },
+  { id: 'megalodon', name: 'Megalodon', emoji: '🦈', rarity: 'Legendary', price: 700, power: 420, xp: 520, weight: 0.18 },
+  { id: 'cthulhu', name: 'Cthulhu', emoji: '🐙', rarity: 'Legendary', price: 1000, power: 666, xp: 999, weight: 0.05 },
+
+  // Secret - 5 hewan (Hanya dari .hunt, probabilitas sangat kecil)
+  { id: 'ghost_rabbit', name: 'Hantu kelinci', emoji: '👻', rarity: 'Secret', price: 2500, power: 1000, xp: 1500, weight: 0.01 },
+  { id: 'stone_golem', name: 'Golem Batu', emoji: '🗿', rarity: 'Secret', price: 2800, power: 1200, xp: 1800, weight: 0.008 },
+  { id: 'shadow_cat', name: 'Kucing Bayangan', emoji: '🐈‍⬛', rarity: 'Secret', price: 3000, power: 1400, xp: 2000, weight: 0.007 },
+  { id: 'mist_wolf', name: 'Serigala Kabut', emoji: '🐺', rarity: 'Secret', price: 3500, power: 1600, xp: 2500, weight: 0.005 },
+  { id: 'ash_phoenix', name: 'Phoenix kecil', emoji: '🐦', rarity: 'Secret', price: 5000, power: 2000, xp: 3000, weight: 0.003 },
 ];
 
-export const RARITY_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythic', 'Legendary'];
-const LUCKY_RARITIES = new Set(['Rare', 'Epic', 'Mythic', 'Legendary']);
+export const RARITY_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythic', 'Legendary', 'Secret'];
+const LUCKY_RARITIES = new Set(['Rare', 'Epic', 'Mythic', 'Legendary', 'Secret']);
 
 export const SHOP_ITEMS = [
   { id: 'charm', name: 'Lucky Charm', emoji: '🍀', price: 150, desc: 'Naikkan peluang Rare–Legendary 2.5× selama 15 menit' },
@@ -92,13 +152,20 @@ export function markDiscovered(profile, animalId) {
 }
 
 export const TITLES = [
-  { id: 'pemula', name: 'Pemula OwO', desc: 'Capai Level 2', check: (p) => (p.level || 1) >= 2 },
-  { id: 'kolektor', name: 'Kolektor Hewan', desc: 'Miliki 15+ hewan di .zoo', check: (p) => Object.values(p.zoo || {}).reduce((a, b) => a + b, 0) >= 15 },
-  { id: 'petarung', name: 'Petarung Tangguh', desc: 'Menang 5× .battle/.duel', check: (p) => (p.wins || 0) >= 5 },
-  { id: 'naga', name: 'Pemburu Naga', desc: 'Miliki Naga 🐉 di .zoo', check: (p) => (p.zoo?.naga || 0) >= 1 },
-  { id: 'sultan', name: 'Sultan Grup', desc: 'Kumpulkan 5.000+ 🪙', check: (p) => (p.coins || 0) >= 5000 },
-  { id: 'legenda', name: 'Legenda OwO', desc: 'Capai Level 10', check: (p) => (p.level || 1) >= 10 },
+  { id: 'pemula', name: 'Pemula OwO', desc: 'Capai Level 2', check: (p) => (p.level || 1) >= 2, buff: { xp: 1.05 } },
+  { id: 'kolektor', name: 'Kolektor Hewan', desc: 'Miliki 15+ hewan di .zoo', check: (p) => Object.values(p.zoo || {}).reduce((a, b) => a + b, 0) >= 15, buff: { sell: 1.05 } },
+  { id: 'petarung', name: 'Petarung Tangguh', desc: 'Menang 5× .battle/.duel', check: (p) => (p.wins || 0) >= 5, buff: { power: 1.05 } },
+  { id: 'naga', name: 'Pemburu Naga', desc: 'Miliki Naga 🐉 di .zoo', check: (p) => (p.zoo?.naga || 0) >= 1, buff: { power: 1.10 } },
+  { id: 'sultan', name: 'Sultan Grup', desc: 'Kumpulkan 5.000+ 🪙', check: (p) => (p.coins || 0) >= 5000, buff: { work: 1.10 } },
+  { id: 'legenda', name: 'Legenda OwO', desc: 'Capai Level 10', check: (p) => (p.level || 1) >= 10, buff: { xp: 1.10, power: 1.05 } },
+  { id: 'secret_hunter', name: 'Penemu Rahasia', desc: 'Miliki 1+ Hewan Secret 🔘', check: (p) => ANIMALS.filter(a => a.rarity === 'Secret').some(a => (p.zoo?.[a.id] || 0) > 0), buff: { power: 1.15, sell: 1.15 } },
+  { id: 'zoo_master', name: 'Master Zoo', desc: 'Temukan 80+ jenis hewan unik', check: (p) => (p.discovered?.length || 0) >= 80, buff: { huntCd: 2000 } },
 ];
+
+export function getActiveBuffs(profile) {
+  const activeTitle = TITLES.find(t => t.name === profile.title);
+  return activeTitle ? activeTitle.buff : {};
+}
 
 export function getUnlockedTitles(profile) {
   return TITLES.filter((t) => t.check(profile));
