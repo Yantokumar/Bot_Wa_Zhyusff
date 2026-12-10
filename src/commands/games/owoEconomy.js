@@ -2,9 +2,12 @@ import { extractTargetUsers } from '../../utils/groupAuth.js';
 import {
   ANIMALS,
   ANIMAL_MAP,
+  LOAN_PLANS,
   SHOP_ITEMS,
   SHOP_MAP,
+  getActiveBuffs,
   getBankCapacity,
+  getLoanLimit,
   getOwoProfile,
   getTopOwoProfiles,
   resolveOwoTargetKey,
@@ -45,6 +48,7 @@ function buildProfileCard(p, heading) {
     ...(p.title ? [`• *Gelar:* 🏅 ${p.title}`] : []),
     `• *Dompet:* ${formatCoins(p.coins)}`,
     `• *Bank:* ${formatCoins(p.bank || 0)} / ${formatCoins(cap)}`,
+    ...(p.loan ? [`• *Pinjaman:* ${formatCoins(p.loan.totalDue)} (Jatuh tempo: ${formatCooldown(Math.max(1000, p.loan.dueAt - Date.now()))})`] : []),
     `• *Level ${p.level}:* ${progressBar(p.xp, needXp)} ${p.xp}/${needXp} XP`,
     `• *Menang Duel/Battle:* ${p.wins || 0}× | *Streak:* ${p.streak} hari`,
     `• *Koleksi:* ${totalAnimals} ekor (${discoveredCount}/${ANIMALS.length} jenis)`,
@@ -139,7 +143,11 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
 
   if (cmd === '.bank') {
     const cap = getBankCapacity(profile.level);
+    const loanLim = getLoanLimit(profile.level);
     const bankBal = profile.bank || 0;
+    const loanLine = profile.loan
+      ? `• *Hutang Aktif:* *${formatCoins(profile.loan.totalDue)}* (Tempo: *${formatCooldown(Math.max(1000, profile.loan.dueAt - Date.now()))}*)`
+      : `• *Limit Pinjaman (Lv.${profile.level}):* *${formatCoins(loanLim)}*`;
     await reply(
       sock,
       remoteJid,
@@ -148,9 +156,11 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
         `🏦 *BRANKAS BANK OWO — ${profile.name}*`,
         `• *Saldo Bank:* ${progressBar(bankBal, cap)} *${formatCoins(bankBal)}* / ${formatCoins(cap)}`,
         `• *Dompet:* *${formatCoins(profile.coins)}*`,
+        loanLine,
         `• *Proteksi:* Aman 100% dari *.rob @user*`,
         '',
         '_Setor: *.deposit <jumlah|all>* | Tarik: *.withdraw <jumlah|all>*_',
+        '_Pinjam: *.pinjam* | Bayar: *.bayar*_',
       ].join('\n')
     );
     return true;
@@ -291,6 +301,127 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       msg,
       `🤝 *TRANSFER BERHASIL!*\nMengirim *${formatCoins(amount)}* ke @${targetKey}!\n• Saldomu: *${formatCoins(updatedSender.coins)}*\n• Saldo @${targetKey}: *${formatCoins(updatedTarget.coins)}*`,
       { mentions: [targetJid] }
+    );
+    return true;
+  }
+
+  if (cmd === '.pinjam' || cmd === '.loan') {
+    const maxLimit = getLoanLimit(profile.level);
+    const [planRaw = '', amountRaw = ''] = String(args || '').trim().split(/\s+/);
+
+    if (!planRaw) {
+      const planLines = LOAN_PLANS.map((pl) => {
+        const planMax = Math.floor(maxLimit * pl.limitRatio);
+        return `*[${pl.id}] ${pl.name}* — Maks *${formatCoins(planMax)}* | Tempo *${pl.hours} jam* | Bunga *${Math.round(pl.interestRate * 100)}%*`;
+      });
+      const activeNote = profile.loan
+        ? `\n\n⚠️ *Pinjaman Aktif:* *${formatCoins(profile.loan.totalDue)}* (Jatuh tempo: *${formatCooldown(Math.max(1000, profile.loan.dueAt - Date.now()))}*)\n_Bayar dengan *.bayar* sebelum jatuh tempo agar tidak dipenjara 1 hari!_`
+        : '\n\n_Ambil pinjaman: *.pinjam <paket> [nominal]* (contoh: *.pinjam 1* atau *.pinjam 2 400*)_';
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        [
+          `🏦 *MENU PINJAMAN BANK OWO (Lv.${profile.level})*`,
+          `💳 Limit Maksimal Levelmu: *${formatCoins(maxLimit)}*`,
+          '',
+          ...planLines,
+          '',
+          '⚖️ _Jika telat bayar melewati jatuh tempo, kamu akan dipenjara 24 jam!_',
+        ].join('\n') + activeNote
+      );
+      return true;
+    }
+
+    if (profile.loan) {
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `⚠️ Kamu masih punya pinjaman aktif sebesar *${formatCoins(profile.loan.totalDue)}*!\n_Lunasi dulu dengan *.bayar* sebelum meminjam lagi._`
+      );
+      return true;
+    }
+
+    const plan = LOAN_PLANS.find((pl) => pl.id === planRaw || pl.name.toLowerCase() === planRaw.toLowerCase());
+    if (!plan) {
+      await reply(sock, remoteJid, msg, '⚠️ Paket pinjaman tidak ditemukan. Ketik *.pinjam* untuk melihat paket `1`, `2`, atau `3`.');
+      return true;
+    }
+
+    const planMax = Math.floor(maxLimit * plan.limitRatio);
+    const principal = amountRaw ? Number(amountRaw) : planMax;
+    if (!Number.isInteger(principal) || principal <= 0 || principal > planMax) {
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `⚠️ Nominal pinjaman harus antara *1* hingga *${formatCoins(planMax)}* untuk paket *${plan.name}*.`
+      );
+      return true;
+    }
+
+    const interest = Math.ceil(principal * plan.interestRate);
+    const totalDue = principal + interest;
+    const now = Date.now();
+    const dueAt = now + plan.hours * 60 * 60_000;
+
+    const updated = await updateOwoProfile(userKey, (p) => {
+      p.coins += principal;
+      p.loan = {
+        planId: plan.id,
+        planName: plan.name,
+        principal,
+        interestRate: plan.interestRate,
+        totalDue,
+        takenAt: now,
+        dueAt,
+      };
+    });
+
+    await reply(
+      sock,
+      remoteJid,
+      msg,
+      [
+        `💳 *PINJAMAN DISETUJUI! (Paket ${plan.name})*`,
+        `• Dana Diterima: *+${formatCoins(principal)}*`,
+        `• Bunga (${Math.round(plan.interestRate * 100)}%): *${formatCoins(interest)}*`,
+        `• Total Tagihan: *${formatCoins(totalDue)}*`,
+        `• Jatuh Tempo: *${plan.hours} jam*`,
+        `• Saldo Dompet: *${formatCoins(updated.coins)}*`,
+        '',
+        '⚠️ _Lunasi dengan *.bayar* sebelum jatuh tempo agar tidak dipenjara 1 hari!_',
+      ].join('\n')
+    );
+    return true;
+  }
+
+  if (cmd === '.bayar' || cmd === '.payloan') {
+    if (!profile.loan) {
+      await reply(sock, remoteJid, msg, '✅ Kamu tidak memiliki tagihan pinjaman bank saat ini.');
+      return true;
+    }
+    const due = profile.loan.totalDue;
+    if (profile.coins < due) {
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `💸 *SALDO DOMPET KURANG*\nTotal tagihanmu *${formatCoins(due)}*, sedangkan saldo dompetmu *${formatCoins(profile.coins)}*.\n_Jika uangmu ada di bank, tarik dulu dengan *.withdraw*._`
+      );
+      return true;
+    }
+
+    const updated = await updateOwoProfile(userKey, (p) => {
+      p.coins -= due;
+      p.loan = null;
+    });
+    await reply(
+      sock,
+      remoteJid,
+      msg,
+      `✅ *PINJAMAN LUNAS!*\nTagihan sebesar *${formatCoins(due)}* telah dibayar.\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`
     );
     return true;
   }

@@ -85,6 +85,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '',
     '┌ ◦ *MINI GAMES & EKONOMI 🎮 :*',
     '│ ◦ Dompet & Bank (.cash / .bank)',
+    '│ ◦ Pinjaman Bank (.pinjam / .bayar)',
     '│ ◦ Klaim Harian (.daily)',
     '│ ◦ Kerja & Berdoa (.work / .pray)',
     '│ ◦ Transfer & Top Koin (.give @user / .topkoin)',

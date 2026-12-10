@@ -175,6 +175,16 @@ export function getBankCapacity(level = 1) {
   return 1000 + (Math.max(1, level) - 1) * 500;
 }
 
+export function getLoanLimit(level = 1) {
+  return 500 + (Math.max(1, level) - 1) * 300;
+}
+
+export const LOAN_PLANS = [
+  { id: '1', name: 'Kilat', hours: 12, interestRate: 0.1, limitRatio: 0.5 },
+  { id: '2', name: 'Harian', hours: 24, interestRate: 0.2, limitRatio: 0.75 },
+  { id: '3', name: 'Besar', hours: 48, interestRate: 0.35, limitRatio: 1.0 },
+];
+
 export const QUEST_POOL = [
   { id: 'hunt', title: 'Berburu 5× (.hunt)', target: 5, coins: 80, xp: 40 },
   { id: 'battle', title: 'Menang 2× Battle/Duel', target: 2, coins: 100, xp: 50 },
@@ -339,6 +349,8 @@ export async function getOwoProfile(userKey, name = '') {
       elixirUntil: 0,
       pet: null,
       dailyQuest: null,
+      loan: null,
+      jailedUntil: 0,
       discovered: [],
       items: { shield: 0 },
       zoo: {},
@@ -347,6 +359,8 @@ export async function getOwoProfile(userKey, name = '') {
   } else {
     if (!all[userKey].items) all[userKey].items = { shield: 0 };
     if (typeof all[userKey].bank !== 'number') all[userKey].bank = 0;
+    if (all[userKey].loan === undefined) all[userKey].loan = null;
+    if (typeof all[userKey].jailedUntil !== 'number') all[userKey].jailedUntil = 0;
     if (all[userKey].pet === undefined) all[userKey].pet = null;
     if (!Array.isArray(all[userKey].discovered)) all[userKey].discovered = [];
     if (name && all[userKey].name !== name) {
