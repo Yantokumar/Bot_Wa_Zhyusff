@@ -72,6 +72,7 @@ async function formatParticipantTemplate(sock, groupJid, participantJid, templat
 let schedulerTimer = null;
 let reminderTimer = null;
 let botIconCache = null;
+let isReconnecting = false;
 
 async function getBotIconBuffer() {
   if (botIconCache) return botIconCache;
@@ -83,17 +84,7 @@ async function getBotIconBuffer() {
   }
 }
 
-async function startBot() {
-  console.log('Menghubungkan ke WhatsApp...');
-  const { state, saveCreds } = await useMultiFileAuthState('auth_info');
-  const version = await getWaVersion();
-
-  const sock = makeWASocket({
-    version,
-    logger,
-    auth: state,
-  });
-
+function applyForwardedContext(sock) {
   const rawSendMessage = sock.sendMessage.bind(sock);
   sock.sendMessage = async (jid, content, options) => {
     if (
@@ -128,6 +119,50 @@ async function startBot() {
     }
     return rawSendMessage(jid, content, options);
   };
+}
+
+function clearTimers() {
+  if (schedulerTimer) {
+    clearInterval(schedulerTimer);
+    schedulerTimer = null;
+  }
+  if (reminderTimer) {
+    clearInterval(reminderTimer);
+    reminderTimer = null;
+  }
+}
+
+async function connectChannel(sock) {
+  try {
+    const currentChannel = await getChannelInfo();
+    const inviteMatch = CHANNEL_URL.match(/whatsapp\.com\/channel\/([A-Za-z0-9]+)/i);
+    if (!currentChannel.jid && inviteMatch) {
+      const meta = await sock.newsletterMetadata('invite', inviteMatch[1]);
+      if (meta?.id) {
+        await setChannelInfo(meta.id, meta.name || CHANNEL_NAME);
+        console.log(`Saluran WhatsApp terhubung: ${meta.name || CHANNEL_NAME} (${meta.id})`);
+      }
+    }
+  } catch (err) {
+    console.error('Gagal resolve link saluran:', err?.message || err);
+  }
+}
+
+async function startBot() {
+  if (isReconnecting) return;
+  isReconnecting = true;
+
+  console.log('Menghubungkan ke WhatsApp...');
+  const { state, saveCreds } = await useMultiFileAuthState('auth_info');
+  const version = await getWaVersion();
+
+  const sock = makeWASocket({
+    version,
+    logger,
+    auth: state,
+  });
+
+  applyForwardedContext(sock);
 
   sock.ev.on('creds.update', saveCreds);
 
@@ -140,14 +175,7 @@ async function startBot() {
     }
 
     if (connection === 'close') {
-      if (schedulerTimer) {
-        clearInterval(schedulerTimer);
-        schedulerTimer = null;
-      }
-      if (reminderTimer) {
-        clearInterval(reminderTimer);
-        reminderTimer = null;
-      }
+      clearTimers();
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const errMsg = lastDisconnect?.error?.message || 'Tidak diketahui';
       const isLoggedOut = statusCode === DisconnectReason.loggedOut;
@@ -161,31 +189,20 @@ async function startBot() {
         console.log('Sesi digantikan oleh koneksi lain. Hentikan instance bot lain lalu jalankan ulang.');
       } else if (shouldReconnect) {
         console.log('Menyambung ulang dalam 3 detik...');
+        isReconnecting = false;
         setTimeout(() => {
           startBot().catch((err) => console.error('Gagal menyambung ulang:', err));
         }, 3000);
+        return;
       }
+      isReconnecting = false;
     } else if (connection === 'open') {
-      if (schedulerTimer) clearInterval(schedulerTimer);
-      if (reminderTimer) clearInterval(reminderTimer);
+      clearTimers();
       schedulerTimer = startGroupScheduler(sock);
       reminderTimer = startReminderScheduler(sock);
-
-      try {
-        const currentChannel = await getChannelInfo();
-        const inviteMatch = CHANNEL_URL.match(/whatsapp\.com\/channel\/([A-Za-z0-9]+)/i);
-        if (!currentChannel.jid && inviteMatch) {
-          const meta = await sock.newsletterMetadata('invite', inviteMatch[1]);
-          if (meta?.id) {
-            await setChannelInfo(meta.id, meta.name || CHANNEL_NAME);
-            console.log(`Saluran WhatsApp terhubung: ${meta.name || CHANNEL_NAME} (${meta.id})`);
-          }
-        }
-      } catch (err) {
-        console.error('Gagal resolve link saluran:', err?.message || err);
-      }
-
+      await connectChannel(sock);
       console.log(`${BOT_NAME} siap digunakan! Ketik .menu di WhatsApp untuk melihat daftar perintah.`);
+      isReconnecting = false;
     }
   });
 
