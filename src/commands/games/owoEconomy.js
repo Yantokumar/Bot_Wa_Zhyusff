@@ -9,10 +9,12 @@ import {
   getBankCapacity,
   getLoanLimit,
   getOwoProfile,
+  getPetBuff,
   getTopOwoProfiles,
   resolveOwoTargetKey,
   updateOwoProfile,
 } from '../../utils/owoStore.js';
+import { renderProfileCard } from './owoCard.js';
 import {
   formatCoins,
   formatCooldown,
@@ -68,13 +70,14 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     const targetJid = targets[0] || null;
     const targetKey = targetJid ? await resolveOwoTargetKey({ sock, remoteJid, targetJid }) : userKey;
     const targetProfile = targetKey === userKey ? profile : await getOwoProfile(targetKey);
-    await reply(
-      sock,
-      remoteJid,
-      msg,
-      buildProfileCard(targetProfile, `🪪 *PROFIL OWO — ${targetProfile.name}*`),
-      targetJid ? { mentions: [targetJid] } : {}
-    );
+    const caption = buildProfileCard(targetProfile, `🪪 *PROFIL OWO — ${targetProfile.name}*`);
+    const extra = targetJid ? { mentions: [targetJid] } : {};
+    try {
+      const cardImg = await renderProfileCard(targetProfile);
+      await sock.sendMessage(remoteJid, { image: cardImg, caption, ...extra }, { quoted: msg });
+    } catch {
+      await reply(sock, remoteJid, msg, caption, extra);
+    }
     return true;
   }
 
@@ -121,6 +124,8 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     let xpEarned = 15 + Math.floor(Math.random() * 16);
 
     const titleBuff = getActiveBuffs(profile);
+    const petBuff = getPetBuff(profile);
+    if (petBuff) coinsEarned = Math.round(coinsEarned * (1 + petBuff.workCoinsPct / 100));
     if (titleBuff.work) coinsEarned = Math.round(coinsEarned * titleBuff.work);
     if (titleBuff.xp) xpEarned = Math.round(xpEarned * titleBuff.xp);
 

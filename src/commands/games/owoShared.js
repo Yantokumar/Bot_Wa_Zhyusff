@@ -1,4 +1,4 @@
-import { ANIMALS, ANIMAL_MAP } from '../../utils/owoStore.js';
+import { ANIMALS, ANIMAL_MAP, getPetBuff } from '../../utils/owoStore.js';
 
 export function todayStr() {
   const d = new Date();
@@ -85,8 +85,9 @@ export function getTopTeam(profile) {
     .filter(Boolean)
     .sort((a, b) => b.power - a.power);
   const team = owned.slice(0, 3);
-  const pet = profile.pet && (profile.zoo?.[profile.pet] || 0) > 0 ? ANIMAL_MAP[profile.pet] : null;
-  const petBonus = pet ? Math.max(2, Math.round(pet.power * 0.15)) : 0;
+  const petBuff = getPetBuff(profile);
+  const pet = petBuff?.pet || null;
+  const petBonus = petBuff ? Math.max(2, Math.round(pet.power * (petBuff.powerPct / 100))) : 0;
   const rawPower = team.reduce((s, a) => s + a.power, 0) + profile.level * 10 + petBonus;
   const elixirActive = (profile.elixirUntil || 0) > Date.now();
   const basePower = elixirActive ? Math.round(rawPower * 1.2) : rawPower;

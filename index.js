@@ -101,12 +101,12 @@ function applyForwardedContext(sock) {
         isForwarded: true,
         ...(channel.jid
           ? {
-              forwardedNewsletterMessageInfo: {
-                newsletterJid: channel.jid,
-                newsletterName: channel.name || 'Ikuti Saluran Info Bot',
-                serverMessageId: 100,
-              },
-            }
+            forwardedNewsletterMessageInfo: {
+              newsletterJid: channel.jid,
+              newsletterName: channel.name || 'Ikuti Saluran Info Bot',
+              serverMessageId: 100,
+            },
+          }
           : {}),
       };
       content = {
@@ -256,7 +256,7 @@ async function startBot() {
       if (!remoteJid || remoteJid === 'status@broadcast') continue;
 
       if (!msg.key.fromMe && (await getAutoRead())) {
-        sock.readMessages([msg.key]).catch(() => {});
+        sock.readMessages([msg.key]).catch(() => { });
       }
 
       const senderJid = msg.key.participant || msg.key.remoteJid;

@@ -7,6 +7,7 @@ import {
   advanceQuest,
   ensureDailyQuests,
   getActiveBuffs,
+  getPetBuff,
   getUnlockedTitles,
   markDiscovered,
   resolveOwoTargetKey,
@@ -14,6 +15,7 @@ import {
   rollAnimalByRarity,
   updateOwoProfile,
 } from '../../utils/owoStore.js';
+import { renderHuntCard } from './owoCard.js';
 import {
   findAnimalByQuery,
   formatCoins,
@@ -41,10 +43,13 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
     const lucky = (profile.charmUntil || 0) > now;
     const xpBoost = (profile.xpBoostUntil || 0) > now;
     const found = rollAnimal({ lucky });
-    const petObj = profile.pet && (profile.zoo?.[profile.pet] || 0) > 0 ? ANIMAL_MAP[profile.pet] : null;
-    const bonusXp = petObj ? Math.max(2, Math.round(found.xp * 0.1)) : 0;
+    const petBuff = getPetBuff(profile);
+    const petObj = petBuff?.pet || null;
+    const bonusXp = petBuff ? Math.max(2, Math.round(found.xp * (petBuff.huntXpPct / 100))) : 0;
     let gainedXp = (found.xp + bonusXp) * (xpBoost ? 2 : 1);
     if (titleBuff.xp) gainedXp = Math.round(gainedXp * titleBuff.xp);
+    const prevQty = profile.zoo?.[found.id] || 0;
+    const isNew = !(profile.discovered || []).includes(found.id) && prevQty === 0;
     const prevLevel = profile.level;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.lastHunt = now;
@@ -59,13 +64,23 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
     const needXp = updated.level * 100;
     const lines = [
       `🏹 *BERHASIL BERBURU!${buffTag}*`,
-      `Kamu menangkap *${found.emoji} ${found.name}*`,
+      `Kamu menangkap *${found.emoji} ${found.name}*${isNew ? ' 🆕' : ''}`,
       `• Rarity: *${rarityBadge(found.rarity)}*`,
       `• Nilai Jual: *${formatCoins(found.price)}* | Power: *${found.power}*`,
       `• XP: *+${gainedXp} XP*${petTag} ${progressBar(updated.xp, needXp)}`,
     ];
     if (updated.level > prevLevel) lines.push('', `🎉 *LEVEL UP!* Sekarang *Level ${updated.level}*!`);
-    await reply(sock, remoteJid, msg, lines.join('\n'));
+    const caption = lines.join('\n');
+    try {
+      const cardImg = await renderHuntCard(found, {
+        gainedXp,
+        isNew,
+        qty: updated.zoo[found.id] || 1,
+      });
+      await sock.sendMessage(remoteJid, { image: cardImg, caption }, { quoted: msg });
+    } catch {
+      await reply(sock, remoteJid, msg, caption);
+    }
     return true;
   }
 
@@ -85,7 +100,7 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       totalVal += a.price * qty;
       totalCount += qty;
       if (!groups.has(a.rarity)) groups.set(a.rarity, []);
-      groups.get(a.rarity).push(`${a.emoji} *${a.name}* ×${qty} (${a.price}🪙)`);
+      groups.get(a.rarity).push(`${a.emoji} *${a.name}* ×${qty}`);
     }
     const sections = [...RARITY_ORDER].reverse()
       .filter((r) => groups.has(r))
@@ -231,8 +246,10 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
   if (cmd === '.pet' || cmd === '.equip') {
     const query = String(args || '').trim();
     if (!query) {
-      const cur = profile.pet && (profile.zoo?.[profile.pet] || 0) > 0 ? ANIMAL_MAP[profile.pet] : null;
-      const curText = cur ? `${cur.emoji} *${cur.name}* (+10% XP .hunt & +15% power partner)` : 'Belum ada partner';
+      const petBuff = getPetBuff(profile);
+      const curText = petBuff
+        ? `${petBuff.pet.emoji} *${petBuff.pet.name}* (${rarityBadge(petBuff.pet.rarity)})\n   Buff: _${petBuff.desc}_`
+        : 'Belum ada partner';
       await reply(sock, remoteJid, msg, `🐾 *PARTNER OWO*\nPartner saat ini: ${curText}\n\n_Ganti partner dengan: *.pet <nama_hewan>*_`);
       return true;
     }
@@ -242,7 +259,8 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       return true;
     }
     await updateOwoProfile(userKey, (p) => { p.pet = animal.id; });
-    await reply(sock, remoteJid, msg, `🐾 *PARTNER DIPASANG!*\n${animal.emoji} *${animal.name}* sekarang menemanimu!\n• Bonus: *+10% XP .hunt* & *+15% power* di battle/duel/boss.`);
+    const newBuff = getPetBuff({ ...profile, pet: animal.id });
+    await reply(sock, remoteJid, msg, `🐾 *PARTNER DIPASANG!*\n${animal.emoji} *${animal.name}* (${rarityBadge(animal.rarity)}) sekarang menemanimu!\n• Bonus: *${newBuff?.desc || '-'}*`);
     return true;
   }
 
