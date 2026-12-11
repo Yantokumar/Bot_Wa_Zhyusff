@@ -1,6 +1,7 @@
 import { isOwner, normalizePhoneNumber } from '../config.js';
 import { handleDownloader } from './downloader/downloader.js';
 import { handleOwoGame } from './games/owo.js';
+import { handlePanelOwner } from './games/panelOwner.js';
 import { handleTebakKata } from './games/tebakkata.js';
 import { handleGroupCommand } from './group/group.js';
 import { handleGroupAdmin } from './group/groupAdmin.js';
@@ -38,6 +39,7 @@ import { handleShortlink } from './utils/shortlink.js';
 
 const COMMANDS = {
   '.menu': handleMenu,
+  '.panelowner': handlePanelOwner,
   '.help': handleMenu,
   '.ping': handlePing,
   '.info': handleInfo,

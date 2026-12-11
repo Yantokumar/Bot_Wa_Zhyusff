@@ -1,4 +1,5 @@
-import { getOwoProfile, getOwoUserKey, updateOwoProfile } from '../../utils/owoStore.js';
+import { isOwner } from '../../config.js';
+import { getOwoConfig, getOwoProfile, getOwoUserKey, updateOwoProfile } from '../../utils/owoStore.js';
 import { handleOwoCasino } from './owoCasino.js';
 import { handleOwoCombat } from './owoCombat.js';
 import { handleOwoEconomy } from './owoEconomy.js';
@@ -8,6 +9,17 @@ import { handleOwoZoo } from './owoZoo.js';
 const JAIL_DURATION_MS = 24 * 60 * 60_000;
 
 export async function handleOwoGame(ctx) {
+  const owoConfig = await getOwoConfig();
+  if (owoConfig.locked && !isOwner(ctx.senderJid, ctx.msg)) {
+    await reply(
+      ctx.sock,
+      ctx.remoteJid,
+      ctx.msg,
+      '🔒 *GAME OWO SEDANG DIKUNCI*\nOwner sedang menonaktifkan sementara seluruh fitur game OwO. Coba lagi nanti!'
+    );
+    return;
+  }
+
   const userKey = getOwoUserKey(ctx.senderJid, ctx.msg);
   const name = ctx.msg.pushName || userKey;
   let profile = await getOwoProfile(userKey, name);

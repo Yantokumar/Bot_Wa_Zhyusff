@@ -46,6 +46,7 @@ export function getRemainingBuffs(profile, now = Date.now()) {
   if ((profile.energyUntil || 0) > now) buffs.push(`⚡ Energy (${formatCooldown(profile.energyUntil - now)})`);
   if ((profile.xpBoostUntil || 0) > now) buffs.push(`✨ 2×XP (${formatCooldown(profile.xpBoostUntil - now)})`);
   if ((profile.elixirUntil || 0) > now) buffs.push(`🧪 Elixir (${formatCooldown(profile.elixirUntil - now)})`);
+  if ((profile.ownerLuckUntil || 0) > now) buffs.push(`🌟 Hoki Owner (${formatCooldown(profile.ownerLuckUntil - now)})`);
   return buffs;
 }
 

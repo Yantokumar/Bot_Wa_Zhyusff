@@ -7,6 +7,7 @@ import {
   advanceQuest,
   ensureDailyQuests,
   getActiveBuffs,
+  getOwoConfig,
   getPetBuff,
   getUnlockedTitles,
   markDiscovered,
@@ -32,8 +33,10 @@ const HUNT_FAST_COOLDOWN_MS = 4_000;
 export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, profile }) {
   if (cmd === '.hunt' || cmd === '.berburu') {
     const now = Date.now();
+    const owoConfig = await getOwoConfig();
     const titleBuff = getActiveBuffs(profile);
-    const cooldown = (profile.energyUntil || 0) > now ? HUNT_FAST_COOLDOWN_MS : (HUNT_COOLDOWN_MS - (titleBuff.huntCd || 0));
+    const baseCd = owoConfig.huntCooldownMs || HUNT_COOLDOWN_MS;
+    const cooldown = (profile.energyUntil || 0) > now ? Math.min(HUNT_FAST_COOLDOWN_MS, baseCd) : Math.max(2000, baseCd - (titleBuff.huntCd || 0));
     const wait = cooldown - (now - (profile.lastHunt || 0));
     if (wait > 0) {
       await reply(sock, remoteJid, msg, `⏳ *ISTIRAHAT SEBENTAR*\nKamu bisa berburu lagi dalam *${formatCooldown(wait)}*.`);
@@ -41,12 +44,13 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
     }
 
     const lucky = (profile.charmUntil || 0) > now;
+    const ownerLucky = Boolean(owoConfig.globalLuck) || (profile.ownerLuckUntil || 0) > now;
     const xpBoost = (profile.xpBoostUntil || 0) > now;
-    const found = rollAnimal({ lucky });
+    const found = rollAnimal({ lucky, ownerLucky });
     const petBuff = getPetBuff(profile);
     const petObj = petBuff?.pet || null;
     const bonusXp = petBuff ? Math.max(2, Math.round(found.xp * (petBuff.huntXpPct / 100))) : 0;
-    let gainedXp = (found.xp + bonusXp) * (xpBoost ? 2 : 1);
+    let gainedXp = (found.xp + bonusXp) * (xpBoost ? 2 : 1) * (owoConfig.xpMultiplier || 1);
     if (titleBuff.xp) gainedXp = Math.round(gainedXp * titleBuff.xp);
     const prevQty = profile.zoo?.[found.id] || 0;
     const isNew = !(profile.discovered || []).includes(found.id) && prevQty === 0;
@@ -59,7 +63,7 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       advanceQuest(p, 'hunt', todayStr());
     });
 
-    const buffTag = `${lucky ? ' 🍀' : ''}${xpBoost ? ' ✨2×' : ''}`;
+    const buffTag = `${ownerLucky ? ' 🌟' : lucky ? ' 🍀' : ''}${xpBoost ? ' ✨2×' : ''}`;
     const petTag = bonusXp > 0 ? ` (+${bonusXp} bonus ${petObj.emoji})` : '';
     const needXp = updated.level * 100;
     const lines = [

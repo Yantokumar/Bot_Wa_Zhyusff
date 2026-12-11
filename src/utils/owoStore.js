@@ -4,6 +4,13 @@ import { normalizePhoneNumber } from '../config.js';
 
 const DATA_DIR = path.resolve('data');
 const OWO_FILE = path.join(DATA_DIR, 'owo.json');
+const OWO_CONFIG_FILE = path.join(DATA_DIR, 'owoConfig.json');
+const DEFAULT_OWO_CONFIG = {
+  locked: false,
+  xpMultiplier: 1,
+  huntCooldownMs: 10_000,
+  globalLuck: false,
+};
 
 export const ANIMALS = [
   // Common (~55%) - 30 hewan
@@ -243,8 +250,9 @@ export function advanceQuest(profile, questId, dateStr, amount = 1) {
 
 export const ANIMAL_MAP = Object.fromEntries(ANIMALS.map((a) => [a.id, a]));
 
-export function rollAnimal({ lucky = false } = {}) {
-  const weights = ANIMALS.map((a) => (lucky && LUCKY_RARITIES.has(a.rarity) ? a.weight * 2.5 : a.weight));
+export function rollAnimal({ lucky = false, ownerLucky = false } = {}) {
+  const boost = ownerLucky ? 5 : lucky ? 2.5 : 1;
+  const weights = ANIMALS.map((a) => (boost > 1 && LUCKY_RARITIES.has(a.rarity) ? a.weight * boost : a.weight));
   const total = weights.reduce((sum, w) => sum + w, 0);
   let r = Math.random() * total;
   for (let i = 0; i < ANIMALS.length; i++) {
@@ -375,6 +383,7 @@ export async function getOwoProfile(userKey, name = '') {
       energyUntil: 0,
       xpBoostUntil: 0,
       elixirUntil: 0,
+      ownerLuckUntil: 0,
       pet: null,
       dailyQuest: null,
       loan: null,
@@ -389,6 +398,7 @@ export async function getOwoProfile(userKey, name = '') {
     if (typeof all[userKey].bank !== 'number') all[userKey].bank = 0;
     if (all[userKey].loan === undefined) all[userKey].loan = null;
     if (typeof all[userKey].jailedUntil !== 'number') all[userKey].jailedUntil = 0;
+    if (typeof all[userKey].ownerLuckUntil !== 'number') all[userKey].ownerLuckUntil = 0;
     if (all[userKey].pet === undefined) all[userKey].pet = null;
     if (!Array.isArray(all[userKey].discovered)) all[userKey].discovered = [];
     if (name && all[userKey].name !== name) {
@@ -418,4 +428,32 @@ export async function getTopOwoProfiles(limit = 10) {
     .map(([key, p]) => ({ key, ...p }))
     .sort((a, b) => (b.coins + (b.bank || 0)) - (a.coins + (a.bank || 0)) || b.level - a.level)
     .slice(0, limit);
+}
+
+let configCache = null;
+
+export async function getOwoConfig() {
+  if (configCache) return configCache;
+  try {
+    const raw = await fs.readFile(OWO_CONFIG_FILE, 'utf8');
+    configCache = { ...DEFAULT_OWO_CONFIG, ...JSON.parse(raw) };
+  } catch {
+    configCache = { ...DEFAULT_OWO_CONFIG };
+  }
+  return configCache;
+}
+
+export async function updateOwoConfig(updater) {
+  const cfg = await getOwoConfig();
+  await updater(cfg);
+  configCache = cfg;
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(OWO_CONFIG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
+  return cfg;
+}
+
+export async function resetOwoProfile(userKey) {
+  const all = await loadAll();
+  delete all[userKey];
+  await saveAll(all);
 }
