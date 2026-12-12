@@ -127,9 +127,15 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
   }
 
   if (cmd === '.sell') {
-    const target = String(args || '').trim().toLowerCase();
+    const rawArgs = String(args || '').trim();
+    const target = rawArgs.toLowerCase();
     if (!target) {
-      await reply(sock, remoteJid, msg, '💸 *CARA JUAL HEWAN (.sell)*\n• *.sell <nama>* — Jual 1 jenis hewan (contoh: *.sell ayam*)\n• *.sell <rarity>* — Jual 1 kategori (contoh: *.sell common*)\n• *.sell all* — Jual semua hewan di *.zoo*');
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        '💸 *CARA JUAL HEWAN (.sell)*\n• *.sell <nama> [jumlah]* — Jual satuan/sebagian atau semua jenis hewan (contoh: *.sell ayam 1* atau *.sell ayam*)\n• *.sell <rarity>* — Jual 1 kategori (contoh: *.sell common*)\n• *.sell all* — Jual semua hewan di *.zoo*'
+      );
       return true;
     }
     const rarityMatch = RARITY_ORDER.find((r) => r.toLowerCase() === target);
@@ -137,7 +143,7 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       let earned = 0;
       let soldCount = 0;
       const toRemove = [];
-       for (const [id, qty] of Object.entries(profile.zoo || {})) {
+      for (const [id, qty] of Object.entries(profile.zoo || {})) {
         const a = ANIMAL_MAP[id];
         if (a && qty > 0 && (!rarityMatch || a.rarity === rarityMatch)) {
           let price = a.price;
@@ -161,21 +167,39 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
       return true;
     }
 
-    const animal = findAnimalByQuery(target);
-    const qty = animal ? profile.zoo[animal.id] || 0 : 0;
-    if (!animal || qty <= 0) {
-      await reply(sock, remoteJid, msg, `🔍 Hewan *${target}* tidak ditemukan di *.zoo* milikmu.\n_Cek daftar hewanmu dengan mengetik *.zoo*._`);
+    const tokens = rawArgs.split(/\s+/).filter(Boolean);
+    const lastToken = tokens.at(-1) || '';
+    const hasQtyToken = tokens.length >= 2 && /^-?\d+$/.test(lastToken);
+    const animalQuery = (hasQtyToken ? tokens.slice(0, -1) : tokens).join(' ');
+    const animal = findAnimalByQuery(animalQuery);
+    const ownedQty = animal ? profile.zoo[animal.id] || 0 : 0;
+    if (!animal || ownedQty <= 0) {
+      await reply(sock, remoteJid, msg, `🔍 Hewan *${animalQuery || target}* tidak ditemukan di *.zoo* milikmu.\n_Cek daftar hewanmu dengan mengetik *.zoo*._`);
       return true;
     }
+
+    const sellQty = hasQtyToken ? Number(lastToken) : ownedQty;
+    if (!Number.isSafeInteger(sellQty) || sellQty <= 0) {
+      await reply(sock, remoteJid, msg, '❌ Jumlah jual harus bilangan bulat minimal *1*. Contoh: *.sell ayam 1*');
+      return true;
+    }
+    if (sellQty > ownedQty) {
+      await reply(sock, remoteJid, msg, `📦 Kamu hanya memiliki *${ownedQty}× ${animal.emoji} ${animal.name}* di *.zoo*.\nContoh: *.sell ${animal.id} ${ownedQty}*`);
+      return true;
+    }
+
     let unitPrice = animal.price;
     const titleBuff = getActiveBuffs(profile);
     if (titleBuff.sell) unitPrice = Math.round(unitPrice * titleBuff.sell);
-    const earned = unitPrice * qty;
+    const earned = unitPrice * sellQty;
+    const remainingQty = ownedQty - sellQty;
     const updated = await updateOwoProfile(userKey, (p) => {
-      delete p.zoo[animal.id];
+      if (remainingQty > 0) p.zoo[animal.id] = remainingQty;
+      else delete p.zoo[animal.id];
       p.coins += earned;
     });
-    await reply(sock, remoteJid, msg, `💸 *PENJUALAN BERHASIL!*\nMenjual *${qty}× ${animal.emoji} ${animal.name}* seharga *+${formatCoins(earned)}*\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
+    const remNote = remainingQty > 0 ? ` (Sisa: *${remainingQty}×*)` : '';
+    await reply(sock, remoteJid, msg, `💸 *PENJUALAN BERHASIL!*\nMenjual *${sellQty}× ${animal.emoji} ${animal.name}*${remNote} seharga *+${formatCoins(earned)}*\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
     return true;
   }
 
