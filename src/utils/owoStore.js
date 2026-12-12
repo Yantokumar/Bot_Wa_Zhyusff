@@ -422,6 +422,11 @@ export async function updateOwoProfile(userKey, updater) {
   return profile;
 }
 
+export async function getAllOwoProfiles() {
+  const all = await loadAll();
+  return Object.entries(all).map(([key, p]) => ({ key, ...p }));
+}
+
 export async function getTopOwoProfiles(limit = 10) {
   const all = await loadAll();
   return Object.entries(all)
@@ -450,6 +455,12 @@ export async function updateOwoConfig(updater) {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(OWO_CONFIG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
   return cfg;
+}
+
+export async function resetOwoConfig() {
+  return updateOwoConfig((cfg) => {
+    Object.assign(cfg, DEFAULT_OWO_CONFIG);
+  });
 }
 
 export async function resetOwoProfile(userKey) {
