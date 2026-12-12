@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -76,6 +76,7 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
       '│ ◦ Masuk Grup via Link (.join <link_grup>)',
       '│ ◦ Ganti PP & Bio Bot (.setppbot / .setbio <teks>)',
       '│ ◦ Update & Restart Bot (.update [force])',
+      '│ ◦ Restart Server Bot (.restart)',
       '│ ◦ Cek Server & RAM (.sysinfo / .cekserver)',
       '└ - - - - - - - - - - - - - - - - - - - - ◦',
     ].join('\n');
@@ -142,6 +143,42 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
         { quoted: msg }
       );
     }
+    return;
+  }
+
+  if (cmd === '.restart' || cmd === '.reboot') {
+    const underPm2 = Boolean(process.env.pm_id || process.env.PM2_HOME);
+    await reactMessage(sock, remoteJid, msg, '♻️');
+    await sock.sendMessage(
+      remoteJid,
+      {
+        text: [
+          '♻️ *MERESTART SERVER BOT...*',
+          underPm2
+            ? '_Bot berjalan via PM2 dan akan otomatis menyala kembali dalam beberapa detik._'
+            : '_Memulai ulang proses server bot secara langsung..._',
+        ].join('\n'),
+      },
+      { quoted: msg }
+    );
+
+    setTimeout(() => {
+      try {
+        sock?.ws?.close?.();
+      } catch {
+        // Abaikan jika socket sudah tertutup
+      }
+      if (!underPm2) {
+        const entryArgs = process.argv.slice(1);
+        const child = spawn(process.execPath, entryArgs, {
+          cwd: process.cwd(),
+          detached: true,
+          stdio: 'ignore',
+        });
+        child.unref();
+      }
+      process.exit(0);
+    }, 1000);
     return;
   }
 

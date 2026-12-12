@@ -124,6 +124,8 @@ const COMMANDS = {
   '.menuowner': handleOwnerCommand,
   '.ownermenu': handleOwnerCommand,
   '.update': handleOwnerCommand,
+  '.restart': handleOwnerCommand,
+  '.reboot': handleOwnerCommand,
   '.self': handleOwnerCommand,
   '.public': handleOwnerCommand,
   '.modemaintenance': handleOwnerCommand,
