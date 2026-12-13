@@ -133,7 +133,7 @@ function extractMetaContent(html, property) {
 
 function pickPinterestMediaFromHtml(html) {
   const ldMedia = extractLdJsonMedia(html);
-  if (ldMedia?.kind === 'video' || ldMedia?.kind === 'hls' || ldMedia?.kind === 'gif') {
+  if (ldMedia?.kind === 'video' || ldMedia?.kind === 'gif') {
     return ldMedia;
   }
 
@@ -141,16 +141,20 @@ function pickPinterestMediaFromHtml(html) {
   if (ogVideo && /\.mp4(?:\?|$)/i.test(ogVideo)) {
     return { kind: 'video', url: ogVideo };
   }
-  if (ogVideo && /\.m3u8(?:\?|$)/i.test(ogVideo)) {
-    return { kind: 'hls', url: ogVideo };
-  }
 
   const text = unescapePinterestText(html);
   const mp4Matches = [...text.matchAll(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.mp4(?:\?[^"'\\\s<>]*)?/gi)]
     .map((m) => m[0]);
   if (mp4Matches.length > 0) {
-    const preferred = mp4Matches.find((u) => /720p|1080p|originals|expMp4/i.test(u)) || mp4Matches[0];
+    const preferred = mp4Matches.find((u) => /720|1080|originals|expMp4/i.test(u)) || mp4Matches[0];
     return { kind: 'video', url: preferred };
+  }
+
+  if (ldMedia?.kind === 'hls') {
+    return ldMedia;
+  }
+  if (ogVideo && /\.m3u8(?:\?|$)/i.test(ogVideo)) {
+    return { kind: 'hls', url: ogVideo };
   }
 
   const m3u8Matches = [...text.matchAll(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.m3u8(?:\?[^"'\\\s<>]*)?/gi)]
