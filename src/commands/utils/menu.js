@@ -53,6 +53,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Instagram Reels / Post (.ig <link>)',
     '│ ◦ Facebook Video (.fb <link>)',
     '│ ◦ X / Twitter Video (.x <link>)',
+    '│ ◦ Pinterest Foto / GIF / Video (.pin <link>)',
     '│ ◦ Cari Lagu YouTube (.play <judul>)',
     '│ ◦ YouTube MP3 (.ytmp3 <link>)',
     '│ ◦ YouTube MP4 (.ytmp4 <link>)',

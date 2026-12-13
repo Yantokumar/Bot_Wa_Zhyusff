@@ -103,6 +103,8 @@ const COMMANDS = {
   '.ig': handleDownloader,
   '.fb': handleDownloader,
   '.x': handleDownloader,
+  '.pin': handleDownloader,
+  '.pinterest': handleDownloader,
   '.play': handleDownloader,
   '.ytmp3': handleDownloader,
   '.ytmp4': handleDownloader,

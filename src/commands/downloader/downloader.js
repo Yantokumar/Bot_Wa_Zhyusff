@@ -40,6 +40,8 @@ export async function handleDownloader({ sock, remoteJid, msg, cmd, args }) {
         await sock.sendMessage(remoteJid, { audio: item.buffer, mimetype: 'audio/mpeg' }, quotedOpt);
       } else if (item.kind === 'image') {
         await sock.sendMessage(remoteJid, { image: item.buffer }, quotedOpt);
+      } else if (item.kind === 'gif') {
+        await sock.sendMessage(remoteJid, { video: item.buffer, gifPlayback: true, mimetype: 'video/mp4' }, quotedOpt);
       } else {
         await sock.sendMessage(remoteJid, { video: item.buffer }, quotedOpt);
       }

@@ -8,6 +8,16 @@ import ytdl from 'yt-dlp-exec';
 
 const execFileAsync = promisify(execFile);
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const PINTEREST_HOST_RE = /(?:^|\.)pinterest\.[a-z.]+$|pin\.it$|i\.pinimg\.com$|v\d*\.pinimg\.com$/i;
+
+function isPinterestUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return PINTEREST_HOST_RE.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
 
 async function fetchBuffer(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
@@ -15,6 +25,143 @@ async function fetchBuffer(url) {
     throw new Error(`HTTP ${res.status} saat mengunduh media`);
   }
   return Buffer.from(await res.arrayBuffer());
+}
+
+async function convertGifBufferToMp4(gifBuffer) {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const tmpDir = path.join(os.tmpdir(), `wa-pin-gif-${id}`);
+  await fs.mkdir(tmpDir, { recursive: true });
+  const inPath = path.join(tmpDir, 'input.gif');
+  const outPath = path.join(tmpDir, 'output.mp4');
+  try {
+    await fs.writeFile(inPath, gifBuffer);
+    await execFileAsync(ffmpegPath, [
+      '-y',
+      '-i', inPath,
+      '-movflags', 'faststart',
+      '-pix_fmt', 'yuv420p',
+      '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+      '-c:v', 'libx264',
+      '-an',
+      outPath,
+    ]);
+    return await fs.readFile(outPath);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function unescapePinterestText(raw) {
+  return String(raw || '')
+    .replace(/\\u002F/gi, '/')
+    .replace(/\\u0026/gi, '&')
+    .replace(/\\\//g, '/')
+    .replace(/&amp;/g, '&');
+}
+
+function pickPinterestMediaFromHtml(html) {
+  const text = unescapePinterestText(html);
+
+  const mp4Matches = [...text.matchAll(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.mp4(?:\?[^"'\\\s<>]*)?/gi)]
+    .map((m) => m[0]);
+  if (mp4Matches.length > 0) {
+    const preferred = mp4Matches.find((u) => /720p|1080p|originals|expMp4/i.test(u)) || mp4Matches[0];
+    return { kind: 'video', url: preferred };
+  }
+
+  const gifMatches = [...text.matchAll(/https:\/\/i\.pinimg\.com\/[^"'\\\s<>]+?\.gif(?:\?[^"'\\\s<>]*)?/gi)]
+    .map((m) => m[0]);
+  if (gifMatches.length > 0) {
+    const originalGif = gifMatches.find((u) => u.includes('/originals/')) || gifMatches[0];
+    return { kind: 'gif', url: originalGif };
+  }
+
+  const origImgMatches = [...text.matchAll(/https:\/\/i\.pinimg\.com\/originals\/[^"'\\\s<>]+?\.(?:jpg|jpeg|png|webp)(?:\?[^"'\\\s<>]*)?/gi)]
+    .map((m) => m[0]);
+  if (origImgMatches.length > 0) {
+    return { kind: 'image', url: origImgMatches[0] };
+  }
+
+  const ogImage = text.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+    || text.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1];
+  if (ogImage && /^https?:\/\//i.test(ogImage)) {
+    return { kind: 'image', url: ogImage };
+  }
+
+  const fallbackImg = text.match(/https:\/\/i\.pinimg\.com\/\d+x\/[^"'\\\s<>]+?\.(?:jpg|jpeg|png|webp)/i)?.[0];
+  if (fallbackImg) {
+    return { kind: 'image', url: fallbackImg };
+  }
+
+  return null;
+}
+
+/**
+ * Mengunduh foto, GIF, atau video dari Pinterest (termasuk shortlink pin.it).
+ * Mengembalikan null jika bukan URL Pinterest atau gagal diekstrak agar bisa lanjut ke yt-dlp.
+ */
+async function tryDownloadPinterest(url) {
+  if (!isPinterestUrl(url)) return null;
+
+  try {
+    const parsed = new URL(url);
+    if (/^i\.pinimg\.com$/i.test(parsed.hostname)) {
+      const ext = path.extname(parsed.pathname).slice(1).toLowerCase();
+      const buf = await fetchBuffer(url);
+      if (ext === 'gif') {
+        const mp4 = await convertGifBufferToMp4(buf);
+        return { items: [{ kind: 'gif', buffer: mp4, ext: 'mp4' }] };
+      }
+      return { items: [{ kind: 'image', buffer: buf, ext: ext || 'jpg' }] };
+    }
+    if (/^v\d*\.pinimg\.com$/i.test(parsed.hostname)) {
+      return { items: [{ kind: 'video', buffer: await fetchBuffer(url), ext: 'mp4' }] };
+    }
+
+    const res = await fetch(url, {
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+      },
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const picked = pickPinterestMediaFromHtml(html);
+    if (!picked) return null;
+
+    if (picked.kind === 'video') {
+      return { items: [{ kind: 'video', buffer: await fetchBuffer(picked.url), ext: 'mp4' }] };
+    }
+
+    if (picked.kind === 'gif') {
+      const gifBuf = await fetchBuffer(picked.url);
+      try {
+        const mp4Buf = await convertGifBufferToMp4(gifBuf);
+        return { items: [{ kind: 'gif', buffer: mp4Buf, ext: 'mp4' }] };
+      } catch {
+        return { items: [{ kind: 'image', buffer: gifBuf, ext: 'gif' }] };
+      }
+    }
+
+    let imageUrl = picked.url;
+    let buffer;
+    if (/\/(?:236|474|564|736)x\//.test(imageUrl)) {
+      const upgraded = imageUrl.replace(/\/(?:236|474|564|736)x\//, '/originals/');
+      try {
+        buffer = await fetchBuffer(upgraded);
+        imageUrl = upgraded;
+      } catch {
+        buffer = await fetchBuffer(imageUrl);
+      }
+    } else {
+      buffer = await fetchBuffer(imageUrl);
+    }
+    const ext = path.extname(new URL(imageUrl).pathname).slice(1).toLowerCase() || 'jpg';
+    return { items: [{ kind: 'image', buffer, ext }] };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -100,6 +247,9 @@ export async function downloadMedia(url, { audioOnly = false } = {}) {
   if (!audioOnly) {
     const ttSlides = await tryDownloadTikTokSlides(url);
     if (ttSlides) return ttSlides;
+
+    const pinMedia = await tryDownloadPinterest(url);
+    if (pinMedia) return pinMedia;
   }
 
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
