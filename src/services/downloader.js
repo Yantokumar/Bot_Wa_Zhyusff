@@ -19,12 +19,32 @@ function isPinterestUrl(url) {
   }
 }
 
-async function fetchBuffer(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+async function fetchBuffer(url, extraHeaders = {}) {
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      ...extraHeaders,
+    },
+  });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} saat mengunduh media`);
   }
   return Buffer.from(await res.arrayBuffer());
+}
+
+const PIN_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+};
+
+const PIN_MEDIA_HEADERS = {
+  Referer: 'https://www.pinterest.com/',
+};
+
+function toCanonicalPinUrl(rawUrl) {
+  const match = String(rawUrl || '').match(/\/pin\/(?:[^/?#]+--)?(\d+)/i);
+  return match ? `https://www.pinterest.com/pin/${match[1]}/` : rawUrl;
 }
 
 async function convertGifBufferToMp4(gifBuffer) {
@@ -220,20 +240,32 @@ async function tryDownloadPinterest(url) {
       return { items: [{ kind: 'video', buffer: await fetchBuffer(url), ext: 'mp4' }] };
     }
 
-    const res = await fetch(url, {
-      redirect: 'follow',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
-      },
-    });
-    if (!res.ok) return null;
-    const html = await res.text();
-    const picked = pickPinterestMediaFromHtml(html);
-    if (!picked) return null;
+    const res = await fetch(url, { redirect: 'follow', headers: PIN_HEADERS });
+    if (!res.ok) {
+      console.warn(`[pinterest] HTTP ${res.status} saat membuka ${url}`);
+      return null;
+    }
+    let html = await res.text();
+    let picked = pickPinterestMediaFromHtml(html);
+
+    if (!picked) {
+      const canonicalUrl = toCanonicalPinUrl(res.url);
+      if (canonicalUrl !== res.url) {
+        const retryRes = await fetch(canonicalUrl, { redirect: 'follow', headers: PIN_HEADERS });
+        if (retryRes.ok) {
+          html = await retryRes.text();
+          picked = pickPinterestMediaFromHtml(html);
+        }
+      }
+    }
+
+    if (!picked) {
+      console.warn(`[pinterest] Media tidak ditemukan di HTML untuk ${res.url}`);
+      return null;
+    }
 
     if (picked.kind === 'video') {
-      return { items: [{ kind: 'video', buffer: await fetchBuffer(picked.url), ext: 'mp4' }] };
+      return { items: [{ kind: 'video', buffer: await fetchBuffer(picked.url, PIN_MEDIA_HEADERS), ext: 'mp4' }] };
     }
 
     if (picked.kind === 'hls') {
@@ -242,7 +274,7 @@ async function tryDownloadPinterest(url) {
     }
 
     if (picked.kind === 'gif') {
-      const gifBuf = await fetchBuffer(picked.url);
+      const gifBuf = await fetchBuffer(picked.url, PIN_MEDIA_HEADERS);
       try {
         const mp4Buf = await convertGifBufferToMp4(gifBuf);
         return { items: [{ kind: 'gif', buffer: mp4Buf, ext: 'mp4' }] };
@@ -256,17 +288,18 @@ async function tryDownloadPinterest(url) {
     if (/\/(?:236|474|564|736)x\//.test(imageUrl)) {
       const upgraded = imageUrl.replace(/\/(?:236|474|564|736)x\//, '/originals/');
       try {
-        buffer = await fetchBuffer(upgraded);
+        buffer = await fetchBuffer(upgraded, PIN_MEDIA_HEADERS);
         imageUrl = upgraded;
       } catch {
-        buffer = await fetchBuffer(imageUrl);
+        buffer = await fetchBuffer(imageUrl, PIN_MEDIA_HEADERS);
       }
     } else {
-      buffer = await fetchBuffer(imageUrl);
+      buffer = await fetchBuffer(imageUrl, PIN_MEDIA_HEADERS);
     }
     const ext = path.extname(new URL(imageUrl).pathname).slice(1).toLowerCase() || 'jpg';
     return { items: [{ kind: 'image', buffer, ext }] };
-  } catch {
+  } catch (err) {
+    console.warn(`[pinterest] Gagal ekstrak ${url}:`, err?.message || err);
     return null;
   }
 }
