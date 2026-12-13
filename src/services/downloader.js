@@ -59,9 +59,58 @@ function unescapePinterestText(raw) {
     .replace(/&amp;/g, '&');
 }
 
-function pickPinterestMediaFromHtml(html) {
-  const text = unescapePinterestText(html);
+function extractLdJsonMedia(html) {
+  const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  let imageCandidate = null;
 
+  for (const match of blocks) {
+    try {
+      const data = JSON.parse(match[1]);
+      const items = Array.isArray(data) ? data : [data];
+      for (const item of items) {
+        const videoUrl = item?.contentUrl || item?.video?.contentUrl || '';
+        if (typeof videoUrl === 'string' && /\.mp4(?:\?|$)/i.test(videoUrl)) {
+          return { kind: 'video', url: unescapePinterestText(videoUrl) };
+        }
+        const imgRaw = typeof item?.image === 'string'
+          ? item.image
+          : Array.isArray(item?.image)
+            ? item.image[0]
+            : item?.image?.url;
+        if (typeof imgRaw === 'string' && /^https?:\/\//i.test(imgRaw)) {
+          const cleanImg = unescapePinterestText(imgRaw);
+          if (/\.gif(?:\?|$)/i.test(cleanImg)) {
+            return { kind: 'gif', url: cleanImg };
+          }
+          if (!imageCandidate) imageCandidate = { kind: 'image', url: cleanImg };
+        }
+      }
+    } catch {
+      // Abaikan JSON-LD yang tidak valid
+    }
+  }
+  return imageCandidate;
+}
+
+function extractMetaContent(html, property) {
+  const re1 = new RegExp(`<meta[^>]+property=["']${property}["'][^>]+content=["']([^"']+)["']`, 'i');
+  const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${property}["']`, 'i');
+  const raw = html.match(re1)?.[1] || html.match(re2)?.[1] || '';
+  return raw ? unescapePinterestText(raw) : '';
+}
+
+function pickPinterestMediaFromHtml(html) {
+  const ldMedia = extractLdJsonMedia(html);
+  if (ldMedia?.kind === 'video' || ldMedia?.kind === 'gif') {
+    return ldMedia;
+  }
+
+  const ogVideo = extractMetaContent(html, 'og:video:secure_url') || extractMetaContent(html, 'og:video');
+  if (ogVideo && /\.mp4(?:\?|$)/i.test(ogVideo)) {
+    return { kind: 'video', url: ogVideo };
+  }
+
+  const text = unescapePinterestText(html);
   const mp4Matches = [...text.matchAll(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.mp4(?:\?[^"'\\\s<>]*)?/gi)]
     .map((m) => m[0]);
   if (mp4Matches.length > 0) {
@@ -69,23 +118,24 @@ function pickPinterestMediaFromHtml(html) {
     return { kind: 'video', url: preferred };
   }
 
+  const ogImage = extractMetaContent(html, 'og:image');
+  if (ogImage && /^https?:\/\//i.test(ogImage) && /\.gif(?:\?|$)/i.test(ogImage)) {
+    return { kind: 'gif', url: ogImage };
+  }
+
+  if (ldMedia?.kind === 'image') {
+    return ldMedia;
+  }
+
+  if (ogImage && /^https?:\/\//i.test(ogImage)) {
+    return { kind: 'image', url: ogImage };
+  }
+
   const gifMatches = [...text.matchAll(/https:\/\/i\.pinimg\.com\/[^"'\\\s<>]+?\.gif(?:\?[^"'\\\s<>]*)?/gi)]
     .map((m) => m[0]);
   if (gifMatches.length > 0) {
     const originalGif = gifMatches.find((u) => u.includes('/originals/')) || gifMatches[0];
     return { kind: 'gif', url: originalGif };
-  }
-
-  const origImgMatches = [...text.matchAll(/https:\/\/i\.pinimg\.com\/originals\/[^"'\\\s<>]+?\.(?:jpg|jpeg|png|webp)(?:\?[^"'\\\s<>]*)?/gi)]
-    .map((m) => m[0]);
-  if (origImgMatches.length > 0) {
-    return { kind: 'image', url: origImgMatches[0] };
-  }
-
-  const ogImage = text.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
-    || text.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1];
-  if (ogImage && /^https?:\/\//i.test(ogImage)) {
-    return { kind: 'image', url: ogImage };
   }
 
   const fallbackImg = text.match(/https:\/\/i\.pinimg\.com\/\d+x\/[^"'\\\s<>]+?\.(?:jpg|jpeg|png|webp)/i)?.[0];
