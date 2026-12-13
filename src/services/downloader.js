@@ -59,6 +59,35 @@ function unescapePinterestText(raw) {
     .replace(/&amp;/g, '&');
 }
 
+async function downloadHlsToMp4(m3u8Url) {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const tmpDir = path.join(os.tmpdir(), `wa-pin-hls-${id}`);
+  await fs.mkdir(tmpDir, { recursive: true });
+  const outPath = path.join(tmpDir, 'output.mp4');
+  try {
+    await execFileAsync(ffmpegPath, [
+      '-y',
+      '-i', m3u8Url,
+      '-c', 'copy',
+      '-bsf:a', 'aac_adtstoasc',
+      '-movflags', 'faststart',
+      outPath,
+    ], { timeout: 90_000 });
+    return await fs.readFile(outPath);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function isLikelyPinterestVideoHtml(html) {
+  return /"@type"\s*:\s*"VideoObject"/i.test(html)
+    || /"is_video"\s*:\s*true/i.test(html)
+    || /v\d*\.pinimg\.com\/videos\//i.test(html)
+    || /property=["']og:video/i.test(html)
+    || /content=["']video(?:\.[^"']*)?["'][^>]+property=["']og:type["']/i.test(html)
+    || /property=["']og:type["'][^>]+content=["']video/i.test(html);
+}
+
 function extractLdJsonMedia(html) {
   const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   let imageCandidate = null;
@@ -71,6 +100,9 @@ function extractLdJsonMedia(html) {
         const videoUrl = item?.contentUrl || item?.video?.contentUrl || '';
         if (typeof videoUrl === 'string' && /\.mp4(?:\?|$)/i.test(videoUrl)) {
           return { kind: 'video', url: unescapePinterestText(videoUrl) };
+        }
+        if (typeof videoUrl === 'string' && /\.m3u8(?:\?|$)/i.test(videoUrl)) {
+          return { kind: 'hls', url: unescapePinterestText(videoUrl) };
         }
         const imgRaw = typeof item?.image === 'string'
           ? item.image
@@ -101,13 +133,16 @@ function extractMetaContent(html, property) {
 
 function pickPinterestMediaFromHtml(html) {
   const ldMedia = extractLdJsonMedia(html);
-  if (ldMedia?.kind === 'video' || ldMedia?.kind === 'gif') {
+  if (ldMedia?.kind === 'video' || ldMedia?.kind === 'hls' || ldMedia?.kind === 'gif') {
     return ldMedia;
   }
 
   const ogVideo = extractMetaContent(html, 'og:video:secure_url') || extractMetaContent(html, 'og:video');
   if (ogVideo && /\.mp4(?:\?|$)/i.test(ogVideo)) {
     return { kind: 'video', url: ogVideo };
+  }
+  if (ogVideo && /\.m3u8(?:\?|$)/i.test(ogVideo)) {
+    return { kind: 'hls', url: ogVideo };
   }
 
   const text = unescapePinterestText(html);
@@ -116,6 +151,19 @@ function pickPinterestMediaFromHtml(html) {
   if (mp4Matches.length > 0) {
     const preferred = mp4Matches.find((u) => /720p|1080p|originals|expMp4/i.test(u)) || mp4Matches[0];
     return { kind: 'video', url: preferred };
+  }
+
+  const m3u8Matches = [...text.matchAll(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.m3u8(?:\?[^"'\\\s<>]*)?/gi)]
+    .map((m) => m[0]);
+  if (m3u8Matches.length > 0) {
+    const preferred = m3u8Matches.find((u) => /720p|1080p|v4|hls/i.test(u)) || m3u8Matches[0];
+    return { kind: 'hls', url: preferred };
+  }
+
+  // Jika pin terindikasi video tetapi URL video tidak berhasil diekstrak,
+  // kembalikan null agar fallback ke yt-dlp dan tidak mengirim thumbnail sebagai foto.
+  if (isLikelyPinterestVideoHtml(text)) {
+    return null;
   }
 
   const ogImage = extractMetaContent(html, 'og:image');
@@ -182,6 +230,11 @@ async function tryDownloadPinterest(url) {
 
     if (picked.kind === 'video') {
       return { items: [{ kind: 'video', buffer: await fetchBuffer(picked.url), ext: 'mp4' }] };
+    }
+
+    if (picked.kind === 'hls') {
+      const mp4Buf = await downloadHlsToMp4(picked.url);
+      return { items: [{ kind: 'video', buffer: mp4Buf, ext: 'mp4' }] };
     }
 
     if (picked.kind === 'gif') {
