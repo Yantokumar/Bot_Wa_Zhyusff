@@ -220,6 +220,12 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       return true;
     }
 
+    if ((targetProfile.insuranceUntil || 0) > now) {
+      await updateOwoProfile(userKey, (p) => { p.lastRob = now; });
+      await reply(sock, remoteJid, msg, `🏦 *ASURANSI DOMPET AKTIF!*\n@${targetKey} dilindungi oleh *Asuransi Sultan*! Percobaan copetmu gagal total.`, { mentions: [targetJid] });
+      return true;
+    }
+
     if ((targetProfile.items?.shield || 0) > 0) {
       await updateOwoProfile(userKey, (p) => { p.lastRob = now; });
       await updateOwoProfile(targetKey, (p) => { p.items.shield = Math.max(0, (p.items?.shield || 0) - 1); });

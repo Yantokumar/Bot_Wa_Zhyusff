@@ -98,6 +98,7 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Boss Raid (.boss)',
     '│ ◦ Profil & Gelar (.profil / .claimtitle / .title)',
     '│ ◦ Toko & Gacha (.shop / .gacha)',
+    '│ ◦ Toko Khusus Sultan (.shopsultan / .belisultan)',
     '│ ◦ Slot & Coin Flip (.slot / .cf)',
     '│ ◦ Dadu & Suit (.dice / .rps)',
     '│ ◦ Blackjack (.bj <taruhan>)',

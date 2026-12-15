@@ -5,13 +5,20 @@ import {
   LOAN_PLANS,
   SHOP_ITEMS,
   SHOP_MAP,
+  SULTAN_ITEMS,
+  SULTAN_MAP,
+  SULTAN_MIN_BALANCE,
+  SULTAN_VAULT_MAX_LEVEL,
   getActiveBuffs,
   getBankCapacity,
   getLoanLimit,
   getOwoProfile,
   getPetBuff,
   getTopOwoProfiles,
+  isVip,
+  markDiscovered,
   resolveOwoTargetKey,
+  rollAnimalByRarity,
   updateOwoProfile,
 } from '../../utils/owoStore.js';
 import { renderProfileCard } from './owoCard.js';
@@ -36,7 +43,7 @@ const WORK_JOBS = [
 
 function buildProfileCard(p, heading) {
   const needXp = p.level * 100;
-  const cap = getBankCapacity(p.level);
+  const cap = getBankCapacity(p);
   const totalAnimals = Object.values(p.zoo || {}).reduce((a, b) => a + b, 0);
   const discoveredCount = new Set([
     ...(p.discovered || []),
@@ -44,9 +51,10 @@ function buildProfileCard(p, heading) {
   ]).size;
   const petObj = p.pet && (p.zoo?.[p.pet] || 0) > 0 ? ANIMAL_MAP[p.pet] : null;
   const buffs = getRemainingBuffs(p);
+  const vipBadge = isVip(p) ? ' 💎 VIP' : '';
 
   return [
-    heading,
+    `${heading}${vipBadge}`,
     ...(p.title ? [`• *Gelar:* 🏅 ${p.title}`] : []),
     `• *Dompet:* ${formatCoins(p.coins)}`,
     `• *Bank:* ${formatCoins(p.bank || 0)} / ${formatCoins(cap)}`,
@@ -55,6 +63,7 @@ function buildProfileCard(p, heading) {
     `• *Menang Duel/Battle:* ${p.wins || 0}× | *Streak:* ${p.streak} hari`,
     `• *Koleksi:* ${totalAnimals} ekor (${discoveredCount}/${ANIMALS.length} jenis)`,
     `• *Partner:* ${petObj ? `${petObj.emoji} ${petObj.name}` : 'Belum dipasang'}`,
+    ...((p.sultanShards || 0) > 0 ? [`• *Sultan Shard:* 🎫 ${p.sultanShards}/5`] : []),
     ...(buffs.length > 0 ? [`• *Item & Buff:* ${buffs.join(' | ')}`] : []),
   ].join('\n');
 }
@@ -113,7 +122,8 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
 
   if (cmd === '.work' || cmd === '.kerja') {
     const now = Date.now();
-    const wait = WORK_COOLDOWN_MS - (now - (profile.lastWork || 0));
+    const workCd = isVip(profile, now) ? 5 * 60_000 : WORK_COOLDOWN_MS;
+    const wait = workCd - (now - (profile.lastWork || 0));
     if (wait > 0) {
       await reply(sock, remoteJid, msg, `⏳ *MASIH LELAH*\nIstirahat dulu, kamu bisa *.work* lagi dalam *${formatCooldown(wait)}*.`);
       return true;
@@ -147,7 +157,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
   }
 
   if (cmd === '.bank') {
-    const cap = getBankCapacity(profile.level);
+    const cap = getBankCapacity(profile);
     const loanLim = getLoanLimit(profile.level);
     const bankBal = profile.bank || 0;
     const loanLine = profile.loan
@@ -172,7 +182,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
   }
 
   if (cmd === '.deposit' || cmd === '.dep') {
-    const cap = getBankCapacity(profile.level);
+    const cap = getBankCapacity(profile);
     const bankBal = profile.bank || 0;
     const space = Math.max(0, cap - bankBal);
     const raw = String(args || '').trim().toLowerCase();
@@ -285,11 +295,19 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     const amountStr = String(args || '').split(/\s+/).find((t) => /^\d+$/.test(t));
     const amount = Number(amountStr || 0);
     if (targets.length === 0 || !Number.isInteger(amount) || amount <= 0) {
-      await reply(sock, remoteJid, msg, '🤝 *TRANSFER KOIN (.give)*\nFormat: *.give @user <jumlah>*\nContoh: *.give @budi 200*');
+      await reply(sock, remoteJid, msg, '🤝 *TRANSFER KOIN (.give)*\nFormat: *.give @user <jumlah>*\nContoh: *.give @budi 200*\n_Pajak transfer 3% (gratis untuk 💎 VIP)._');
       return true;
     }
-    if (amount > profile.coins) {
-      await reply(sock, remoteJid, msg, `💸 *SALDO TIDAK CUKUP*\nSaldomu saat ini *${formatCoins(profile.coins)}*, kurang untuk mengirim *${formatCoins(amount)}*.`);
+    const vip = isVip(profile);
+    const tax = vip ? 0 : Math.ceil(amount * 0.03);
+    const totalCost = amount + tax;
+    if (totalCost > profile.coins) {
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `💸 *SALDO TIDAK CUKUP*\nTransfer *${formatCoins(amount)}* + pajak 3% (*${formatCoins(tax)}*) = *${formatCoins(totalCost)}*.\nSaldomu saat ini: *${formatCoins(profile.coins)}*.`
+      );
       return true;
     }
     const targetJid = targets[0];
@@ -298,13 +316,14 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       await reply(sock, remoteJid, msg, '🙃 Tidak bisa mengirim koin ke akunmu sendiri!');
       return true;
     }
-    const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= amount; });
+    const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= totalCost; });
     const updatedTarget = await updateOwoProfile(targetKey, (p) => { p.coins += amount; });
+    const taxNote = vip ? '💎 *Bebas Pajak VIP*' : `🏛️ Pajak 3%: *${formatCoins(tax)}*`;
     await reply(
       sock,
       remoteJid,
       msg,
-      `🤝 *TRANSFER BERHASIL!*\nMengirim *${formatCoins(amount)}* ke @${targetKey}!\n• Saldomu: *${formatCoins(updatedSender.coins)}*\n• Saldo @${targetKey}: *${formatCoins(updatedTarget.coins)}*`,
+      `🤝 *TRANSFER BERHASIL!*\nMengirim *${formatCoins(amount)}* ke @${targetKey}!\n• ${taxNote}\n• Saldomu: *${formatCoins(updatedSender.coins)}*\n• Saldo @${targetKey}: *${formatCoins(updatedTarget.coins)}*`,
       { mentions: [targetJid] }
     );
     return true;
@@ -444,6 +463,108 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return `${rank} *${p.name}* — *${formatCoins(total)}* (Lv.${p.level})`;
     });
     await reply(sock, remoteJid, msg, `🏆 *TOP KOIN OWO (Dompet + Bank)*\n\n${lines.join('\n')}`);
+    return true;
+  }
+
+  if (cmd === '.shopsultan' || cmd === '.belisultan') {
+    const totalBalance = (profile.coins || 0) + (profile.bank || 0);
+    if (totalBalance < SULTAN_MIN_BALANCE) {
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `💎 *TOKO KHUSUS SULTAN*\nAkses terkunci! Kamu butuh total saldo (Dompet + Bank) minimal *${formatCoins(SULTAN_MIN_BALANCE)}* untuk membuka Toko Sultan.\nSaldo totalmu saat ini: *${formatCoins(totalBalance)}*.`
+      );
+      return true;
+    }
+
+    const rawArg = String(args || '').trim().toLowerCase();
+    const itemCode = cmd === '.belisultan'
+      ? rawArg.split(/\s+/)[0] || ''
+      : rawArg.startsWith('beli ')
+        ? rawArg.slice(5).trim().split(/\s+/)[0] || ''
+        : '';
+
+    if (!itemCode) {
+      const list = SULTAN_ITEMS.map((i) => (
+        `${i.emoji} *${i.name}* (\`${i.id}\`) — *${formatCoins(i.price)}*\n  _${i.desc}_`
+      )).join('\n\n');
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `💎 *TOKO & ITEM SULTAN*\nDompet: *${formatCoins(profile.coins)}* | Sultan Shard: *🎫 ${profile.sultanShards || 0}/5*\n\n${list}\n\n_Beli item dengan *.belisultan <kode>* (contoh: *.belisultan vip7*)._`
+      );
+      return true;
+    }
+
+    const item = SULTAN_MAP[itemCode];
+    if (!item) {
+      await reply(sock, remoteJid, msg, `🔍 Item Sultan \`${itemCode}\` tidak ditemukan. Ketik *.shopsultan* untuk melihat daftarnya.`);
+      return true;
+    }
+    if (item.id === 'brankas' && (profile.vaultLevel || 0) >= SULTAN_VAULT_MAX_LEVEL) {
+      await reply(sock, remoteJid, msg, `🔐 *BRANKAS SULTAN MAKSIMAL!*\nBrankas milikmu sudah mencapai level tertinggi (*Lv.${SULTAN_VAULT_MAX_LEVEL}*).`);
+      return true;
+    }
+    if (profile.coins < item.price) {
+      await reply(sock, remoteJid, msg, `💸 *DOMPET TIDAK CUKUP*\nHarga *${item.name}* adalah *${formatCoins(item.price)}*, saldo dompetmu *${formatCoins(profile.coins)}*.\n_Tarik dari bank dengan *.withdraw* jika koinmu di bank._`);
+      return true;
+    }
+
+    const now = Date.now();
+    if (item.id === 'goldencrate' || item.id === 'jackpotcrate') {
+      const isJackpot = item.id === 'jackpotcrate';
+      const rollCount = isJackpot ? 2 : 1;
+      const shardsGain = isJackpot ? 2 + Math.floor(Math.random() * 3) : 1;
+      const poolRarities = isJackpot
+        ? ['Mythic', 'Mythic', 'Mythic', 'Legendary', 'Legendary', 'Secret']
+        : ['Epic', 'Epic', 'Epic', 'Mythic', 'Mythic', 'Legendary', 'Secret'];
+      const rewards = [];
+      for (let i = 0; i < rollCount; i++) {
+        const rarity = poolRarities[Math.floor(Math.random() * poolRarities.length)];
+        const animal = rollAnimalByRarity(rarity);
+        if (animal) rewards.push(animal);
+      }
+
+      const updated = await updateOwoProfile(userKey, (p) => {
+        p.coins -= item.price;
+        p.sultanShards = (p.sultanShards || 0) + shardsGain;
+        for (const a of rewards) {
+          p.zoo[a.id] = (p.zoo[a.id] || 0) + 1;
+          markDiscovered(p, a.id);
+        }
+      });
+      const petLines = rewards.map((a) => `• ${a.emoji} *${a.name}* (${a.rarity})`).join('\n');
+      const shardNote = updated.sultanShards >= 5
+        ? '\n🏅 _Gelar *Sultan Sejati* sudah terbuka! Klaim lewat *.claimtitle*._'
+        : '';
+      await reply(
+        sock,
+        remoteJid,
+        msg,
+        `${item.emoji} *${item.name.toUpperCase()} DIBUKA!*\n\n${petLines}\n• *+${shardsGain} Sultan Shard* (Total: *${updated.sultanShards}/5*)${shardNote}\n\n💰 Sisa Dompet: *${formatCoins(updated.coins)}*`
+      );
+      return true;
+    }
+
+    const updated = await updateOwoProfile(userKey, (p) => {
+      p.coins -= item.price;
+      if (item.id === 'vip7') p.vipUntil = Math.max(now, p.vipUntil || 0) + 7 * 86_400_000;
+      else if (item.id === 'vip30') p.vipUntil = Math.max(now, p.vipUntil || 0) + 30 * 86_400_000;
+      else if (item.id === 'asuransi') p.insuranceUntil = Math.max(now, p.insuranceUntil || 0) + 7 * 86_400_000;
+      else if (item.id === 'brankas') p.vaultLevel = (p.vaultLevel || 0) + 1;
+    });
+
+    const extraInfo = item.id === 'brankas'
+      ? `\n🏦 Kapasitas Bank sekarang: *${formatCoins(getBankCapacity(updated))}* (Brankas Lv.${updated.vaultLevel})`
+      : '';
+    await reply(
+      sock,
+      remoteJid,
+      msg,
+      `✅ *PEMBELIAN SULTAN BERHASIL!*\nKamu membeli ${item.emoji} *${item.name}* seharga *${formatCoins(item.price)}*.${extraInfo}\n💰 Sisa Dompet: *${formatCoins(updated.coins)}*`
+    );
     return true;
   }
 

@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { ANIMALS, getBankCapacity } from '../../utils/owoStore.js';
+import { ANIMALS, getBankCapacity, isVip } from '../../utils/owoStore.js';
 
 const RARITY_THEMES = {
   Common: { bg1: '#1e293b', bg2: '#334155', accent: '#94a3b8', stars: '★☆☆☆☆☆' },
@@ -75,7 +75,8 @@ export async function renderProfileCard(profile) {
     ...(profile.discovered || []),
     ...Object.keys(profile.zoo || {}).filter((k) => (profile.zoo[k] || 0) > 0),
   ]).size;
-  const cap = getBankCapacity(profile.level);
+  const cap = getBankCapacity(profile);
+  const vipActive = isVip(profile);
   const initial = esc((profile.name || 'M').slice(0, 2).toUpperCase());
 
   const svg = `<svg width="640" height="340" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
@@ -95,6 +96,7 @@ export async function renderProfileCard(profile) {
   <text x="164" y="98" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#ffffff">${esc(profile.name)}</text>
   <text x="164" y="124" font-family="Arial, sans-serif" font-size="14" fill="#fbbf24">${esc(profile.title ? `Gelar: ${profile.title}` : 'Belum memasang gelar')}</text>
 
+  ${vipActive ? '<rect x="426" y="42" width="84" height="36" rx="18" fill="#0ea5e9"/><text x="468" y="65" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">VIP</text>' : ''}
   <rect x="520" y="42" width="90" height="36" rx="18" fill="#4f46e5"/>
   <text x="565" y="65" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">LV. ${profile.level}</text>
 

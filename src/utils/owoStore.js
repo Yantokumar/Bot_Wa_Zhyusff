@@ -165,6 +165,24 @@ export const SHOP_ITEMS = [
 ];
 export const SHOP_MAP = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
+export const SULTAN_MIN_BALANCE = 5_000_000;
+export const SULTAN_VAULT_STEP = 5_000_000;
+export const SULTAN_VAULT_MAX_LEVEL = 10;
+
+export const SULTAN_ITEMS = [
+  { id: 'vip7', name: 'VIP Pass (7 Hari)', emoji: '💎', price: 10_000_000, desc: 'Cooldown .hunt/.work cepat, bebas pajak .give 3%, badge 💎 VIP (7 hari)' },
+  { id: 'vip30', name: 'VIP Pass (30 Hari)', emoji: '👑', price: 100_000_000, desc: 'Semua benefit 💎 VIP selama 30 hari penuh' },
+  { id: 'goldencrate', name: 'Golden Ticket Crate', emoji: '🎫', price: 1_000_000, desc: 'Gacha Sultan: 1× hewan Epic–Secret + 1 Sultan Shard' },
+  { id: 'jackpotcrate', name: 'Jackpot Sultan Crate', emoji: '🎰', price: 10_000_000, desc: 'Gacha Sultan: 2× hewan Mythic–Secret + 2–4 Sultan Shard' },
+  { id: 'asuransi', name: 'Asuransi Dompet (7 Hari)', emoji: '🏦', price: 3_000_000, desc: 'Kebal dari .rob selama 7 hari tanpa habis' },
+  { id: 'brankas', name: 'Brankas Sultan (+5 Juta Bank)', emoji: '🔐', price: 5_000_000, desc: 'Naikkan kapasitas .bank +5.000.000 🪙 permanen (maks. Lv.10)' },
+];
+export const SULTAN_MAP = Object.fromEntries(SULTAN_ITEMS.map((i) => [i.id, i]));
+
+export function isVip(profile, now = Date.now()) {
+  return (profile?.vipUntil || 0) > now;
+}
+
 export function markDiscovered(profile, animalId) {
   if (!Array.isArray(profile.discovered)) profile.discovered = [];
   if (!profile.discovered.includes(animalId)) profile.discovered.push(animalId);
@@ -179,6 +197,7 @@ export const TITLES = [
   { id: 'legenda', name: 'Legenda OwO', desc: 'Capai Level 10', check: (p) => (p.level || 1) >= 10, buff: { xp: 1.10, power: 1.05 } },
   { id: 'secret_hunter', name: 'Penemu Rahasia', desc: 'Miliki 1+ Hewan Secret 🔘', check: (p) => ANIMALS.filter(a => a.rarity === 'Secret').some(a => (p.zoo?.[a.id] || 0) > 0), buff: { power: 1.15, sell: 1.15 } },
   { id: 'zoo_master', name: 'Master Zoo', desc: 'Temukan 80+ jenis hewan unik', check: (p) => (p.discovered?.length || 0) >= 80, buff: { huntCd: 2000 } },
+  { id: 'sultan_sejati', name: 'Sultan Sejati', desc: 'Kumpulkan 5+ Sultan Shard dari Crate Sultan', check: (p) => (p.sultanShards || 0) >= 5, buff: { xp: 1.15, sell: 1.15, work: 1.2 } },
 ];
 
 export const PET_RARITY_BUFFS = {
@@ -206,8 +225,11 @@ export function getUnlockedTitles(profile) {
   return TITLES.filter((t) => t.check(profile));
 }
 
-export function getBankCapacity(level = 1) {
-  return 1000 + (Math.max(1, level) - 1) * 500;
+export function getBankCapacity(levelOrProfile = 1, vaultLevel = 0) {
+  const isObj = levelOrProfile && typeof levelOrProfile === 'object';
+  const level = isObj ? (levelOrProfile.level || 1) : levelOrProfile;
+  const vault = isObj ? (levelOrProfile.vaultLevel || 0) : vaultLevel;
+  return 1000 + (Math.max(1, level) - 1) * 500 + Math.max(0, vault) * SULTAN_VAULT_STEP;
 }
 
 export function getLoanLimit(level = 1) {
@@ -384,6 +406,10 @@ export async function getOwoProfile(userKey, name = '') {
       xpBoostUntil: 0,
       elixirUntil: 0,
       ownerLuckUntil: 0,
+      vipUntil: 0,
+      insuranceUntil: 0,
+      vaultLevel: 0,
+      sultanShards: 0,
       pet: null,
       dailyQuest: null,
       loan: null,
@@ -399,6 +425,10 @@ export async function getOwoProfile(userKey, name = '') {
     if (all[userKey].loan === undefined) all[userKey].loan = null;
     if (typeof all[userKey].jailedUntil !== 'number') all[userKey].jailedUntil = 0;
     if (typeof all[userKey].ownerLuckUntil !== 'number') all[userKey].ownerLuckUntil = 0;
+    if (typeof all[userKey].vipUntil !== 'number') all[userKey].vipUntil = 0;
+    if (typeof all[userKey].insuranceUntil !== 'number') all[userKey].insuranceUntil = 0;
+    if (typeof all[userKey].vaultLevel !== 'number') all[userKey].vaultLevel = 0;
+    if (typeof all[userKey].sultanShards !== 'number') all[userKey].sultanShards = 0;
     if (all[userKey].pet === undefined) all[userKey].pet = null;
     if (!Array.isArray(all[userKey].discovered)) all[userKey].discovered = [];
     if (name && all[userKey].name !== name) {

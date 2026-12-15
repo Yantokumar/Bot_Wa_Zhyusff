@@ -41,6 +41,9 @@ export function rarityBadge(rarity) {
 
 export function getRemainingBuffs(profile, now = Date.now()) {
   const buffs = [];
+  if ((profile.vipUntil || 0) > now) buffs.push(`💎 VIP (${formatCooldown(profile.vipUntil - now)})`);
+  if ((profile.insuranceUntil || 0) > now) buffs.push(`🏦 Asuransi (${formatCooldown(profile.insuranceUntil - now)})`);
+  if ((profile.vaultLevel || 0) > 0) buffs.push(`🔐 Brankas Lv.${profile.vaultLevel}`);
   if ((profile.items?.shield || 0) > 0) buffs.push(`🛡️ Shield ×${profile.items.shield}`);
   if ((profile.charmUntil || 0) > now) buffs.push(`🍀 Lucky (${formatCooldown(profile.charmUntil - now)})`);
   if ((profile.energyUntil || 0) > now) buffs.push(`⚡ Energy (${formatCooldown(profile.energyUntil - now)})`);

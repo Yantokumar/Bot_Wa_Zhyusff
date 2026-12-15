@@ -189,6 +189,8 @@ const COMMANDS = {
   '.hit': handleOwoGame,
   '.stand': handleOwoGame,
   '.shop': handleOwoGame,
+  '.shopsultan': handleOwoGame,
+  '.belisultan': handleOwoGame,
   '.buy': handleOwoGame,
   '.beli': handleOwoGame,
   '.sacrifice': handleOwoGame,

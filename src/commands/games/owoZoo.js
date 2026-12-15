@@ -10,6 +10,7 @@ import {
   getOwoConfig,
   getPetBuff,
   getUnlockedTitles,
+  isVip,
   markDiscovered,
   resolveOwoTargetKey,
   rollAnimal,
@@ -36,7 +37,8 @@ export async function handleOwoZoo({ sock, remoteJid, msg, cmd, args, userKey, p
     const owoConfig = await getOwoConfig();
     const titleBuff = getActiveBuffs(profile);
     const baseCd = owoConfig.huntCooldownMs || HUNT_COOLDOWN_MS;
-    const cooldown = (profile.energyUntil || 0) > now ? Math.min(HUNT_FAST_COOLDOWN_MS, baseCd) : Math.max(2000, baseCd - (titleBuff.huntCd || 0));
+    const vipCd = isVip(profile, now) ? Math.round(baseCd * 0.6) : baseCd;
+    const cooldown = (profile.energyUntil || 0) > now ? Math.min(HUNT_FAST_COOLDOWN_MS, vipCd) : Math.max(2000, vipCd - (titleBuff.huntCd || 0));
     const wait = cooldown - (now - (profile.lastHunt || 0));
     if (wait > 0) {
       await reply(sock, remoteJid, msg, `⏳ *ISTIRAHAT SEBENTAR*\nKamu bisa berburu lagi dalam *${formatCooldown(wait)}*.`);
