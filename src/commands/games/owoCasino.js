@@ -7,24 +7,7 @@ const CRATE_RARITIES = ['Rare', 'Rare', 'Rare', 'Epic', 'Epic', 'Mythic', 'Legen
 const PRAY_COOLDOWN_MS = 30 * 60_000;
 const BET_COOLDOWN_MS = 3_000;
 const BJ_EXPIRE_MS = 120_000;
-const SLOT_SYMBOLS = [
-  { icon: '🍒', weight: 34, mult: 4 },
-  { icon: '🍋', weight: 26, mult: 5 },
-  { icon: '🔔', weight: 18, mult: 7 },
-  { icon: '🍀', weight: 12, mult: 10 },
-  { icon: '💎', weight: 7, mult: 15 },
-  { icon: '7️⃣', weight: 3, mult: 25 },
-];
-const SLOT_TOTAL_WEIGHT = SLOT_SYMBOLS.reduce((s, item) => s + item.weight, 0);
-
-function spinSlotReel() {
-  let r = Math.random() * SLOT_TOTAL_WEIGHT;
-  for (const sym of SLOT_SYMBOLS) {
-    r -= sym.weight;
-    if (r <= 0) return sym;
-  }
-  return SLOT_SYMBOLS[0];
-}
+const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
 const RPS_CHOICES = {
   batu: { label: '🪨 Batu', beats: 'gunting' },
   gunting: { label: '✂️ Gunting', beats: 'kertas' },
@@ -155,28 +138,25 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const s1 = spinSlotReel();
-    const s2 = spinSlotReel();
-    const s3 = spinSlotReel();
-    const r1 = s1.icon;
-    const r2 = s2.icon;
-    const r3 = s3.icon;
+    const r1 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    const r2 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    const r3 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
 
     let multiplier = 0;
     if (r1 === r2 && r2 === r3) {
-      multiplier = s1.mult;
-    } else if (r1 === r2 || r2 === r3) {
-      multiplier = 1.7;
+      multiplier = r1 === '7️⃣' ? 10 : 5;
+    } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+      multiplier = 2;
     }
 
-    const net = multiplier > 0 ? Math.max(1, Math.round(bet * (multiplier - 1))) : -bet;
+    const net = multiplier > 0 ? bet * (multiplier - 1) : -bet;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.coins = Math.max(0, p.coins + net);
       advanceQuest(p, 'play', todayStr());
     });
 
     const status = multiplier > 0
-      ? `🎉 *MENANG ${multiplier}×!* (*+${formatCoins(net)}*)`
+      ? `🎉 *MENANG ${multiplier}×!* (*+${formatCoins(bet * (multiplier - 1))}*)`
       : `😢 *KALAH!* (*-${formatCoins(bet)}*)`;
 
     await reply(sock, remoteJid, msg, `🎰 | ${r1} | ${r2} | ${r3} |\n\n${status}\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);

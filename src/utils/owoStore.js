@@ -179,6 +179,59 @@ export const SULTAN_ITEMS = [
 ];
 export const SULTAN_MAP = Object.fromEntries(SULTAN_ITEMS.map((i) => [i.id, i]));
 
+export const ASSET_MAX_LEVEL = 5;
+export const WEALTH_TAX_THRESHOLD = 50_000_000;
+export const SULTAN_ASSETS = [
+  { id: 'zoovip', name: 'Kebun Binatang VIP', emoji: '🦁', basePrice: 50_000_000, dailyIncomePerLevel: 250_000 },
+  { id: 'tambang', name: 'Tambang Koin', emoji: '⛏️', basePrice: 75_000_000, dailyIncomePerLevel: 400_000 },
+  { id: 'bankpribadi', name: 'Bank Pribadi', emoji: '🏛️', basePrice: 120_000_000, dailyIncomePerLevel: 700_000 },
+];
+export const SULTAN_ASSET_MAP = Object.fromEntries(SULTAN_ASSETS.map((a) => [a.id, a]));
+
+export function getAssetUpgradeCost(asset, currentLevel = 0) {
+  if (!asset || currentLevel >= ASSET_MAX_LEVEL) return 0;
+  return asset.basePrice * (2 ** Math.max(0, currentLevel));
+}
+
+export function getAssetDailyIncome(profile) {
+  const assets = profile?.assets || {};
+  return SULTAN_ASSETS.reduce((sum, a) => sum + (assets[a.id] || 0) * a.dailyIncomePerLevel, 0);
+}
+
+export function getTotalAssetValue(profile) {
+  const assets = profile?.assets || {};
+  return SULTAN_ASSETS.reduce((sum, a) => {
+    const lv = Math.max(0, assets[a.id] || 0);
+    return sum + (lv > 0 ? a.basePrice * ((2 ** lv) - 1) : 0);
+  }, 0);
+}
+
+export function getTotalWealth(profile) {
+  return (profile?.coins || 0) + (profile?.bank || 0) + getTotalAssetValue(profile);
+}
+
+export function collectDailyWealthTax(profile, today) {
+  if (!profile || profile.lastTaxDate === today) return 0;
+  profile.lastTaxDate = today;
+  const liquid = (profile.coins || 0) + (profile.bank || 0);
+  const totalWealth = liquid + getTotalAssetValue(profile);
+  if (totalWealth <= WEALTH_TAX_THRESHOLD || liquid <= WEALTH_TAX_THRESHOLD) return 0;
+
+  const excess = totalWealth - WEALTH_TAX_THRESHOLD;
+  const rawTax = Math.floor(excess * 0.01);
+  const maxDeductible = Math.max(0, liquid - WEALTH_TAX_THRESHOLD);
+  const tax = Math.min(rawTax, maxDeductible);
+  if (tax <= 0) return 0;
+
+  const fromCoins = Math.min(profile.coins || 0, tax);
+  profile.coins = Math.max(0, (profile.coins || 0) - fromCoins);
+  const rem = tax - fromCoins;
+  if (rem > 0) {
+    profile.bank = Math.max(0, (profile.bank || 0) - rem);
+  }
+  return tax;
+}
+
 export function isVip(profile, now = Date.now()) {
   return (profile?.vipUntil || 0) > now;
 }
@@ -198,6 +251,7 @@ export const TITLES = [
   { id: 'secret_hunter', name: 'Penemu Rahasia', desc: 'Miliki 1+ Hewan Secret 🔘', check: (p) => ANIMALS.filter(a => a.rarity === 'Secret').some(a => (p.zoo?.[a.id] || 0) > 0), buff: { power: 1.15, sell: 1.15 } },
   { id: 'zoo_master', name: 'Master Zoo', desc: 'Temukan 80+ jenis hewan unik', check: (p) => (p.discovered?.length || 0) >= 80, buff: { huntCd: 2000 } },
   { id: 'sultan_sejati', name: 'Sultan Sejati', desc: 'Kumpulkan 5+ Sultan Shard dari Crate Sultan', check: (p) => (p.sultanShards || 0) >= 5, buff: { xp: 1.15, sell: 1.15, work: 1.2 } },
+  { id: 'dermawan', name: 'Dermawan Grup', desc: 'Bagikan 100.000+ 🪙 lewat .hujan/.giveaway', check: (p) => (p.donated || 0) >= 100_000, buff: { xp: 1.1, work: 1.15 } },
 ];
 
 export const PET_RARITY_BUFFS = {
@@ -410,6 +464,10 @@ export async function getOwoProfile(userKey, name = '') {
       insuranceUntil: 0,
       vaultLevel: 0,
       sultanShards: 0,
+      donated: 0,
+      assets: {},
+      lastAssetClaim: 0,
+      lastTaxDate: '',
       pet: null,
       dailyQuest: null,
       loan: null,
@@ -429,6 +487,10 @@ export async function getOwoProfile(userKey, name = '') {
     if (typeof all[userKey].insuranceUntil !== 'number') all[userKey].insuranceUntil = 0;
     if (typeof all[userKey].vaultLevel !== 'number') all[userKey].vaultLevel = 0;
     if (typeof all[userKey].sultanShards !== 'number') all[userKey].sultanShards = 0;
+    if (typeof all[userKey].donated !== 'number') all[userKey].donated = 0;
+    if (!all[userKey].assets || typeof all[userKey].assets !== 'object') all[userKey].assets = {};
+    if (typeof all[userKey].lastAssetClaim !== 'number') all[userKey].lastAssetClaim = 0;
+    if (typeof all[userKey].lastTaxDate !== 'string') all[userKey].lastTaxDate = '';
     if (all[userKey].pet === undefined) all[userKey].pet = null;
     if (!Array.isArray(all[userKey].discovered)) all[userKey].discovered = [];
     if (name && all[userKey].name !== name) {
@@ -462,6 +524,15 @@ export async function getTopOwoProfiles(limit = 10) {
   return Object.entries(all)
     .map(([key, p]) => ({ key, ...p }))
     .sort((a, b) => (b.coins + (b.bank || 0)) - (a.coins + (a.bank || 0)) || b.level - a.level)
+    .slice(0, limit);
+}
+
+export async function getTopDermawanProfiles(limit = 10) {
+  const all = await loadAll();
+  return Object.entries(all)
+    .map(([key, p]) => ({ key, ...p }))
+    .filter((p) => (p.donated || 0) > 0)
+    .sort((a, b) => (b.donated || 0) - (a.donated || 0) || b.level - a.level)
     .slice(0, limit);
 }
 

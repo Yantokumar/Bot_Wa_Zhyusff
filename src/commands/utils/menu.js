@@ -99,6 +99,8 @@ export async function handleMenu({ sock, remoteJid, msg }) {
     '│ ◦ Profil & Gelar (.profil / .claimtitle / .title)',
     '│ ◦ Toko & Gacha (.shop / .gacha)',
     '│ ◦ Toko Khusus Sultan (.shopsultan / .belisultan)',
+    '│ ◦ Hujan Koin & Flex (.hujan / .klaim / .flex / .topdermawan)',
+    '│ ◦ Aset Bisnis Sultan (.aset / .beliaset / .klaimaset)',
     '│ ◦ Slot & Coin Flip (.slot / .cf)',
     '│ ◦ Dadu & Suit (.dice / .rps)',
     '│ ◦ Blackjack (.bj <taruhan>)',

@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { ANIMALS, getBankCapacity, isVip } from '../../utils/owoStore.js';
+import { ANIMAL_MAP, ANIMALS, getBankCapacity, isVip } from '../../utils/owoStore.js';
 
 const RARITY_THEMES = {
   Common: { bg1: '#1e293b', bg2: '#334155', accent: '#94a3b8', stars: '★☆☆☆☆☆' },
@@ -119,6 +119,61 @@ export async function renderProfileCard(profile) {
   <rect x="472" y="210" width="140" height="92" rx="14" fill="#1e293b" stroke="#334155"/>
   <text x="542" y="238" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">WINS / ZOO</text>
   <text x="542" y="272" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#f87171" text-anchor="middle">${profile.wins || 0} / ${totalAnimals}</text>
+</svg>`;
+
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+export async function renderFlexCard(profile) {
+  const vipActive = isVip(profile);
+  const totalWealth = (profile.coins || 0) + (profile.bank || 0);
+  const rareRarities = new Set(['Mythic', 'Legendary', 'Secret']);
+  const rareCounts = { Mythic: 0, Legendary: 0, Secret: 0 };
+  const topRare = [];
+
+  for (const [id, qty] of Object.entries(profile.zoo || {})) {
+    const a = ANIMAL_MAP[id];
+    if (a && qty > 0 && rareRarities.has(a.rarity)) {
+      rareCounts[a.rarity] += qty;
+      topRare.push({ ...a, qty });
+    }
+  }
+  const order = { Secret: 3, Legendary: 2, Mythic: 1 };
+  topRare.sort((a, b) => (order[b.rarity] - order[a.rarity]) || (b.power - a.power));
+  const rareSummary = topRare.slice(0, 3).map((a) => `${a.name} x${a.qty}`).join('  |  ') || 'Belum ada hewan langka';
+
+  const svg = `<svg width="660" height="350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flexBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="goldBorder" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="660" height="350" rx="22" fill="url(#flexBg)"/>
+  <rect x="6" y="6" width="648" height="338" rx="18" fill="none" stroke="url(#goldBorder)" stroke-width="2.5"/>
+
+  <text x="32" y="42" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#fbbf24" letter-spacing="2">SULTAN WEALTH CARD</text>
+  <text x="32" y="78" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#ffffff">${esc(profile.name)}</text>
+  <text x="32" y="102" font-family="Arial, sans-serif" font-size="14" fill="#fde68a">${esc(profile.title ? `Gelar: ${profile.title}` : 'Sultan OwO')}  •  LV. ${profile.level || 1}</text>
+
+  ${vipActive ? '<rect x="530" y="28" width="96" height="34" rx="17" fill="#0ea5e9"/><text x="578" y="50" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">VIP PASS</text>' : ''}
+
+  <rect x="32" y="124" width="290" height="86" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="50" y="150" font-family="Arial, sans-serif" font-size="12" fill="#fcd34d">TOTAL KEKAYAAN (DOMPET + BANK)</text>
+  <text x="50" y="188" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#fbbf24">${Number(totalWealth).toLocaleString('id-ID')} Koin</text>
+
+  <rect x="338" y="124" width="290" height="86" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="356" y="150" font-family="Arial, sans-serif" font-size="12" fill="#93c5fd">POIN DERMAWAN</text>
+  <text x="356" y="188" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#38bdf8">${Number(profile.donated || 0).toLocaleString('id-ID')} Koin</text>
+
+  <rect x="32" y="226" width="596" height="92" rx="14" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.6"/>
+  <text x="50" y="252" font-family="Arial, sans-serif" font-size="12" fill="#d8b4fe">KOLEKSI LANGKA: MYTHIC ${rareCounts.Mythic}  •  LEGENDARY ${rareCounts.Legendary}  •  SECRET ${rareCounts.Secret}</text>
+  <text x="50" y="286" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f5f3ff">${esc(rareSummary)}</text>
 </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();

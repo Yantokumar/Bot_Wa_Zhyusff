@@ -224,6 +224,18 @@ const COMMANDS = {
   '.terima': handleOwoGame,
   '.give': handleOwoGame,
   '.topkoin': handleOwoGame,
+  '.hujan': handleOwoGame,
+  '.giveaway': handleOwoGame,
+  '.klaim': handleOwoGame,
+  '.ambil': handleOwoGame,
+  '.topdermawan': handleOwoGame,
+  '.flex': handleOwoGame,
+  '.aset': handleOwoGame,
+  '.bisnis': handleOwoGame,
+  '.beliaset': handleOwoGame,
+  '.upgradeaset': handleOwoGame,
+  '.klaimaset': handleOwoGame,
+  '.panen': handleOwoGame,
 };
 
 const COOLDOWN_MS = 10_000;

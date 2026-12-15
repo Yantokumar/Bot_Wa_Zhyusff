@@ -9,6 +9,7 @@ import {
   SULTAN_MAP,
   SULTAN_MIN_BALANCE,
   SULTAN_VAULT_MAX_LEVEL,
+  collectDailyWealthTax,
   getActiveBuffs,
   getBankCapacity,
   getLoanLimit,
@@ -104,18 +105,21 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     const titleBuff = getActiveBuffs(profile);
     if (titleBuff.work) reward = Math.round(reward * titleBuff.work);
 
+    let wealthTaxPaid = 0;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.lastDaily = today;
       p.streak = nextStreak;
       p.coins += reward;
       p.xp += 30;
+      wealthTaxPaid = collectDailyWealthTax(p, today);
     });
 
+    const taxLine = wealthTaxPaid > 0 ? `\n• 🏛️ Pajak Kekayaan (>50 jt): *-${formatCoins(wealthTaxPaid)}*` : '';
     await reply(
       sock,
       remoteJid,
       msg,
-      `🎁 *DAILY CLAIM!*\n• Hadiah: *+${formatCoins(reward)}* & *+30 XP*\n• Streak: *${updated.streak} hari* 🔥\n• Saldo Dompet: *${formatCoins(updated.coins)}*`
+      `🎁 *DAILY CLAIM!*\n• Hadiah: *+${formatCoins(reward)}* & *+30 XP*\n• Streak: *${updated.streak} hari* 🔥${taxLine}\n• Saldo Dompet: *${formatCoins(updated.coins)}*`
     );
     return true;
   }

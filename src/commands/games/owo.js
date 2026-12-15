@@ -3,6 +3,7 @@ import { getOwoConfig, getOwoProfile, getOwoUserKey, updateOwoProfile } from '..
 import { handleOwoCasino } from './owoCasino.js';
 import { handleOwoCombat } from './owoCombat.js';
 import { handleOwoEconomy } from './owoEconomy.js';
+import { handleOwoSultan } from './owoSultan.js';
 import { formatCoins, formatCooldown, reply } from './owoShared.js';
 import { handleOwoZoo } from './owoZoo.js';
 
@@ -53,6 +54,7 @@ export async function handleOwoGame(ctx) {
   const fullCtx = { ...ctx, userKey, name, profile };
 
   if (await handleOwoEconomy(fullCtx)) return;
+  if (await handleOwoSultan(fullCtx)) return;
   if (await handleOwoZoo(fullCtx)) return;
   if (await handleOwoCombat(fullCtx)) return;
   await handleOwoCasino(fullCtx);
