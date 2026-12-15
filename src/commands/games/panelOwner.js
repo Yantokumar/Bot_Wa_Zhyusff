@@ -64,6 +64,7 @@ function buildMenu(config) {
     '',
     '✨ *BUFF, LEVEL & SANKSI*',
     '• `.panelowner ownerluck @user|self <menit|0>` — Set/hapus Hoki Owner',
+    '• `.panelowner win @user|self on|off` — Menang 100% semua minigame',
     '• `.panelowner buff @user|self <charm|energy|xp|elixir|all> <menit>`',
     '• `.panelowner item @user|self shield <jumlah>` — Beri Shield',
     '• `.panelowner level @user|self <1-999>` — Set level pemain',
@@ -280,6 +281,7 @@ const TARGET_ACTIONS = new Set([
   'setpet', 'equip',
   'settitle',
   'ownerluck',
+  'win', 'autowin', 'win100',
   'buff',
   'item',
   'level', 'setlevel',
@@ -451,6 +453,18 @@ async function handleTargetAction(ctx, action, parts) {
     return true;
   }
 
+  if (action === 'win' || action === 'autowin' || action === 'win100') {
+    const mode = (rest[0] || '').toLowerCase();
+    if (!['on', 'off'].includes(mode)) {
+      await reply(ctx, 'Format: *.panelowner win @user|self on|off*');
+      return true;
+    }
+    const enabled = mode === 'on';
+    await updateOwoProfile(targetKey, (p) => { p.autoWin = enabled; });
+    await notify(`🏆 Kemenangan 100% minigame untuk ${label} sekarang *${enabled ? 'ON' : 'OFF'}*.`);
+    return true;
+  }
+
   if (action === 'buff') {
     const type = (rest[0] || '').toLowerCase();
     const minutes = parseIntInRange(rest[1], 1, MAX_MINUTES);
@@ -566,6 +580,7 @@ async function handleTargetAction(ctx, action, parts) {
         `• Hewan: *${totalAnimals} ekor* (${(p.discovered || []).length} jenis) | Partner: *${petObj ? `${petObj.emoji} ${petObj.name}` : '-'}*`,
         `• Pinjaman: ${loanStr}`,
         `• Penjara: ${jailStr}`,
+        `• AutoWin 100%: *${p.autoWin ? 'ON' : 'OFF'}*`,
         `• Buff: ${buffs.length ? buffs.join(' | ') : '-'}`,
       ].join('\n')
     );

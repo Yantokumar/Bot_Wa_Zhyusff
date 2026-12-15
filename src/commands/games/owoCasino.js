@@ -138,9 +138,13 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const r1 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
-    const r2 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
-    const r3 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    let r1 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    let r2 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    let r3 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    if (profile.autoWin) {
+      r2 = r1;
+      r3 = r1;
+    }
 
     let multiplier = 0;
     if (r1 === r2 && r2 === r3) {
@@ -178,7 +182,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const result = Math.random() < 0.5 ? 'head' : 'tail';
+    const result = profile.autoWin ? pick : (Math.random() < 0.5 ? 'head' : 'tail');
     const win = pick === result;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.coins = Math.max(0, p.coins + (win ? bet : -bet));
@@ -201,10 +205,16 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const p1 = 1 + Math.floor(Math.random() * 6);
-    const p2 = 1 + Math.floor(Math.random() * 6);
-    const b1 = 1 + Math.floor(Math.random() * 6);
-    const b2 = 1 + Math.floor(Math.random() * 6);
+    let p1 = 1 + Math.floor(Math.random() * 6);
+    let p2 = 1 + Math.floor(Math.random() * 6);
+    let b1 = 1 + Math.floor(Math.random() * 6);
+    let b2 = 1 + Math.floor(Math.random() * 6);
+    if (profile.autoWin) {
+      p1 = 5 + Math.floor(Math.random() * 2);
+      p2 = 5 + Math.floor(Math.random() * 2);
+      b1 = 1 + Math.floor(Math.random() * 3);
+      b2 = 1 + Math.floor(Math.random() * 3);
+    }
     const playerSum = p1 + p2;
     const botSum = b1 + b2;
 
@@ -246,7 +256,9 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     }
 
     const keys = Object.keys(RPS_CHOICES);
-    const botPick = keys[Math.floor(Math.random() * keys.length)];
+    const botPick = profile.autoWin
+      ? RPS_CHOICES[pick].beats
+      : keys[Math.floor(Math.random() * keys.length)];
     const net = pick === botPick ? 0 : RPS_CHOICES[pick].beats === botPick ? bet : -bet;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.coins = Math.max(0, p.coins + net);
@@ -295,8 +307,12 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     const game = {
       bet,
       expiresAt: now + BJ_EXPIRE_MS,
-      player: [drawCard(), drawCard()],
-      dealer: [drawCard(), drawCard()],
+      player: profile.autoWin
+        ? [{ rank: 'A', suit: '♠️' }, { rank: 'K', suit: '♥️' }]
+        : [drawCard(), drawCard()],
+      dealer: profile.autoWin
+        ? [{ rank: '9', suit: '♦️' }, { rank: '8', suit: '♣️' }]
+        : [drawCard(), drawCard()],
     };
     activeBlackjack.set(bjKey, game);
     await settleBlackjack({ sock, remoteJid, msg, userKey, game, stand: false });

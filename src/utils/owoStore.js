@@ -461,6 +461,7 @@ export async function getOwoProfile(userKey, name = '') {
       xpBoostUntil: 0,
       elixirUntil: 0,
       ownerLuckUntil: 0,
+      autoWin: false,
       vipUntil: 0,
       insuranceUntil: 0,
       vaultLevel: 0,
@@ -484,6 +485,7 @@ export async function getOwoProfile(userKey, name = '') {
     if (all[userKey].loan === undefined) all[userKey].loan = null;
     if (typeof all[userKey].jailedUntil !== 'number') all[userKey].jailedUntil = 0;
     if (typeof all[userKey].ownerLuckUntil !== 'number') all[userKey].ownerLuckUntil = 0;
+    if (typeof all[userKey].autoWin !== 'boolean') all[userKey].autoWin = false;
     if (typeof all[userKey].vipUntil !== 'number') all[userKey].vipUntil = 0;
     if (typeof all[userKey].insuranceUntil !== 'number') all[userKey].insuranceUntil = 0;
     if (typeof all[userKey].vaultLevel !== 'number') all[userKey].vaultLevel = 0;
