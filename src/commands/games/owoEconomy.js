@@ -198,7 +198,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return true;
     }
     if (space <= 0) {
-      await reply(sock, remoteJid, msg, `🏦 *BRANKAS PENUH!* (${formatCoins(bankBal)}/${formatCoins(cap)})\n_Naikkan levelmu untuk menambah kapasitas bank (+500 🪙/level)._`);
+      await reply(sock, remoteJid, msg, `🏦 *BRANKAS PENUH!* (${formatCoins(bankBal)}/${formatCoins(cap)})\n_Naikkan levelmu untuk menambah kapasitas bank (+50.000 🪙/level)._`);
       return true;
     }
 

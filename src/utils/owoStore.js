@@ -284,7 +284,7 @@ export function getBankCapacity(levelOrProfile = 1, vaultLevel = 0) {
   const isObj = levelOrProfile && typeof levelOrProfile === 'object';
   const level = isObj ? (levelOrProfile.level || 1) : levelOrProfile;
   const vault = isObj ? (levelOrProfile.vaultLevel || 0) : vaultLevel;
-  return 1000 + (Math.max(1, level) - 1) * 500 + Math.max(0, vault) * SULTAN_VAULT_STEP;
+  return 100_000 + (Math.max(1, level) - 1) * 50_000 + Math.max(0, vault) * SULTAN_VAULT_STEP;
 }
 
 export function getLoanLimit(level = 1) {
