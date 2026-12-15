@@ -226,11 +226,39 @@ export async function handleOwoSultan({ sock, remoteJid, msg, cmd, args, userKey
     const code = String(args || '').trim().toLowerCase().split(/\s+/)[0] || '';
     const asset = SULTAN_ASSET_MAP[code];
     if (!asset) {
+      const assets = profile.assets || {};
+      const detailLines = SULTAN_ASSETS.map((a) => {
+        const lv = assets[a.id] || 0;
+        const nextCost = getAssetUpgradeCost(a, lv);
+        const actionLabel = lv === 0
+          ? `Beli Lv.1: *${formatCoins(nextCost)}*`
+          : lv >= ASSET_MAX_LEVEL
+            ? 'Status: *MAX LEVEL*'
+            : `Upgrade ke Lv.${lv + 1}: *${formatCoins(nextCost)}*`;
+        const ladder = Array.from({ length: ASSET_MAX_LEVEL }, (_, i) => (
+          `Lv.${i + 1}: ${formatCoins(getAssetUpgradeCost(a, i))}`
+        )).join(' | ');
+        return [
+          `${a.emoji} *${a.name}* (\`${a.id}\`) — Milikmu: *Lv.${lv}/${ASSET_MAX_LEVEL}*`,
+          `• ${actionLabel}`,
+          `• Income: *+${formatCoins(a.dailyIncomePerLevel)}/hari* per level (Maks Lv.${ASSET_MAX_LEVEL}: *${formatCoins(a.dailyIncomePerLevel * ASSET_MAX_LEVEL)}/hari*)`,
+          `• Rincian Biaya: ${ladder}`,
+        ].join('\n');
+      });
+
       await reply(
         sock,
         remoteJid,
         msg,
-        '🏢 *BELI / UPGRADE ASET SULTAN*\nFormat: *.beliaset <kode>*\nKode tersedia: `zoovip`, `tambang`, `bankpribadi`\n_Ketik *.aset* untuk melihat harga & penghasilan._'
+        [
+          `🏢 *BELI / UPGRADE ASET SULTAN*`,
+          `Dompetmu: *${formatCoins(profile.coins)}*`,
+          '',
+          ...detailLines,
+          '',
+          '_Cara pakai: *.beliaset <kode>* (contoh: *.beliaset zoovip*)_',
+          '_Catatan: Total kekayaan > 50.000.000 🪙 kena pajak 10% panen + 1%/hari kelebihan._',
+        ].join('\n')
       );
       return true;
     }
@@ -247,7 +275,12 @@ export async function handleOwoSultan({ sock, remoteJid, msg, cmd, args, userKey
         sock,
         remoteJid,
         msg,
-        `💸 *SALDO DOMPET KURANG*\nBiaya ${curLv === 0 ? 'beli' : 'upgrade'} ${asset.emoji} *${asset.name}* (Lv.${curLv + 1}) adalah *${formatCoins(cost)}*.\nDompetmu: *${formatCoins(profile.coins)}*.`
+        [
+          '💸 *SALDO DOMPET KURANG*',
+          `• Aset: ${asset.emoji} *${asset.name}* (Lv.${curLv} → Lv.${curLv + 1})`,
+          `• Biaya: *${formatCoins(cost)}*`,
+          `• Dompetmu: *${formatCoins(profile.coins)}* (Kurang *${formatCoins(cost - profile.coins)}*)`,
+        ].join('\n')
       );
       return true;
     }
@@ -259,16 +292,24 @@ export async function handleOwoSultan({ sock, remoteJid, msg, cmd, args, userKey
       if (!p.lastAssetClaim) p.lastAssetClaim = now;
     });
 
+    const newLv = curLv + 1;
     const newDaily = getAssetDailyIncome(updated);
+    const nextUpgradeCost = getAssetUpgradeCost(asset, newLv);
+    const nextLine = newLv >= ASSET_MAX_LEVEL
+      ? '• Upgrade Berikutnya: *MAX LEVEL*'
+      : `• Upgrade Berikutnya (Lv.${newLv + 1}): *${formatCoins(nextUpgradeCost)}*`;
+
     await reply(
       sock,
       remoteJid,
       msg,
       [
         `🎉 *ASET BERHASIL ${curLv === 0 ? 'DIBELI' : 'DI-UPGRADE'}!*`,
-        `• ${asset.emoji} *${asset.name}* sekarang *Lv.${curLv + 1}/${ASSET_MAX_LEVEL}*`,
+        `• ${asset.emoji} *${asset.name}*: *Lv.${curLv} → Lv.${newLv}/${ASSET_MAX_LEVEL}*`,
         `• Biaya: *-${formatCoins(cost)}*`,
+        `• Income Aset Ini: *${formatCoins(newLv * asset.dailyIncomePerLevel)}/hari*`,
         `• Total Passive Income: *${formatCoins(newDaily)}/hari*`,
+        nextLine,
         `• Sisa Dompet: *${formatCoins(updated.coins)}*`,
       ].join('\n')
     );
