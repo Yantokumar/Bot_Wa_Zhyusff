@@ -344,7 +344,7 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const bonusCoins = 15 + Math.floor(Math.random() * 31);
+    const bonusCoins = 400 + Math.floor(Math.random() * 501);
     const updated = await updateOwoProfile(userKey, (p) => {
       p.lastPray = now;
       p.coins += bonusCoins;

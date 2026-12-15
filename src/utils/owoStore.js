@@ -288,7 +288,7 @@ export function getBankCapacity(levelOrProfile = 1, vaultLevel = 0) {
 }
 
 export function getLoanLimit(level = 1) {
-  return 500 + (Math.max(1, level) - 1) * 300;
+  return 50_000 + (Math.max(1, level) - 1) * 25_000;
 }
 
 export const LOAN_PLANS = [
@@ -298,10 +298,10 @@ export const LOAN_PLANS = [
 ];
 
 export const QUEST_POOL = [
-  { id: 'hunt', title: 'Berburu 5× (.hunt)', target: 5, coins: 80, xp: 40 },
-  { id: 'battle', title: 'Menang 2× Battle/Duel', target: 2, coins: 100, xp: 50 },
-  { id: 'play', title: 'Main 3× Mini Game (.slot/.cf/.dice/.rps/.bj)', target: 3, coins: 70, xp: 35 },
-  { id: 'pray', title: 'Berdoa 1× (.pray)', target: 1, coins: 50, xp: 25 },
+  { id: 'hunt', title: 'Berburu 5× (.hunt)', target: 5, coins: 1200, xp: 40 },
+  { id: 'battle', title: 'Menang 2× Battle/Duel', target: 2, coins: 1500, xp: 50 },
+  { id: 'play', title: 'Main 3× Mini Game (.slot/.cf/.dice/.rps/.bj)', target: 3, coins: 1000, xp: 35 },
+  { id: 'pray', title: 'Berdoa 1× (.pray)', target: 1, coins: 800, xp: 25 },
 ];
 
 export function ensureDailyQuests(profile, dateStr) {

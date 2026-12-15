@@ -35,7 +35,7 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
     const enemyPower = Math.round(playerPower * (0.65 + Math.random() * 0.65));
     const win = playerPower >= enemyPower;
-    const rewardCoins = win ? 120 + profile.level * 25 : 20;
+    const rewardCoins = win ? 900 + profile.level * 150 : 200;
     const rewardXp = win ? 60 : 15;
 
     const updated = await updateOwoProfile(userKey, (p) => {
@@ -209,14 +209,14 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       await reply(sock, remoteJid, msg, '🙃 Tidak bisa mencopet dompetmu sendiri!');
       return true;
     }
-    if (profile.coins < 30) {
-      await reply(sock, remoteJid, msg, `⚠️ Kamu butuh minimal *30 🪙* sebagai jaminan denda jika tertangkap! Saldomu saat ini *${formatCoins(profile.coins)}*.`);
+    if (profile.coins < 300) {
+      await reply(sock, remoteJid, msg, `⚠️ Kamu butuh minimal *300 🪙* sebagai jaminan denda jika tertangkap! Saldomu saat ini *${formatCoins(profile.coins)}*.`);
       return true;
     }
 
     const targetProfile = await getOwoProfile(targetKey);
-    if (targetProfile.coins < 50) {
-      await reply(sock, remoteJid, msg, `🪙 @${targetKey} terlalu miskin untuk dicopet (minimal punya 50 🪙 di dompet).`, { mentions: [targetJid] });
+    if (targetProfile.coins < 500) {
+      await reply(sock, remoteJid, msg, `🪙 @${targetKey} terlalu miskin untuk dicopet (minimal punya 500 🪙 di dompet).`, { mentions: [targetJid] });
       return true;
     }
 
@@ -235,15 +235,15 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
     const success = Math.random() < 0.45;
     if (success) {
-      const rate = 0.1 + Math.random() * 0.1;
-      const stolen = Math.max(10, Math.min(250, Math.floor(targetProfile.coins * rate)));
+      const rate = 0.05 + Math.random() * 0.08;
+      const stolen = Math.max(200, Math.min(5000, Math.floor(targetProfile.coins * rate)));
       await updateOwoProfile(userKey, (p) => { p.lastRob = now; p.coins += stolen; });
       await updateOwoProfile(targetKey, (p) => { p.coins = Math.max(0, p.coins - stolen); });
       await reply(sock, remoteJid, msg, `🥷 *COPET BERHASIL!*\nKamu mengambil *+${formatCoins(stolen)}* dari dompet @${targetKey}!`, { mentions: [targetJid] });
       return true;
     }
 
-    const fine = Math.min(profile.coins, 25 + Math.floor(Math.random() * 36));
+    const fine = Math.min(profile.coins, 300 + Math.floor(Math.random() * 501));
     await updateOwoProfile(userKey, (p) => { p.lastRob = now; p.coins = Math.max(0, p.coins - fine); });
     await updateOwoProfile(targetKey, (p) => { p.coins += fine; });
     await reply(sock, remoteJid, msg, `🚓 *TERTANGKAP BASAH!*\nKamu gagal mencopet @${targetKey} dan membayar denda *-${formatCoins(fine)}* kepadanya!`, { mentions: [targetJid] });
@@ -295,14 +295,14 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       activeBosses.delete(remoteJid);
       const entries = [...boss.contributors.entries()].sort((a, b) => b[1].damage - a[1].damage);
       const [mvpKey] = entries[0];
-      const groupBonusCoins = Math.min(60, (entries.length - 1) * 15);
+      const groupBonusCoins = Math.min(800, (entries.length - 1) * 200);
       const groupBonusXp = Math.min(30, (entries.length - 1) * 10);
       const rewardLines = [];
       const mentions = [];
 
       for (const [k, info] of entries) {
         const isMvp = k === mvpKey;
-        const coins = 60 + groupBonusCoins + (isMvp ? 60 : 0);
+        const coins = 1200 + groupBonusCoins + (isMvp ? 1000 : 0);
         const xp = 40 + groupBonusXp + (isMvp ? 30 : 0);
         await updateOwoProfile(k, (p) => {
           p.coins += coins;

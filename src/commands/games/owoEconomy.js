@@ -101,7 +101,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     const yesterday = new Date(Date.now() - 86_400_000);
     const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
     const nextStreak = profile.lastDaily === yStr ? profile.streak + 1 : 1;
-    let reward = 250 + Math.min(nextStreak, 10) * 50;
+    let reward = 2500 + Math.min(nextStreak, 10) * 500;
 
     const titleBuff = getActiveBuffs(profile);
     if (titleBuff.work) reward = Math.round(reward * titleBuff.work);
@@ -136,7 +136,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     }
 
     const job = WORK_JOBS[Math.floor(Math.random() * WORK_JOBS.length)];
-    let coinsEarned = 25 + Math.floor(Math.random() * 41);
+    let coinsEarned = 600 + Math.floor(Math.random() * 601) + (profile.level || 1) * 100;
     let xpEarned = 15 + Math.floor(Math.random() * 16);
 
     const titleBuff = getActiveBuffs(profile);
