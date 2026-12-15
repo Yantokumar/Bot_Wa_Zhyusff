@@ -305,32 +305,32 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return true;
     }
     const vip = isVip(profile);
-    const tax = vip ? 0 : Math.ceil(amount * 0.03);
-    const totalCost = amount + tax;
-    if (totalCost > profile.coins) {
+    if (amount > profile.coins) {
       await reply(
         sock,
         remoteJid,
         msg,
-        `💸 *SALDO TIDAK CUKUP*\nTransfer *${formatCoins(amount)}* + pajak 3% (*${formatCoins(tax)}*) = *${formatCoins(totalCost)}*.\nSaldomu saat ini: *${formatCoins(profile.coins)}*.`
+        `💸 *SALDO TIDAK CUKUP*\nSaldomu saat ini *${formatCoins(profile.coins)}*, kurang untuk mengirim *${formatCoins(amount)}*.`
       );
       return true;
     }
+    const tax = vip ? 0 : Math.floor(amount * 0.03);
+    const received = amount - tax;
     const targetJid = targets[0];
     const targetKey = await resolveOwoTargetKey({ sock, remoteJid, targetJid });
     if (targetKey === userKey) {
       await reply(sock, remoteJid, msg, '🙃 Tidak bisa mengirim koin ke akunmu sendiri!');
       return true;
     }
-    const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= totalCost; });
-    const updatedTarget = await updateOwoProfile(targetKey, (p) => { p.coins += amount; });
+    const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= amount; });
+    const updatedTarget = await updateOwoProfile(targetKey, (p) => { p.coins += received; });
     if (tax > 0) await addBotTreasury(tax);
-    const taxNote = vip ? '💎 *Bebas Pajak VIP*' : `🏛️ Pajak 3%: *${formatCoins(tax)}*`;
+    const taxNote = vip ? '💎 *Bebas Pajak VIP*' : `🏛️ Pajak 3% (dipotong): *-${formatCoins(tax)}*`;
     await reply(
       sock,
       remoteJid,
       msg,
-      `🤝 *TRANSFER BERHASIL!*\nMengirim *${formatCoins(amount)}* ke @${targetKey}!\n• ${taxNote}\n• Saldomu: *${formatCoins(updatedSender.coins)}*\n• Saldo @${targetKey}: *${formatCoins(updatedTarget.coins)}*`,
+      `🤝 *TRANSFER BERHASIL!*\nMengirim *${formatCoins(amount)}* ke @${targetKey}!\n• ${taxNote}\n• Diterima @${targetKey}: *+${formatCoins(received)}*\n• Saldomu: *${formatCoins(updatedSender.coins)}*\n• Saldo @${targetKey}: *${formatCoins(updatedTarget.coins)}*`,
       { mentions: [targetJid] }
     );
     return true;
