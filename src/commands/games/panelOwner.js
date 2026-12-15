@@ -14,6 +14,7 @@ import {
   resetOwoProfile,
   resolveOwoTargetKey,
   rollAnimalByRarity,
+  takeBotTreasury,
   updateOwoConfig,
   updateOwoProfile,
 } from '../../utils/owoStore.js';
@@ -51,6 +52,8 @@ function buildMenu(config) {
     '• `.panelowner kuranguang @user|self <jumlah>` — Kurangi koin',
     '• `.panelowner setuang @user|self <jumlah>` — Set saldo dompet',
     '• `.panelowner bank @user|self <jumlah>` — Tambah saldo bank',
+    '• `.panelowner kas` — Lihat saldo Kas Pajak Bot',
+    '• `.panelowner transferkas @user|self <jumlah|all>` — Transfer dari kas bot',
     '• `.panelowner hujan <jumlah>` — Bagi koin ke semua pemain',
     '• `.panelowner hapuspinjaman @user|self` — Lunasi hutang bank',
     '',
@@ -217,6 +220,23 @@ async function handleGlobalAction(ctx, action, parts) {
     return true;
   }
 
+  if (action === 'kas' || action === 'pajak' || action === 'treasury') {
+    const cfg = await getOwoConfig();
+    const bal = cfg.botTreasury || 0;
+    await reply(
+      ctx,
+      [
+        '🏦 *KAS PAJAK BOT OWO*',
+        `• Saldo Kas Saat Ini: *${formatCoins(bal)}*`,
+        '',
+        'Transfer kas ke pemain / owner:',
+        '• `.panelowner transferkas @user <jumlah|all>`',
+        '• `.panelowner transferkas self <jumlah|all>`',
+      ].join('\n')
+    );
+    return true;
+  }
+
   if (action === 'stats') {
     const [config, all] = await Promise.all([getOwoConfig(), getAllOwoProfiles()]);
     const now = Date.now();
@@ -254,6 +274,7 @@ const TARGET_ACTIONS = new Set([
   'kuranguang', 'takemoney',
   'setuang', 'setmoney',
   'bank',
+  'transferkas', 'kasgive', 'ambilkas',
   'hapuspinjaman', 'clearloan',
   'pet', 'givepet',
   'setpet', 'equip',
@@ -329,6 +350,27 @@ async function handleTargetAction(ctx, action, parts) {
     }
     const updated = await updateOwoProfile(targetKey, (p) => { p.bank = (p.bank || 0) + amount; });
     await notify(`🏛️ Menambahkan *${formatCoins(amount)}* ke bank ${label}.\nSaldo bank: *${formatCoins(updated.bank)}*`);
+    return true;
+  }
+
+  if (action === 'transferkas' || action === 'kasgive' || action === 'ambilkas') {
+    const cfg = await getOwoConfig();
+    const treasury = cfg.botTreasury || 0;
+    const rawAmt = String(rest[0] || '').trim().toLowerCase();
+    const amount = rawAmt === 'all' ? treasury : parseIntInRange(rawAmt, 1, MAX_COINS);
+    if (!amount || amount <= 0) {
+      await reply(ctx, `Format: *.panelowner transferkas @user|self <jumlah|all>*\nSaldo Kas Bot: *${formatCoins(treasury)}*`);
+      return true;
+    }
+    const res = await takeBotTreasury(amount);
+    if (!res.ok) {
+      await reply(ctx, `💸 Saldo Kas Pajak Bot tidak cukup!\nKas tersedia: *${formatCoins(res.current)}*.`);
+      return true;
+    }
+    const updated = await updateOwoProfile(targetKey, (p) => { p.coins = (p.coins || 0) + res.taken; });
+    await notify(
+      `🏦 *TRANSFER KAS BOT BERHASIL!*\n• Mengirim *${formatCoins(res.taken)}* dari Kas Bot ke ${label}\n• Saldo ${label}: *${formatCoins(updated.coins)}*\n• Sisa Kas Bot: *${formatCoins(res.remaining)}*`
+    );
     return true;
   }
 

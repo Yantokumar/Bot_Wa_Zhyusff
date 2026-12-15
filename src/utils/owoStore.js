@@ -575,6 +575,19 @@ export async function addBotTreasury(amount) {
   return cfg.botTreasury;
 }
 
+export async function takeBotTreasury(amount) {
+  const n = Math.floor(Number(amount) || 0);
+  const cfg = await getOwoConfig();
+  const current = cfg.botTreasury || 0;
+  if (n <= 0 || n > current) {
+    return { ok: false, current };
+  }
+  const updated = await updateOwoConfig((c) => {
+    c.botTreasury = Math.max(0, (c.botTreasury || 0) - n);
+  });
+  return { ok: true, taken: n, remaining: updated.botTreasury };
+}
+
 export async function resetOwoProfile(userKey) {
   const all = await loadAll();
   delete all[userKey];
