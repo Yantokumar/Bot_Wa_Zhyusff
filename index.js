@@ -196,8 +196,9 @@ async function startBot() {
 
   try {
     console.log('Menghubungkan ke WhatsApp...');
-    if (!(await isAuthHealthy('auth_info'))) {
-      await tryAutoRestoreAuth('creds-corrupt-or-missing');
+    const authExists = await fs.access('auth_info').then(() => true, () => false);
+    if (authExists && !(await isAuthHealthy('auth_info'))) {
+      await tryAutoRestoreAuth('creds-corrupt');
     }
 
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
