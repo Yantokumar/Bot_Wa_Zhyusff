@@ -209,14 +209,14 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
       await reply(sock, remoteJid, msg, '🙃 Tidak bisa mencopet dompetmu sendiri!');
       return true;
     }
-    if (profile.coins < 300) {
-      await reply(sock, remoteJid, msg, `⚠️ Kamu butuh minimal *300 🪙* sebagai jaminan denda jika tertangkap! Saldomu saat ini *${formatCoins(profile.coins)}*.`);
+    if (profile.coins < 1000) {
+      await reply(sock, remoteJid, msg, `⚠️ Kamu butuh minimal *1.000 🪙* sebagai jaminan denda jika tertangkap! Saldomu saat ini *${formatCoins(profile.coins)}*.`);
       return true;
     }
 
     const targetProfile = await getOwoProfile(targetKey);
-    if (targetProfile.coins < 500) {
-      await reply(sock, remoteJid, msg, `🪙 @${targetKey} terlalu miskin untuk dicopet (minimal punya 500 🪙 di dompet).`, { mentions: [targetJid] });
+    if (targetProfile.coins < 2000) {
+      await reply(sock, remoteJid, msg, `🪙 @${targetKey} terlalu miskin untuk dicopet (minimal punya 2.000 🪙 di dompet).`, { mentions: [targetJid] });
       return true;
     }
 
@@ -235,15 +235,17 @@ export async function handleOwoCombat({ sock, remoteJid, msg, cmd, args, senderJ
 
     const success = Math.random() < 0.45;
     if (success) {
-      const rate = 0.05 + Math.random() * 0.08;
-      const stolen = Math.max(200, Math.min(5000, Math.floor(targetProfile.coins * rate)));
+      const rate = 0.05 + Math.random() * 0.10;
+      const stolen = Math.max(1000, Math.min(1_000_000, targetProfile.coins, Math.floor(targetProfile.coins * rate)));
       await updateOwoProfile(userKey, (p) => { p.lastRob = now; p.coins += stolen; });
       await updateOwoProfile(targetKey, (p) => { p.coins = Math.max(0, p.coins - stolen); });
       await reply(sock, remoteJid, msg, `🥷 *COPET BERHASIL!*\nKamu mengambil *+${formatCoins(stolen)}* dari dompet @${targetKey}!`, { mentions: [targetJid] });
       return true;
     }
 
-    const fine = Math.min(profile.coins, 300 + Math.floor(Math.random() * 501));
+    const fineRate = 0.05 + Math.random() * 0.10;
+    const rawFine = Math.max(1000, Math.min(1_000_000, Math.floor(targetProfile.coins * fineRate)));
+    const fine = Math.min(profile.coins, rawFine);
     await updateOwoProfile(userKey, (p) => { p.lastRob = now; p.coins = Math.max(0, p.coins - fine); });
     await updateOwoProfile(targetKey, (p) => { p.coins += fine; });
     await reply(sock, remoteJid, msg, `🚓 *TERTANGKAP BASAH!*\nKamu gagal mencopet @${targetKey} dan membayar denda *-${formatCoins(fine)}* kepadanya!`, { mentions: [targetJid] });
