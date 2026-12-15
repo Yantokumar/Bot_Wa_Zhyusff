@@ -7,6 +7,12 @@ import { downloadMediaMessage } from '@whiskeysockets/baileys';
 
 const execFileAsync = promisify(execFile);
 import { BOT_NAME, isOwner, OWNER_NUMBER } from '../../config.js';
+import {
+  createServerBackup,
+  listServerBackups,
+  readSessionEvents,
+  restoreServerBackup,
+} from '../../utils/backupSystem.js';
 import { sendMenuWithBanner } from '../../utils/message.js';
 import {
   banUser,
@@ -69,6 +75,9 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
       '│ ◦ Ubah Saluran Bot (.setsaluran <id|reply> | <nama>)',
       '│ ◦ Ubah Watermark Stiker (.setwm <pack>|<author>)',
       '│ ◦ Backup Data JSON ke DM (.backupdata)',
+      '│ ◦ Backup Server & Sesi (.backupserver)',
+      '│ ◦ Daftar & Restore Backup (.listbackup / .restorebackup)',
+      '│ ◦ Log Sesi WhatsApp (.ceklog)',
       '│ ◦ Blokir / Buka Blokir User (.ban / .unban @user)',
       '│ ◦ Daftar User Diblokir (.banlist)',
       '│ ◦ Broadcast ke Semua Grup (.bc <pesan>)',
@@ -149,6 +158,7 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
   if (cmd === '.restart' || cmd === '.reboot') {
     const underPm2 = Boolean(process.env.pm_id || process.env.PM2_HOME);
     await reactMessage(sock, remoteJid, msg, '♻️');
+    await createServerBackup({ reason: 'pre-restart' }).catch(() => { });
     await sock.sendMessage(
       remoteJid,
       {
@@ -457,6 +467,98 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
       await reactMessage(sock, remoteJid, msg, '❌');
       await sock.sendMessage(remoteJid, { text: 'Gagal membuat backup data JSON.' }, { quoted: msg });
     }
+    return;
+  }
+
+  if (cmd === '.backupserver' || cmd === '.backupnow') {
+    await reactMessage(sock, remoteJid, msg, '⏳');
+    try {
+      const meta = await createServerBackup({ reason: 'manual' });
+      await reactMessage(sock, remoteJid, msg, '✅');
+      await sock.sendMessage(
+        remoteJid,
+        {
+          text: [
+            '💾 *BACKUP SERVER BERHASIL*',
+            `• Snapshot: \`${meta.name}\``,
+            `• Sesi auth_info: ${meta.hasAuth ? '✅ Tersimpan' : '⚠️ Tidak valid/kosong'}`,
+            `• File data JSON: *${meta.dataFiles} file*`,
+            '_Maksimal 5 snapshot terbaru disimpan otomatis di folder backups/._',
+          ].join('\n'),
+        },
+        { quoted: msg }
+      );
+    } catch (err) {
+      await reactMessage(sock, remoteJid, msg, '❌');
+      await sock.sendMessage(remoteJid, { text: `❌ Gagal membuat backup server: ${err?.message || err}` }, { quoted: msg });
+    }
+    return;
+  }
+
+  if (cmd === '.listbackup') {
+    const backups = await listServerBackups();
+    if (backups.length === 0) {
+      await sock.sendMessage(remoteJid, { text: '📭 Belum ada snapshot backup di server. Ketik *.backupserver* untuk membuat.' }, { quoted: msg });
+      return;
+    }
+    const lines = backups.map((b, idx) => (
+      `${idx + 1}. \`${b.name}\`\n   Auth: ${b.hasAuth ? '✅' : '❌'} | Data: ${b.dataFiles} file | Alasan: ${b.reason}`
+    ));
+    await sock.sendMessage(
+      remoteJid,
+      {
+        text: [
+          '🗂️ *DAFTAR BACKUP SERVER*',
+          '',
+          ...lines,
+          '',
+          '_Pulihkan dengan: *.restorebackup [nama_snapshot]*_',
+        ].join('\n'),
+      },
+      { quoted: msg }
+    );
+    return;
+  }
+
+  if (cmd === '.restorebackup') {
+    const targetName = args.trim().split(/\s+/)[0] || '';
+    await reactMessage(sock, remoteJid, msg, '⏳');
+    try {
+      const res = await restoreServerBackup({ name: targetName, scope: 'all' });
+      await reactMessage(sock, remoteJid, msg, '✅');
+      await sock.sendMessage(
+        remoteJid,
+        {
+          text: [
+            '♻️ *RESTORE BACKUP BERHASIL*',
+            `• Snapshot: \`${res.name}\``,
+            `• Sesi auth_info: ${res.restoredAuth ? '✅ Dipulihkan' : '⏭️ Dilewati'}`,
+            `• Data JSON: *${res.restoredData} file dipulihkan*`,
+            '',
+            '_Merestart bot untuk memuat sesi & data yang dipulihkan..._',
+          ].join('\n'),
+        },
+        { quoted: msg }
+      );
+      setTimeout(() => process.exit(0), 1000);
+    } catch (err) {
+      await reactMessage(sock, remoteJid, msg, '❌');
+      await sock.sendMessage(remoteJid, { text: `❌ Gagal restore backup: ${err?.message || err}` }, { quoted: msg });
+    }
+    return;
+  }
+
+  if (cmd === '.ceklog' || cmd === '.sessionlog') {
+    const events = await readSessionEvents(15);
+    if (events.length === 0) {
+      await sock.sendMessage(remoteJid, { text: '📭 Belum ada catatan event sesi di *data/session_events.log*.' }, { quoted: msg });
+      return;
+    }
+    await sock.sendMessage(
+      remoteJid,
+      { text: `📋 *LOG SESI WHATSAPP (15 TERAKHIR)*\n\n${events.join('\n')}` },
+      { quoted: msg }
+    );
     return;
   }
 

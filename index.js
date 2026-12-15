@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import makeWASocket, {
+  Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
   fetchLatestWaWebVersion,
@@ -12,6 +13,13 @@ import { dispatchCommand, hasCommand } from './src/commands/index.js';
 import { handleGameAnswer } from './src/commands/games/tebakkata.js';
 import { handleMenfessDirectReply } from './src/commands/utils/menfess.js';
 import { BOT_NAME, CHANNEL_NAME, CHANNEL_URL, isOwner, normalizePhoneNumber } from './src/config.js';
+import {
+  createServerBackup,
+  isAuthHealthy,
+  logSessionEvent,
+  restoreServerBackup,
+  startBackupScheduler,
+} from './src/utils/backupSystem.js';
 import {
   getAntiCall,
   getAutoRead,
@@ -71,8 +79,12 @@ async function formatParticipantTemplate(sock, groupJid, participantJid, templat
 
 let schedulerTimer = null;
 let reminderTimer = null;
+let backupTimer = null;
 let botIconCache = null;
 let isReconnecting = false;
+let reconnectAttempt = 0;
+let lastAutoRestoreAt = 0;
+let lastOpenBackupAt = 0;
 
 async function getBotIconBuffer() {
   if (botIconCache) return botIconCache;
@@ -130,6 +142,10 @@ function clearTimers() {
     clearInterval(reminderTimer);
     reminderTimer = null;
   }
+  if (backupTimer) {
+    clearInterval(backupTimer);
+    backupTimer = null;
+  }
 }
 
 async function connectChannel(sock) {
@@ -148,63 +164,134 @@ async function connectChannel(sock) {
   }
 }
 
+function scheduleReconnect() {
+  const delayMs = Math.min(30_000, Math.round(3000 * (1.5 ** reconnectAttempt)));
+  reconnectAttempt += 1;
+  console.log(`Menyambung ulang dalam ${Math.round(delayMs / 1000)} detik (percobaan #${reconnectAttempt})...`);
+  setTimeout(() => {
+    startBot().catch((err) => console.error('Gagal menyambung ulang:', err));
+  }, delayMs);
+}
+
+async function tryAutoRestoreAuth(reasonTag) {
+  const now = Date.now();
+  if (now - lastAutoRestoreAt < 60 * 60_000) return false;
+  lastAutoRestoreAt = now;
+  try {
+    const res = await restoreServerBackup({ scope: 'auth' });
+    await logSessionEvent(`Auto-restore auth (${reasonTag}) dari ${res.name}`);
+    console.log(`♻️ Auto-restore sesi dari ${res.name} berhasil.`);
+    return true;
+  } catch (err) {
+    await logSessionEvent(`Auto-restore gagal (${reasonTag}): ${err?.message || err}`);
+    return false;
+  }
+}
+
+let activeSock = null;
+
 async function startBot() {
   if (isReconnecting) return;
   isReconnecting = true;
 
-  console.log('Menghubungkan ke WhatsApp...');
-  const { state, saveCreds } = await useMultiFileAuthState('auth_info');
-  const version = await getWaVersion();
-
-  const sock = makeWASocket({
-    version,
-    logger,
-    auth: state,
-  });
-
-  applyForwardedContext(sock);
-
-  sock.ev.on('creds.update', saveCreds);
-
-  sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect, qr } = update;
-
-    if (qr) {
-      console.log('\nScan QR Code berikut di WhatsApp (Perangkat Tertaut):\n');
-      qrcode.generate(qr, { small: true });
+  try {
+    console.log('Menghubungkan ke WhatsApp...');
+    if (!(await isAuthHealthy('auth_info'))) {
+      await tryAutoRestoreAuth('creds-corrupt-or-missing');
     }
 
-    if (connection === 'close') {
-      clearTimers();
-      const statusCode = lastDisconnect?.error?.output?.statusCode;
-      const errMsg = lastDisconnect?.error?.message || 'Tidak diketahui';
-      const isLoggedOut = statusCode === DisconnectReason.loggedOut;
-      const isReplaced = statusCode === DisconnectReason.connectionReplaced;
-      const shouldReconnect = !isLoggedOut && !isReplaced;
+    const { state, saveCreds } = await useMultiFileAuthState('auth_info');
+    const version = await getWaVersion();
 
-      console.log(`Koneksi terputus (kode: ${statusCode ?? '-'}, alasan: ${errMsg}).`);
-      if (isLoggedOut) {
-        console.log('Sesi keluar (logged out). Hapus folder auth_info lalu jalankan ulang npm start.');
-      } else if (isReplaced) {
-        console.log('Sesi digantikan oleh koneksi lain. Hentikan instance bot lain lalu jalankan ulang.');
-      } else if (shouldReconnect) {
-        console.log('Menyambung ulang dalam 3 detik...');
-        isReconnecting = false;
-        setTimeout(() => {
-          startBot().catch((err) => console.error('Gagal menyambung ulang:', err));
-        }, 3000);
-        return;
+    const sock = makeWASocket({
+      version,
+      logger,
+      auth: state,
+      browser: Browsers.ubuntu('Chrome'),
+      syncFullHistory: false,
+      keepAliveIntervalMs: 30_000,
+      connectTimeoutMs: 60_000,
+      defaultQueryTimeoutMs: 60_000,
+      shouldIgnoreJid: (jid) => jid === 'status@broadcast',
+    });
+    activeSock = sock;
+
+    applyForwardedContext(sock);
+
+    sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('connection.update', async (update) => {
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) {
+        console.log('\nScan QR Code berikut di WhatsApp (Perangkat Tertaut):\n');
+        qrcode.generate(qr, { small: true });
       }
-      isReconnecting = false;
-    } else if (connection === 'open') {
-      clearTimers();
-      schedulerTimer = startGroupScheduler(sock);
-      reminderTimer = startReminderScheduler(sock);
-      await connectChannel(sock);
-      console.log(`${BOT_NAME} siap digunakan! Ketik .menu di WhatsApp untuk melihat daftar perintah.`);
-      isReconnecting = false;
-    }
-  });
+
+      if (connection === 'close') {
+        clearTimers();
+        try {
+          sock.ev.removeAllListeners();
+        } catch {
+          // Abaikan error saat membersihkan listener
+        }
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const errMsg = lastDisconnect?.error?.message || 'Tidak diketahui';
+        const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+        const isReplaced = statusCode === DisconnectReason.connectionReplaced;
+        const isBadSession = statusCode === DisconnectReason.badSession;
+
+        console.log(`Koneksi terputus (kode: ${statusCode ?? '-'}, alasan: ${errMsg}).`);
+        await logSessionEvent(`DISCONNECT kode=${statusCode ?? '-'} alasan="${errMsg}"`);
+
+        if (isReplaced) {
+          console.log('Sesi digantikan oleh koneksi lain (440). Pastikan tidak ada 2 bot berjalan bersamaan.');
+          isReconnecting = false;
+          return;
+        }
+
+        if (isBadSession) {
+          const restored = await tryAutoRestoreAuth('badSession-500');
+          isReconnecting = false;
+          if (restored) {
+            scheduleReconnect();
+            return;
+          }
+        }
+
+        if (isLoggedOut) {
+          const healthy = await isAuthHealthy('auth_info');
+          if (!healthy && (await tryAutoRestoreAuth('loggedOut-401-corrupt'))) {
+            isReconnecting = false;
+            scheduleReconnect();
+            return;
+          }
+          console.log('Sesi keluar (401 loggedOut). Hapus folder auth_info atau jalankan .restorebackup lalu scan ulang QR.');
+          isReconnecting = false;
+          return;
+        }
+
+        isReconnecting = false;
+        scheduleReconnect();
+        return;
+      } else if (connection === 'open') {
+        clearTimers();
+        reconnectAttempt = 0;
+        schedulerTimer = startGroupScheduler(sock);
+        reminderTimer = startReminderScheduler(sock);
+        backupTimer = startBackupScheduler();
+        await connectChannel(sock);
+        await logSessionEvent('OPEN koneksi WhatsApp tersambung.');
+        if (Date.now() - lastOpenBackupAt > 30 * 60_000) {
+          lastOpenBackupAt = Date.now();
+          createServerBackup({ reason: 'session-open' }).catch((err) => {
+            console.error('Gagal membuat backup awal sesi:', err?.message || err);
+          });
+        }
+        console.log(`${BOT_NAME} siap digunakan! Ketik .menu di WhatsApp untuk melihat daftar perintah.`);
+        isReconnecting = false;
+      }
+    });
 
   sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
     if (action !== 'add' && action !== 'remove') return;
@@ -320,7 +407,27 @@ async function startBot() {
       });
     }
   });
+  } catch (err) {
+    isReconnecting = false;
+    console.error('Gagal inisialisasi koneksi WhatsApp:', err?.message || err);
+    await logSessionEvent(`INIT_ERROR ${err?.message || err}`);
+    scheduleReconnect();
+  }
 }
+
+async function shutdown(signal) {
+  clearTimers();
+  try {
+    await logSessionEvent(`SHUTDOWN sinyal=${signal}`);
+    activeSock?.ws?.close?.();
+  } catch {
+    // Abaikan error saat menutup socket
+  }
+  process.exit(0);
+}
+
+process.once('SIGINT', () => { shutdown('SIGINT'); });
+process.once('SIGTERM', () => { shutdown('SIGTERM'); });
 
 startBot().catch((err) => {
   console.error('Fatal error:', err);
