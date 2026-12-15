@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { SHOP_ITEMS, advanceQuest, markDiscovered, rollAnimalByRarity, updateOwoProfile } from '../../utils/owoStore.js';
 import { formatCoins, formatCooldown, parseBet, pruneExpiredMap, reply, todayStr } from './owoShared.js';
 
@@ -7,7 +8,26 @@ const CRATE_RARITIES = ['Rare', 'Rare', 'Rare', 'Epic', 'Epic', 'Mythic', 'Legen
 const PRAY_COOLDOWN_MS = 30 * 60_000;
 const BET_COOLDOWN_MS = 3_000;
 const BJ_EXPIRE_MS = 120_000;
-const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
+const SLOT_SYMBOLS = [
+  { icon: '🍒', weight: 34, mult: 3 },
+  { icon: '🍋', weight: 26, mult: 4 },
+  { icon: '🔔', weight: 18, mult: 5 },
+  { icon: '🍀', weight: 12, mult: 7 },
+  { icon: '💎', weight: 7, mult: 10 },
+  { icon: '7️⃣', weight: 3, mult: 20 },
+];
+const SLOT_TOTAL_WEIGHT = SLOT_SYMBOLS.reduce((s, item) => s + item.weight, 0);
+const groupJackpotCooldowns = new Map();
+const GROUP_JACKPOT_CD_MS = 30_000;
+
+function spinSlotReel() {
+  let r = randomInt(0, SLOT_TOTAL_WEIGHT);
+  for (const sym of SLOT_SYMBOLS) {
+    r -= sym.weight;
+    if (r < 0) return sym;
+  }
+  return SLOT_SYMBOLS[0];
+}
 const RPS_CHOICES = {
   batu: { label: '🪨 Batu', beats: 'gunting' },
   gunting: { label: '✂️ Gunting', beats: 'kertas' },
@@ -138,29 +158,43 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    let r1 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
-    let r2 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
-    let r3 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+    const now = Date.now();
+    pruneExpiredMap(groupJackpotCooldowns, (ts) => now - ts >= GROUP_JACKPOT_CD_MS, 100);
+    const recentGroupJackpot = (groupJackpotCooldowns.get(remoteJid) || 0) > now - GROUP_JACKPOT_CD_MS;
+
+    const s1 = spinSlotReel();
+    let s2 = spinSlotReel();
+    let s3 = spinSlotReel();
     if (profile.autoWin) {
-      r2 = r1;
-      r3 = r1;
+      s2 = s1;
+      s3 = s1;
+    } else if (recentGroupJackpot && s1.icon === s2.icon && s2.icon === s3.icon && s1.mult >= 5) {
+      // Cegah jackpot beruntun antar pemain di grup yang sama dalam 30 detik
+      s3 = SLOT_SYMBOLS.find((x) => x.icon !== s1.icon) || SLOT_SYMBOLS[0];
     }
+
+    const r1 = s1.icon;
+    const r2 = s2.icon;
+    const r3 = s3.icon;
 
     let multiplier = 0;
     if (r1 === r2 && r2 === r3) {
-      multiplier = r1 === '7️⃣' ? 10 : 5;
-    } else if (r1 === r2 || r2 === r3 || r1 === r3) {
-      multiplier = 2;
+      multiplier = s1.mult;
+      if (multiplier >= 5 && !profile.autoWin) {
+        groupJackpotCooldowns.set(remoteJid, now);
+      }
+    } else if (r1 === r2 || r2 === r3) {
+      multiplier = 1.5;
     }
 
-    const net = multiplier > 0 ? bet * (multiplier - 1) : -bet;
+    const net = multiplier > 0 ? Math.max(1, Math.round(bet * (multiplier - 1))) : -bet;
     const updated = await updateOwoProfile(userKey, (p) => {
       p.coins = Math.max(0, p.coins + net);
       advanceQuest(p, 'play', todayStr());
     });
 
     const status = multiplier > 0
-      ? `🎉 *MENANG ${multiplier}×!* (*+${formatCoins(bet * (multiplier - 1))}*)`
+      ? `🎉 *MENANG ${multiplier}×!* (*+${formatCoins(net)}*)`
       : `😢 *KALAH!* (*-${formatCoins(bet)}*)`;
 
     await reply(sock, remoteJid, msg, `🎰 | ${r1} | ${r2} | ${r3} |\n\n${status}\n💰 Saldo Dompet: *${formatCoins(updated.coins)}*`);
