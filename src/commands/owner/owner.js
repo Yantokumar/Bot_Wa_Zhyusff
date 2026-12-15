@@ -142,7 +142,10 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
         { quoted: msg }
       );
 
-      setTimeout(() => process.exit(0), 1000);
+      setTimeout(() => {
+        try { sock?.ws?.close?.(); } catch {}
+        setTimeout(() => process.exit(0), 500);
+      }, 1000);
     } catch (err) {
       console.error('Gagal update bot:', err);
       await reactMessage(sock, remoteJid, msg, '❌');
@@ -540,7 +543,10 @@ export async function handleOwnerCommand({ sock, remoteJid, msg, logger, cmd, ar
         },
         { quoted: msg }
       );
-      setTimeout(() => process.exit(0), 1000);
+      setTimeout(() => {
+        try { sock?.ws?.close?.(); } catch {}
+        setTimeout(() => process.exit(0), 500);
+      }, 1000);
     } catch (err) {
       await reactMessage(sock, remoteJid, msg, '❌');
       await sock.sendMessage(remoteJid, { text: `❌ Gagal restore backup: ${err?.message || err}` }, { quoted: msg });

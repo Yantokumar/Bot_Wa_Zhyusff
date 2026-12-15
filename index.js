@@ -247,6 +247,7 @@ async function startBot() {
         if (isReplaced) {
           console.log('Sesi digantikan oleh koneksi lain (440). Pastikan tidak ada 2 bot berjalan bersamaan.');
           isReconnecting = false;
+          setInterval(() => {}, 60_000);
           return;
         }
 
@@ -266,8 +267,9 @@ async function startBot() {
             scheduleReconnect();
             return;
           }
-          console.log('Sesi keluar (401 loggedOut). Hapus folder auth_info atau jalankan .restorebackup lalu scan ulang QR.');
+          console.log('Sesi keluar (401 loggedOut). Hapus folder auth_info lalu restart PM2 untuk scan QR baru.');
           isReconnecting = false;
+          setInterval(() => {}, 60_000);
           return;
         }
 
@@ -423,7 +425,7 @@ async function shutdown(signal) {
   } catch {
     // Abaikan error saat menutup socket
   }
-  process.exit(0);
+  setTimeout(() => process.exit(0), 500);
 }
 
 process.once('SIGINT', () => { shutdown('SIGINT'); });

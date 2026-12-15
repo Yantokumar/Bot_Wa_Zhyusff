@@ -404,7 +404,7 @@ export async function downloadMedia(url, { audioOnly = false } = {}) {
   try {
     const flags = {
       output: outTemplate,
-      noPlaylist: !isInstagram,
+      ...(isInstagram ? {} : { noPlaylist: true }),
       maxFilesize: '50M',
       ffmpegLocation: ffmpegPath,
       noWarnings: true,
