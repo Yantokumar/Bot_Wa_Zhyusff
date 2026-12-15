@@ -4,6 +4,7 @@ import {
   SULTAN_ASSETS,
   SULTAN_ASSET_MAP,
   WEALTH_TAX_THRESHOLD,
+  addBotTreasury,
   collectDailyWealthTax,
   getAssetDailyIncome,
   getAssetUpgradeCost,
@@ -301,6 +302,7 @@ export async function handleOwoSultan({ sock, remoteJid, msg, cmd, args, userKey
       p.lastAssetClaim = now;
       wealthTaxPaid = collectDailyWealthTax(p, todayStr());
     });
+    if (incomeTax + wealthTaxPaid > 0) await addBotTreasury(incomeTax + wealthTaxPaid);
 
     const taxLines = [
       ...(incomeTax > 0 ? [`• Pajak Hasil Aset (10%): *-${formatCoins(incomeTax)}*`] : []),

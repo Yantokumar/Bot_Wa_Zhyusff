@@ -10,6 +10,7 @@ const DEFAULT_OWO_CONFIG = {
   xpMultiplier: 1,
   huntCooldownMs: 10_000,
   globalLuck: false,
+  botTreasury: 0,
 };
 
 export const ANIMALS = [
@@ -560,8 +561,18 @@ export async function updateOwoConfig(updater) {
 
 export async function resetOwoConfig() {
   return updateOwoConfig((cfg) => {
-    Object.assign(cfg, DEFAULT_OWO_CONFIG);
+    const treasury = cfg.botTreasury || 0;
+    Object.assign(cfg, DEFAULT_OWO_CONFIG, { botTreasury: treasury });
   });
+}
+
+export async function addBotTreasury(amount) {
+  const n = Math.floor(Number(amount) || 0);
+  if (n <= 0) return (await getOwoConfig()).botTreasury || 0;
+  const cfg = await updateOwoConfig((c) => {
+    c.botTreasury = (c.botTreasury || 0) + n;
+  });
+  return cfg.botTreasury;
 }
 
 export async function resetOwoProfile(userKey) {

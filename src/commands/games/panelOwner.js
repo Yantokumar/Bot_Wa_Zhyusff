@@ -37,6 +37,7 @@ function buildMenu(config) {
   return [
     '👑 *PANEL OWNER OWO*',
     `Status: ${config.locked ? '🔒 Dikunci' : '🟢 Aktif'} | XP: *${config.xpMultiplier}×* | CD: *${cdSec}d* | Luck Global: *${config.globalLuck ? 'ON' : 'OFF'}*`,
+    `🏦 Kas Pajak Bot: *${formatCoins(config.botTreasury || 0)}*`,
     '',
     '⚙️ *SISTEM GLOBAL*',
     '• `.panelowner lock on|off` — Kunci/buka game OwO',
@@ -238,6 +239,7 @@ async function handleGlobalAction(ctx, action, parts) {
         `• Koin Dompet Beredar: *${formatCoins(totalCoins)}*`,
         `• Saldo Bank Total: *${formatCoins(totalBank)}*`,
         `• Pinjaman Aktif: *${activeLoans}* | Dipenjara: *${jailed}*`,
+        `• Kas Pajak Bot: *${formatCoins(config.botTreasury || 0)}*`,
         `• Config: ${config.locked ? '🔒 Locked' : '🟢 Aktif'} | XP *${config.xpMultiplier}×* | CD *${cdSec}d* | Luck Global *${config.globalLuck ? 'ON' : 'OFF'}*`,
       ].join('\n')
     );

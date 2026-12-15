@@ -9,6 +9,7 @@ import {
   SULTAN_MAP,
   SULTAN_MIN_BALANCE,
   SULTAN_VAULT_MAX_LEVEL,
+  addBotTreasury,
   collectDailyWealthTax,
   getActiveBuffs,
   getBankCapacity,
@@ -113,6 +114,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       p.xp += 30;
       wealthTaxPaid = collectDailyWealthTax(p, today);
     });
+    if (wealthTaxPaid > 0) await addBotTreasury(wealthTaxPaid);
 
     const taxLine = wealthTaxPaid > 0 ? `\n• 🏛️ Pajak Kekayaan (>50 jt): *-${formatCoins(wealthTaxPaid)}*` : '';
     await reply(
@@ -322,6 +324,7 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
     }
     const updatedSender = await updateOwoProfile(userKey, (p) => { p.coins -= totalCost; });
     const updatedTarget = await updateOwoProfile(targetKey, (p) => { p.coins += amount; });
+    if (tax > 0) await addBotTreasury(tax);
     const taxNote = vip ? '💎 *Bebas Pajak VIP*' : `🏛️ Pajak 3%: *${formatCoins(tax)}*`;
     await reply(
       sock,
@@ -441,10 +444,12 @@ export async function handleOwoEconomy({ sock, remoteJid, msg, cmd, args, userKe
       return true;
     }
 
+    const interestPaid = Math.max(0, due - (profile.loan.principal || 0));
     const updated = await updateOwoProfile(userKey, (p) => {
       p.coins -= due;
       p.loan = null;
     });
+    if (interestPaid > 0) await addBotTreasury(interestPaid);
     await reply(
       sock,
       remoteJid,
