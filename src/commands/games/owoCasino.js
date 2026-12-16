@@ -16,10 +16,10 @@ const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
 //   (Total peluang menang normal = 42%, kalah = 58%)
 // - maxLoseStreak: setelah kalah 3x berturut-turut, putaran ke-4 pasti menang
 const SLOT_CONFIG = {
-  tripleWinChance: 12,
-  pairWinChance: 30,
+  tripleWinChance: 10,
+  pairWinChance: 20,
   jackpotSevenShare: 0.2,
-  maxLoseStreak: 4,
+  maxLoseStreak: 6,
 };
 
 const slotLossStreaks = new Map();
