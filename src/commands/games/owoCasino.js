@@ -10,18 +10,19 @@ const BET_COOLDOWN_MS = 3_000;
 const BJ_EXPIRE_MS = 120_000;
 const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
 
-// Atur peluang slot (dalam persen, total <= 100):
-// - tripleWinChance: peluang 3 simbol sama (5x, atau 10x jika 7️⃣)
-// - pairWinChance: peluang 2 simbol sama (2x)
-// - groupWinCdMs: jeda anti-menang beruntun di grup yang sama (ms)
+// Konfigurasi peluang slot:
+// - tripleWinChance: 12% peluang 3 simbol sama (5x, atau 10x jika 7️⃣)
+// - pairWinChance: 30% peluang 2 simbol sama (2x)
+//   (Total peluang menang normal = 42%, kalah = 58%)
+// - maxLoseStreak: setelah kalah 3x berturut-turut, putaran ke-4 pasti menang
 const SLOT_CONFIG = {
-  tripleWinChance: 10,
-  pairWinChance: 25,
+  tripleWinChance: 12,
+  pairWinChance: 30,
   jackpotSevenShare: 0.2,
-  groupWinCdMs: 10_000,
+  maxLoseStreak: 3,
 };
 
-const groupWinCooldowns = new Map();
+const slotLossStreaks = new Map();
 const RPS_CHOICES = {
   batu: { label: '🪨 Batu', beats: 'gunting' },
   gunting: { label: '✂️ Gunting', beats: 'kertas' },
@@ -36,17 +37,12 @@ function pickDifferentSymbol(excludeList) {
   return pool[randomInt(0, pool.length)];
 }
 
-function rollSlotOutcome({ forceWin = false, blockWin = false } = {}) {
-  if (forceWin) {
-    const sym = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
-    return { r1: sym, r2: sym, r3: sym };
-  }
-
-  const roll = randomInt(0, 100);
+function buildWinReels(forceTriple = false) {
   const tripleCut = SLOT_CONFIG.tripleWinChance;
-  const pairCut = tripleCut + SLOT_CONFIG.pairWinChance;
+  const totalWin = tripleCut + SLOT_CONFIG.pairWinChance;
+  const isTriple = forceTriple || randomInt(0, totalWin) < tripleCut;
 
-  if (!blockWin && roll < tripleCut) {
+  if (isTriple) {
     const isSeven = Math.random() < SLOT_CONFIG.jackpotSevenShare;
     const sym = isSeven
       ? '7️⃣'
@@ -54,17 +50,32 @@ function rollSlotOutcome({ forceWin = false, blockWin = false } = {}) {
     return { r1: sym, r2: sym, r3: sym };
   }
 
-  if (!blockWin && roll < pairCut) {
-    const pairSym = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
-    const diffSym = pickDifferentSymbol([pairSym]);
-    const reels = [pairSym, pairSym, diffSym];
-    // Acak posisi simbol berbeda agar tidak selalu di kanan
-    const swapIdx = randomInt(0, 3);
-    [reels[2], reels[swapIdx]] = [reels[swapIdx], reels[2]];
-    return { r1: reels[0], r2: reels[1], r3: reels[2] };
+  const pairSym = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
+  const diffSym = pickDifferentSymbol([pairSym]);
+  const reels = [pairSym, pairSym, diffSym];
+  const swapIdx = randomInt(0, 3);
+  [reels[2], reels[swapIdx]] = [reels[swapIdx], reels[2]];
+  return { r1: reels[0], r2: reels[1], r3: reels[2] };
+}
+
+function rollSlotOutcome({ forceWin = false, currentStreak = 0 } = {}) {
+  if (forceWin) {
+    return buildWinReels(true);
   }
 
-  // Kalah: pastikan tidak ada 2 atau 3 simbol yang sama
+  // Jika sudah kalah mencapai batas maxLoseStreak (3x), putaran ini dijamin menang
+  if (currentStreak >= SLOT_CONFIG.maxLoseStreak) {
+    return buildWinReels(false);
+  }
+
+  const roll = randomInt(0, 100);
+  const totalWinChance = SLOT_CONFIG.tripleWinChance + SLOT_CONFIG.pairWinChance;
+
+  if (roll < totalWinChance) {
+    return buildWinReels(false);
+  }
+
+  // Kalah: pastikan ketiga simbol berbeda
   const r1 = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
   const r2 = pickDifferentSymbol([r1]);
   const r3 = pickDifferentSymbol([r1, r2]);
@@ -192,13 +203,10 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
       return true;
     }
 
-    const now = Date.now();
-    pruneExpiredMap(groupWinCooldowns, (ts) => now - ts >= SLOT_CONFIG.groupWinCdMs, 100);
-    const recentGroupWin = (groupWinCooldowns.get(remoteJid) || 0) > now - SLOT_CONFIG.groupWinCdMs;
-
+    const currentStreak = slotLossStreaks.get(userKey) || 0;
     const { r1, r2, r3 } = rollSlotOutcome({
       forceWin: Boolean(profile.autoWin),
-      blockWin: recentGroupWin && !profile.autoWin,
+      currentStreak,
     });
 
     let multiplier = 0;
@@ -207,8 +215,11 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     } else if (r1 === r2 || r2 === r3 || r1 === r3) {
       multiplier = 2;
     }
-    if (multiplier > 0 && !profile.autoWin) {
-      groupWinCooldowns.set(remoteJid, now);
+
+    if (multiplier > 0) {
+      slotLossStreaks.set(userKey, 0);
+    } else {
+      slotLossStreaks.set(userKey, currentStreak + 1);
     }
 
     const net = multiplier > 0 ? bet * (multiplier - 1) : -bet;
