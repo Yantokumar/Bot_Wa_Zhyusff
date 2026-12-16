@@ -9,8 +9,19 @@ const PRAY_COOLDOWN_MS = 30 * 60_000;
 const BET_COOLDOWN_MS = 3_000;
 const BJ_EXPIRE_MS = 120_000;
 const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
+
+// Atur peluang slot (dalam persen, total <= 100):
+// - tripleWinChance: peluang 3 simbol sama (5x, atau 10x jika 7️⃣)
+// - pairWinChance: peluang 2 simbol sama (2x)
+// - groupWinCdMs: jeda anti-menang beruntun di grup yang sama (ms)
+const SLOT_CONFIG = {
+  tripleWinChance: 10,
+  pairWinChance: 25,
+  jackpotSevenShare: 0.2,
+  groupWinCdMs: 10_000,
+};
+
 const groupWinCooldowns = new Map();
-const GROUP_WIN_CD_MS = 20_000;
 const RPS_CHOICES = {
   batu: { label: '🪨 Batu', beats: 'gunting' },
   gunting: { label: '✂️ Gunting', beats: 'kertas' },
@@ -19,6 +30,46 @@ const RPS_CHOICES = {
 
 const activeBlackjack = new Map();
 const betCooldowns = new Map();
+
+function pickDifferentSymbol(excludeList) {
+  const pool = SLOT_SYMBOLS.filter((s) => !excludeList.includes(s));
+  return pool[randomInt(0, pool.length)];
+}
+
+function rollSlotOutcome({ forceWin = false, blockWin = false } = {}) {
+  if (forceWin) {
+    const sym = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
+    return { r1: sym, r2: sym, r3: sym };
+  }
+
+  const roll = randomInt(0, 100);
+  const tripleCut = SLOT_CONFIG.tripleWinChance;
+  const pairCut = tripleCut + SLOT_CONFIG.pairWinChance;
+
+  if (!blockWin && roll < tripleCut) {
+    const isSeven = Math.random() < SLOT_CONFIG.jackpotSevenShare;
+    const sym = isSeven
+      ? '7️⃣'
+      : SLOT_SYMBOLS.filter((s) => s !== '7️⃣')[randomInt(0, SLOT_SYMBOLS.length - 1)];
+    return { r1: sym, r2: sym, r3: sym };
+  }
+
+  if (!blockWin && roll < pairCut) {
+    const pairSym = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
+    const diffSym = pickDifferentSymbol([pairSym]);
+    const reels = [pairSym, pairSym, diffSym];
+    // Acak posisi simbol berbeda agar tidak selalu di kanan
+    const swapIdx = randomInt(0, 3);
+    [reels[2], reels[swapIdx]] = [reels[swapIdx], reels[2]];
+    return { r1: reels[0], r2: reels[1], r3: reels[2] };
+  }
+
+  // Kalah: pastikan tidak ada 2 atau 3 simbol yang sama
+  const r1 = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
+  const r2 = pickDifferentSymbol([r1]);
+  const r3 = pickDifferentSymbol([r1, r2]);
+  return { r1, r2, r3 };
+}
 
 function checkBetCooldown(userKey) {
   const now = Date.now();
@@ -142,23 +193,13 @@ export async function handleOwoCasino({ sock, remoteJid, msg, cmd, args, userKey
     }
 
     const now = Date.now();
-    pruneExpiredMap(groupWinCooldowns, (ts) => now - ts >= GROUP_WIN_CD_MS, 100);
-    const recentGroupWin = (groupWinCooldowns.get(remoteJid) || 0) > now - GROUP_WIN_CD_MS;
+    pruneExpiredMap(groupWinCooldowns, (ts) => now - ts >= SLOT_CONFIG.groupWinCdMs, 100);
+    const recentGroupWin = (groupWinCooldowns.get(remoteJid) || 0) > now - SLOT_CONFIG.groupWinCdMs;
 
-    let r1 = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
-    let r2 = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
-    let r3 = SLOT_SYMBOLS[randomInt(0, SLOT_SYMBOLS.length)];
-
-    if (profile.autoWin) {
-      r2 = r1;
-      r3 = r1;
-    } else if (recentGroupWin && (r1 === r2 || r2 === r3 || r1 === r3)) {
-      // Cegah pemain lain di grup ikut menang beruntun tepat setelah ada yang menang
-      const others = SLOT_SYMBOLS.filter((s) => s !== r1);
-      r2 = others[randomInt(0, others.length)];
-      const rest = others.filter((s) => s !== r2);
-      r3 = rest[randomInt(0, rest.length)];
-    }
+    const { r1, r2, r3 } = rollSlotOutcome({
+      forceWin: Boolean(profile.autoWin),
+      blockWin: recentGroupWin && !profile.autoWin,
+    });
 
     let multiplier = 0;
     if (r1 === r2 && r2 === r3) {
