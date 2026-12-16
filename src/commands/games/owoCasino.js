@@ -19,7 +19,7 @@ const SLOT_CONFIG = {
   tripleWinChance: 12,
   pairWinChance: 30,
   jackpotSevenShare: 0.2,
-  maxLoseStreak: 3,
+  maxLoseStreak: 4,
 };
 
 const slotLossStreaks = new Map();
