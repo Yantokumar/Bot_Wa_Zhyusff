@@ -4,12 +4,16 @@ import { handleOwoCasino } from './owoCasino.js';
 import { handleOwoCombat } from './owoCombat.js';
 import { handleOwoEconomy } from './owoEconomy.js';
 import { handleOwoSultan } from './owoSultan.js';
-import { formatCoins, formatCooldown, reply } from './owoShared.js';
+import { ensureAllowedGameGroup, formatCoins, formatCooldown, reply } from './owoShared.js';
 import { handleOwoZoo } from './owoZoo.js';
 
 const JAIL_DURATION_MS = 24 * 60 * 60_000;
 
 export async function handleOwoGame(ctx) {
+  if (!(await ensureAllowedGameGroup(ctx.sock, ctx.remoteJid, ctx.msg))) {
+    return;
+  }
+
   const owoConfig = await getOwoConfig();
   if (owoConfig.locked && !isOwner(ctx.senderJid, ctx.msg)) {
     await reply(

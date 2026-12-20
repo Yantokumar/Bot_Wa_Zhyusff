@@ -82,6 +82,56 @@ export function findAnimalByQuery(query) {
   return ANIMAL_MAP[q] || ANIMALS.find((a) => a.name.toLowerCase() === q) || null;
 }
 
+export const GAME_GROUP_INVITE_CODE = 'HHJI0RSHiNrF8Joi0dkfzw';
+export const GAME_GROUP_URL = `https://chat.whatsapp.com/${GAME_GROUP_INVITE_CODE}`;
+let cachedGameGroupJid = '';
+
+async function resolveAllowedGameGroupJid(sock, remoteJid) {
+  if (cachedGameGroupJid) return cachedGameGroupJid;
+  try {
+    const info = await sock?.groupGetInviteInfo?.(GAME_GROUP_INVITE_CODE);
+    if (info?.id) {
+      cachedGameGroupJid = info.id;
+      return cachedGameGroupJid;
+    }
+  } catch {
+    // Abaikan jika gagal mengambil info invite grup
+  }
+  if (remoteJid?.endsWith('@g.us') && sock?.groupInviteCode) {
+    try {
+      const code = await sock.groupInviteCode(remoteJid);
+      if (code === GAME_GROUP_INVITE_CODE) {
+        cachedGameGroupJid = remoteJid;
+        return cachedGameGroupJid;
+      }
+    } catch {
+      // Abaikan jika bot bukan admin atau gagal cek kode invite
+    }
+  }
+  return '';
+}
+
+export async function ensureAllowedGameGroup(sock, remoteJid, msg) {
+  if (remoteJid?.endsWith('@g.us')) {
+    const allowedJid = await resolveAllowedGameGroupJid(sock, remoteJid);
+    if (allowedJid && remoteJid === allowedJid) return true;
+  }
+  await reply(
+    sock,
+    remoteJid,
+    msg,
+    [
+      '🎮 *MINI GAME & TEBAK KATA KHUSUS GRUP RESMI*',
+      'Semua fitur mini game dan tebak kata hanya dapat dimainkan di grup resmi berikut (tidak bisa di PM atau grup lain):',
+      '',
+      `👉 *Gabung Grup:* ${GAME_GROUP_URL}`,
+      '',
+      '_Fitur lainnya selain game tetap bebas digunakan di mana saja._',
+    ].join('\n')
+  );
+  return false;
+}
+
 export function getTopTeam(profile) {
   const owned = Object.entries(profile.zoo || {})
     .filter(([, qty]) => qty > 0)

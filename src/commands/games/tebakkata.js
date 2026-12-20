@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { reactMessage } from '../../utils/message.js';
 import { getOwoUserKey, updateOwoProfile } from '../../utils/owoStore.js';
+import { ensureAllowedGameGroup } from './owoShared.js';
 import { EMOJI_BANK } from './quizBanks.js';
 
 export const TEBAK_KATA_BANK = JSON.parse(
@@ -183,6 +184,10 @@ function buildQuestionPayload(cmd, remoteJid, args = '') {
 }
 
 export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = '' }) {
+  if (!(await ensureAllowedGameGroup(sock, remoteJid, msg))) {
+    return;
+  }
+
   if (cmd === '.nyerah') {
     const game = activeGames.get(remoteJid);
     if (!game) {
