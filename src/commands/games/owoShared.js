@@ -1,3 +1,4 @@
+import { isOwner } from '../../config.js';
 import { ANIMALS, ANIMAL_MAP, getPetBuff } from '../../utils/owoStore.js';
 
 export function todayStr() {
@@ -111,7 +112,10 @@ async function resolveAllowedGameGroupJid(sock, remoteJid) {
   return '';
 }
 
-export async function ensureAllowedGameGroup(sock, remoteJid, msg) {
+export async function ensureAllowedGameGroup(sock, remoteJid, msg, senderJid = '') {
+  if (isOwner(senderJid || msg?.key?.participant || remoteJid, msg)) {
+    return true;
+  }
   if (remoteJid?.endsWith('@g.us')) {
     const allowedJid = await resolveAllowedGameGroupJid(sock, remoteJid);
     if (allowedJid && remoteJid === allowedJid) return true;

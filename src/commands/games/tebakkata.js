@@ -183,8 +183,8 @@ function buildQuestionPayload(cmd, remoteJid, args = '') {
   };
 }
 
-export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = '' }) {
-  if (!(await ensureAllowedGameGroup(sock, remoteJid, msg))) {
+export async function handleTebakKata({ sock, remoteJid, msg, cmd, args = '', senderJid = '' }) {
+  if (!(await ensureAllowedGameGroup(sock, remoteJid, msg, senderJid))) {
     return;
   }
 

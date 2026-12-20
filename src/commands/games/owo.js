@@ -10,7 +10,7 @@ import { handleOwoZoo } from './owoZoo.js';
 const JAIL_DURATION_MS = 24 * 60 * 60_000;
 
 export async function handleOwoGame(ctx) {
-  if (!(await ensureAllowedGameGroup(ctx.sock, ctx.remoteJid, ctx.msg))) {
+  if (!(await ensureAllowedGameGroup(ctx.sock, ctx.remoteJid, ctx.msg, ctx.senderJid))) {
     return;
   }
 
