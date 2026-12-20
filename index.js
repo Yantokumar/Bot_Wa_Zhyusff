@@ -196,8 +196,8 @@ async function startBot() {
 
   try {
     console.log('Menghubungkan ke WhatsApp...');
-    const authExists = await fs.access('auth_info').then(() => true, () => false);
-    if (authExists && !(await isAuthHealthy('auth_info'))) {
+    const credsExists = await fs.access('auth_info/creds.json').then(() => true, () => false);
+    if (credsExists && !(await isAuthHealthy('auth_info'))) {
       await tryAutoRestoreAuth('creds-corrupt');
     }
 
